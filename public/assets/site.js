@@ -115,11 +115,15 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
   drawer.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => setMenu(false)));
 
-  // Leiste bekommt beim Scrollen einen Hintergrund; der Fels wandert mit
+  // Leiste bekommt beim Scrollen einen Hintergrund.
+  // Der Fels scrollt langsamer als der Inhalt (BG_SPEED = Anteil der Scrollgeschwindigkeit),
+  // bleibt am Bildende stehen, statt leeren Hintergrund zu zeigen.
+  const BG_SPEED = 0.4;
+  const BG_RATIO = 2576 / 555; // Höhe / Breite von bg-rock.jpg
   const onScroll = () => {
     topbar.classList.toggle("scrolled", window.scrollY > 40);
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bg.style.backgroundPositionY = (max > 0 ? Math.min(1, scrollY / max) * 100 : 0) + "%";
+    const room = Math.max(0, innerWidth * BG_RATIO - innerHeight);
+    bg.style.backgroundPositionY = -Math.min(room, scrollY * BG_SPEED) + "px";
   };
   window.addEventListener("resize", onScroll, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });

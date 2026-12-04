@@ -27,7 +27,7 @@ body {
 }
 a { color: inherit; }
 
-/* ---------- Fels-Hintergrund (Low-Poly), wandert beim Scrollen mit ---------- */
+/* ---------- Fels-Hintergrund (Low-Poly), scrollt langsamer als der Inhalt ---------- */
 .site-bg {
   position: fixed;
   inset: 0;
@@ -40,14 +40,7 @@ a { color: inherit; }
   inset: 0;
   background: rgba(226, 227, 222, .16);
 }
-@media (min-width: 900px) {
-  .site-bg {
-    background-size: min(860px, 62vw) auto;
-    -webkit-mask-image: linear-gradient(to right, transparent 18%, #000 34%, #000 66%, transparent 82%);
-            mask-image: linear-gradient(to right, transparent 18%, #000 34%, #000 66%, transparent 82%);
-  }
-  html { background: var(--bg); }
-}
+/* Bild läuft auf allen Bildschirmen über die volle Breite */
 /* heller Schleier hinter Überschriften, damit Text auf dem Fels lesbar bleibt */
 .veil { position: relative; isolation: isolate; }
 .veil::before {
