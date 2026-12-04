@@ -2,21 +2,23 @@
    Jacking to the Max – gemeinsames Design für alle Seiten
    ========================================================= */
 :root {
-  --bg: #121110;
-  --bg-2: #1c1a18;
-  --bg-3: #24211e;
-  --chalk: #f2efe9;
-  --muted: #a39d94;
-  --accent: #ff5a1f;
-  --flash: #ffb21f;
-  --line: #2e2a26;
+  /* helles Steingrau, Anthrazit, Dunkelgrün */
+  --bg: #dcded9;
+  --bg-2: rgba(234, 235, 230, .86);
+  --bg-3: rgba(214, 217, 211, .9);
+  --solid: #e8e9e4;
+  --chalk: #22262a;          /* Textfarbe (Name historisch) */
+  --muted: #4b5250;
+  --accent: #2b5642;
+  --flash: #b7801a;
+  --line: rgba(34, 38, 42, .14);
   --radius: 18px;
   --pad: 6vw;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background: var(--bg); }
 body {
-  background: var(--bg);
+  background: transparent;
   color: var(--chalk);
   font-family: "Inter", system-ui, sans-serif;
   line-height: 1.55;
@@ -24,6 +26,37 @@ body {
   overflow-x: hidden;
 }
 a { color: inherit; }
+
+/* ---------- Fels-Hintergrund (Low-Poly), wandert beim Scrollen mit ---------- */
+.site-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: var(--bg) url("/bg-rock.jpg") center 0% / 100% auto no-repeat;
+}
+.site-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(226, 227, 222, .16);
+}
+@media (min-width: 900px) {
+  .site-bg {
+    background-size: min(860px, 62vw) auto;
+    -webkit-mask-image: linear-gradient(to right, transparent 18%, #000 34%, #000 66%, transparent 82%);
+            mask-image: linear-gradient(to right, transparent 18%, #000 34%, #000 66%, transparent 82%);
+  }
+  html { background: var(--bg); }
+}
+/* heller Schleier hinter Überschriften, damit Text auf dem Fels lesbar bleibt */
+.veil { position: relative; isolation: isolate; }
+.veil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgba(226,227,222,.82), rgba(226,227,222,.78) 78%, rgba(226,227,222,0));
+}
 img { max-width: 100%; display: block; }
 .display {
   font-family: "Anton", Impact, sans-serif;
@@ -55,7 +88,7 @@ img { max-width: 100%; display: block; }
   border-bottom: 1px solid transparent;
 }
 .topbar.scrolled {
-  background: rgba(18,17,16,.82);
+  background: rgba(232,233,228,.86);
   -webkit-backdrop-filter: blur(10px);
           backdrop-filter: blur(10px);
   border-bottom-color: var(--line);
@@ -78,7 +111,7 @@ img { max-width: 100%; display: block; }
   width: 46px; height: 46px;
   border-radius: 50%;
   border: 1px solid var(--line);
-  background: rgba(18,17,16,.55);
+  background: var(--bg-2);
   -webkit-backdrop-filter: blur(6px);
           backdrop-filter: blur(6px);
   display: grid;
@@ -106,7 +139,7 @@ body.menu-open .menu-btn .bars i:nth-child(3) { top: 5px; transform: rotate(-45d
   gap: .25rem;
   padding: .25rem;
   border-radius: 999px;
-  background: rgba(18,17,16,.55);
+  background: var(--bg-2);
   -webkit-backdrop-filter: blur(6px);
           backdrop-filter: blur(6px);
   border: 1px solid var(--line);
@@ -121,12 +154,12 @@ body.menu-open .menu-btn .bars i:nth-child(3) { top: 5px; transform: rotate(-45d
   border-radius: 999px;
   cursor: pointer;
 }
-.lang button[aria-pressed="true"] { background: var(--chalk); color: var(--bg); }
+.lang button[aria-pressed="true"] { background: var(--chalk); color: #eeeeea; }
 
 /* ---------- Ausklappbares Menü ---------- */
 .drawer-backdrop {
   position: fixed; inset: 0;
-  background: rgba(0,0,0,.55);
+  background: rgba(20,22,24,.4);
   opacity: 0; pointer-events: none;
   transition: opacity .25s ease;
   z-index: 40;
@@ -135,7 +168,7 @@ body.menu-open .menu-btn .bars i:nth-child(3) { top: 5px; transform: rotate(-45d
   position: fixed;
   top: 0; bottom: 0; left: 0;
   width: min(420px, 88vw);
-  background: var(--bg-2);
+  background: var(--solid);
   border-right: 1px solid var(--line);
   z-index: 45;
   transform: translateX(-102%);
@@ -230,24 +263,27 @@ body.menu-open { overflow: hidden; }
   padding: .85rem 1.35rem;
   border-radius: 999px;
   background: var(--chalk);
-  color: var(--bg);
+  color: #eeeeea;
   font-weight: 700;
   text-decoration: none;
   width: fit-content;
   transition: transform .15s ease, background .15s ease;
 }
-.btn:hover { transform: translateY(-2px); background: #fff; }
+.btn:hover { transform: translateY(-2px); background: #000; }
 .btn.ghost {
-  background: transparent;
+  background: var(--bg-2);
   color: var(--chalk);
   border: 1px solid var(--line);
 }
-.btn.ghost:hover { border-color: var(--muted); background: transparent; }
+.btn.ghost:hover { border-color: var(--muted); background: var(--solid); }
 .btn svg { width: 18px; height: 18px; }
 
 /* ---------- Footer ---------- */
 footer.site-foot {
   border-top: 1px solid var(--line);
+  background: var(--bg-2);
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
   padding: 2rem var(--pad);
   display: flex;
   flex-wrap: wrap;

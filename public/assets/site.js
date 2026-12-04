@@ -95,6 +95,8 @@
         <a href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">Instagram</a></nav>
     </footer>`);
 
+  const bg = el(`<div class="site-bg" aria-hidden="true"></div>`);
+  document.body.prepend(bg);
   document.body.prepend(backdrop);
   document.body.prepend(drawer);
   document.body.prepend(topbar);
@@ -113,8 +115,13 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
   drawer.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => setMenu(false)));
 
-  // Leiste bekommt beim Scrollen einen Hintergrund
-  const onScroll = () => topbar.classList.toggle("scrolled", window.scrollY > 40);
+  // Leiste bekommt beim Scrollen einen Hintergrund; der Fels wandert mit
+  const onScroll = () => {
+    topbar.classList.toggle("scrolled", window.scrollY > 40);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bg.style.backgroundPositionY = (max > 0 ? Math.min(1, scrollY / max) * 100 : 0) + "%";
+  };
+  window.addEventListener("resize", onScroll, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
