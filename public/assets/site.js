@@ -1,0 +1,166 @@
+/* =========================================================
+   Jacking to the Max – Menü, Sprachumschalter und Footer
+   für alle Seiten. Neue Menüpunkte nur hier in MENU eintragen.
+   ========================================================= */
+(function () {
+  "use strict";
+
+  const MENU = [
+    { href: "/",         key: "nav_home" },
+    { href: "/about",    key: "nav_about" },
+    { href: "/logbook",  key: "nav_logs" },
+    { href: "/ograder/", key: "nav_ograder" },
+    { href: "/boulder",  key: "nav_boulder", soon: true }
+  ];
+
+  const INSTAGRAM = [
+    { handle: "jackingtothemax", label: "@jackingtothemax" },
+    { handle: "jack_vermaak",    label: "@jack_vermaak" },
+    { handle: "max_bouldern",    label: "@max_bouldern" }
+  ];
+
+  const NAV_T = {
+    en: {
+      nav_home: "Home", nav_about: "About us", nav_logs: "Our logs",
+      nav_ograder: "O-Grader", nav_boulder: "Boulder Database",
+      soon: "Soon", menu: "Menu", follow: "Follow us"
+    },
+    de: {
+      nav_home: "Start", nav_about: "Über uns", nav_logs: "Unsere Logs",
+      nav_ograder: "O-Grader", nav_boulder: "Boulder-Datenbank",
+      soon: "Bald", menu: "Menü", follow: "Folgt uns"
+    }
+  };
+
+  // Seiten können eigene Texte in window.PAGE_T = { en: {...}, de: {...} } mitbringen
+  const PAGE_T = window.PAGE_T || { en: {}, de: {} };
+  const T = {
+    en: Object.assign({}, NAV_T.en, PAGE_T.en),
+    de: Object.assign({}, NAV_T.de, PAGE_T.de)
+  };
+
+  function currentPath() {
+    let p = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
+    if (p.length > 1) p = p.replace(/\/$/, "");
+    return p || "/";
+  }
+
+  function el(html) {
+    const t = document.createElement("template");
+    t.innerHTML = html.trim();
+    return t.content.firstElementChild;
+  }
+
+  // ---------- Obere Leiste ----------
+  const topbar = el(`
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-drawer" data-i18n-aria="menu">
+          <span class="bars"><i></i><i></i><i></i></span>
+        </button>
+        <a class="brand" href="/"><span>Jack</span>ing to the <span>Max</span></a>
+      </div>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="de" aria-pressed="false">DE</button>
+      </div>
+    </header>`);
+
+  // ---------- Menü ----------
+  const here = currentPath();
+  const links = MENU.map((m, i) => {
+    const target = m.href.length > 1 ? m.href.replace(/\/$/, "") : "/";
+    const active = target === here ? ' aria-current="page"' : "";
+    const pill = m.soon ? `<span class="pill" data-i18n="soon"></span>` : "";
+    return `<a href="${m.href}"${active}><span class="num">0${i + 1}</span><span data-i18n="${m.key}"></span>${pill}</a>`;
+  }).join("");
+  const insta = INSTAGRAM.map(x =>
+    `<a href="https://www.instagram.com/${x.handle}/" target="_blank" rel="noopener">${x.label}</a>`).join("");
+
+  const drawer = el(`
+    <aside class="drawer" id="site-drawer" aria-hidden="true">
+      <nav>${links}</nav>
+      <div class="drawer-foot">
+        <span class="eyebrow" data-i18n="follow"></span>
+        ${insta}
+      </div>
+    </aside>`);
+  const backdrop = el(`<div class="drawer-backdrop"></div>`);
+
+  // ---------- Footer ----------
+  const footer = el(`
+    <footer class="site-foot">
+      <span>© ${new Date().getFullYear()} Jacking to the Max</span>
+      <nav>${MENU.filter(m => !m.soon).map(m => `<a href="${m.href}" data-i18n="${m.key}"></a>`).join("")}
+        <a href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">Instagram</a></nav>
+    </footer>`);
+
+  document.body.prepend(backdrop);
+  document.body.prepend(drawer);
+  document.body.prepend(topbar);
+  if (!document.querySelector("footer.site-foot")) document.body.append(footer);
+  if (document.body.dataset.brand === "always") topbar.classList.add("always-brand");
+
+  // ---------- Öffnen / Schließen ----------
+  const btn = topbar.querySelector(".menu-btn");
+  function setMenu(open) {
+    document.body.classList.toggle("menu-open", open);
+    btn.setAttribute("aria-expanded", open);
+    drawer.setAttribute("aria-hidden", !open);
+  }
+  btn.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
+  backdrop.addEventListener("click", () => setMenu(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+  drawer.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+
+  // Leiste bekommt beim Scrollen einen Hintergrund
+  const onScroll = () => topbar.classList.toggle("scrolled", window.scrollY > 40);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // ---------- Sprache ----------
+  function setLang(lang) {
+    if (!T[lang]) lang = "en";
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(n => {
+      const v = T[lang][n.dataset.i18n];
+      if (v !== undefined) n.textContent = v;
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(n => {
+      const v = T[lang][n.dataset.i18nHtml];
+      if (v !== undefined) n.innerHTML = v;
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(n => {
+      const v = T[lang][n.dataset.i18nAria];
+      if (v !== undefined) n.setAttribute("aria-label", v);
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(n => {
+      const v = T[lang][n.dataset.i18nPlaceholder];
+      if (v !== undefined) n.setAttribute("placeholder", v);
+    });
+    topbar.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    window.JTTM.lang = lang;
+    document.dispatchEvent(new CustomEvent("langchange", { detail: { lang, t: T[lang] } }));
+  }
+  topbar.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+  // Logbuch laden (kompaktes Format: fields + rows) und in Objekte umwandeln
+  function loadLog() {
+    return fetch("/data/logbook.json").then(r => r.json()).then(d => ({
+      updated: d.updated,
+      ascents: d.rows.map(r => {
+        const o = {};
+        d.fields.forEach((f, i) => o[f] = r[i]);
+        o.climber = o.climber === "j" ? "jack" : "max";
+        return o;
+      })
+    }));
+  }
+
+  window.JTTM = { lang: "en", t: k => (T[window.JTTM.lang] || T.en)[k] ?? k, setLang, loadLog };
+
+  let saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  setLang(saved || "en");
+})();
