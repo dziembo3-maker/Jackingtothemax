@@ -16,7 +16,8 @@ export const STYLE_GROUPS = [
     ["runner", "Runner / Parkour", "Run & jump"],
     ["toehookcatch", "Toehook-Catch", "Toe hook catch"],
     ["doppeldyno", "Doppeldyno", "Double dyno"],
-    ["lache", "Lache / Sprung zum Henkel", "Lunge to jug"]
+    ["lache", "Lache / Sprung zum Henkel", "Lunge to jug"],
+    ["aufsteher", "Aufsteher", "Stand-up dyno"]
   ]},
   { key: "griff", de: "Griffarten", en: "Hold types", tags: [
     ["crimp", "Crimp / Leiste", "Crimp"],
@@ -34,7 +35,8 @@ export const STYLE_GROUPS = [
     ["undercling", "Undercling / Untergriff", "Undercling"],
     ["palm", "Palm / Press", "Palm / press"],
     ["sidepull", "Sidepull / Seitgriff", "Sidepull"],
-    ["kompression", "Kompression", "Compression"]
+    ["kompression", "Kompression", "Compression"],
+    ["daumenpress", "Daumenpress", "Thumb press"]
   ]},
   { key: "fuss", de: "Fußtechnik", en: "Footwork", tags: [
     ["heelhook", "Heelhook", "Heel hook"],
@@ -55,7 +57,10 @@ export const STYLE_GROUPS = [
     ["layback", "Layback / Kante", "Layback / arete"],
     ["stemmen", "Stemmen / Spreizen", "Stemming"],
     ["campus", "Campus", "Campus"],
-    ["dach", "Dachausstieg / Lip", "Lip / topout"]
+    ["dach", "Dachausstieg / Lip", "Lip / topout"],
+    ["uebergabe", "Übergabe (Hand)", "Hand transfer"],
+    ["nohands", "No Hands", "No hands"],
+    ["nohandstop", "No-Hands-Top", "No-hands top"]
   ]},
   { key: "charakter", de: "Charakter", en: "Character", tags: [
     ["statisch", "Statisch", "Static"],
@@ -69,7 +74,9 @@ export const STYLE_GROUPS = [
     ["3d", "3D", "3D"],
     ["straight", "Straight", "Straight"],
     ["komplex", "Komplex", "Complex"],
-    ["kopf", "Kopfsache / hoch", "Heady / highball"]
+    ["kopf", "Kopfsache / hoch", "Heady / highball"],
+    ["raetsel", "Rätsel", "Puzzle"],
+    ["outdoor", "Outdoor", "Outdoor feel"]
   ]}
 ];
 
@@ -165,7 +172,14 @@ export const ALIASES = {
   "charakter.3d": "dreidimensional",
   "charakter.straight": "gerade linear",
   "charakter.komplex": "tricky raetsel beta",
-  "charakter.kopf": "highball hoch mental"
+  "charakter.kopf": "highball hoch mental",
+  "dyno.aufsteher": "aufstehdyno aufstehen stand up standup",
+  "greif.daumenpress": "daumen thumb",
+  "bewegung.uebergabe": "handuebergabe uebergeben weitergeben pass transfer",
+  "bewegung.nohands": "ohne haende freihaendig hands free",
+  "bewegung.nohandstop": "ohne haende top ausstieg freihaendig",
+  "charakter.raetsel": "puzzle knobeln tricky beta",
+  "charakter.outdoor": "fels draussen natur rock"
 };
 
 // ---------- Automatisch mit angeklickte Styles beim Anlegen ----------
@@ -180,6 +194,9 @@ export const IMPLIES = {
   "dyno.toehookcatch": ["fuss.toehook", "charakter.dynamisch"],
   "dyno.doppeldyno": ["charakter.dynamisch"],
   "dyno.lache": ["charakter.dynamisch"],
+  "dyno.aufsteher": ["charakter.dynamisch"],
+  "bewegung.nohands": ["charakter.balance"],
+  "bewegung.nohandstop": ["charakter.balance"],
   "charakter.deadpoint": ["charakter.dynamisch"],
   "fuss.bicycle": ["fuss.toehook"],
   "bewegung.campus": ["charakter.kraftvoll"],

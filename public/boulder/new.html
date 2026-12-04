@@ -95,8 +95,16 @@ if (editId) {
 // ---------- Video hochladen (startet sofort nach Auswahl, Formular bleibt bedienbar) ----------
 let uid = null, uploading = null;
 const MAX = 200 * 1024 * 1024;
-$("#file").addEventListener("change", () => {
-  const f = $("#file").files[0];
+$("#file").addEventListener("change", () => handleFile($("#file").files[0]));
+// Am PC: Datei einfach auf das Feld (oder irgendwo auf die Seite) ziehen
+const drop = $("#drop");
+for (const ev of ["dragenter", "dragover"]) document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); });
+for (const ev of ["dragleave", "drop"]) document.addEventListener(ev, e => { e.preventDefault(); if (ev === "drop" || !e.relatedTarget) drop.classList.remove("over"); });
+document.addEventListener("drop", e => {
+  const f = [...(e.dataTransfer?.files || [])].find(x => x.type.startsWith("video/")) || e.dataTransfer?.files?.[0];
+  if (f) handleFile(f);
+});
+function handleFile(f) {
   if (!f) return;
   $("#filename").textContent = f.name;
   $("#upstatus").className = "small";
@@ -106,7 +114,7 @@ $("#file").addEventListener("change", () => {
     .catch(() => { $("#upstatus").textContent = t("b_upload_err"); $("#upstatus").className = "small err"; $("#prog").classList.add("hidden"); throw new Error("upload"); })
     .finally(() => { uploading = null; });
   uploading.catch(() => {});
-});
+}
 
 async function upload(file) {
   const { uploadURL, uid } = await api("/upload", { method: "POST" });

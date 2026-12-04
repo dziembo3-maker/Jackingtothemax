@@ -42,6 +42,7 @@
   <script type="module">
 import { api, t, esc, $, lang, onLang, renderHead, stylePicker, chipSelect, angleItems, gradeItems,
          GRADE_SYSTEMS, gradeLabel, getGradeSys, onGradeSys, gradeSysToggle, ANGLES, STYLE_GROUPS, angleLabel, tagMatches, filterLabel, itemHTML } from "/boulder/common.js";
+import { rollStyles, rollWall, levelOf } from "/boulder/rules.js";
 
 await renderHead("random");
 const entries = (await api("/entries")).entries;
@@ -76,19 +77,15 @@ function roll() {
     angle: locks.angle ? inputs.angle.get()[0] : null,
     styles: locks.styles ? inputs.styles.get() : []
   };
-  const list = GRADE_SYSTEMS[getGradeSys()];
-  const lo = getGradeSys() === "fb" ? list.indexOf("4") : 0, hi = getGradeSys() === "fb" ? list.indexOf("7C") : list.length - 1;
-  let styles = fixed.styles;
-  if (!locks.styles || !styles.length) {
-    const groups = shuffle(STYLE_GROUPS).slice(0, 2 + Math.floor(Math.random() * 2));
-    styles = groups.map(g => g.key + "." + pick(g.tags)[0]);
-  }
-  task = {
-    fixed,
-    grade: fixed.grade || list[lo + Math.floor(Math.random() * (hi - lo + 1))],
-    angle: fixed.angle || pick(ANGLES)[0],
-    styles
-  };
+  const sys = getGradeSys(), list = GRADE_SYSTEMS[sys];
+  // Stufe 1 (komplette Leiter) wird nie gewürfelt
+  const pool = sys === "ms" ? list.slice(1) : list.slice(list.indexOf("4"), list.indexOf("7C") + 1);
+  const grade = fixed.grade || pick(pool);
+  const level = levelOf(grade);
+  if (level <= 1) { task = { ladder: true, grade, fixed }; matchInfo = null; return; }
+  const angle = fixed.angle || rollWall(level, fixed.styles);
+  const r = rollStyles(level, angle, fixed.styles);
+  task = { fixed, grade, angle, styles: r.styles, challenge: r.challenge };
   findMatch();
 }
 
@@ -113,10 +110,13 @@ function findMatch(exclude) {
 
 function draw() {
   if (!task) return;
+  if (task.ladder) { $("#out").innerHTML = `<div class="task"><div class="big">${esc(gradeLabel(task.grade))}</div><p>${esc(t("b_ladder"))}</p></div>`; return; }
   const parts = [gradeLabel(task.grade), angleLabel(task.angle, lang())];
   let html = `<div class="task"><div class="b-label" style="margin:0">${esc(t("b_task"))}</div>
     <div class="big">${esc(parts.join(" · "))}</div>
-    <div class="chips">${task.styles.map(s => `<span class="chip static">${esc(filterLabel(s))}</span>`).join("")}</div></div>`;
+    <div class="chips">${task.styles.map(s => s === task.challenge
+      ? `<span class="chip static challenge">⚡ ${esc(filterLabel(s))} · ${esc(t("b_challenge"))}</span>`
+      : `<span class="chip static">${esc(filterLabel(s))}</span>`).join("")}</div></div>`;
   html += `<span class="b-label">${esc(t("b_match"))}</span>`;
   if (matchInfo) {
     if (matchInfo.missing.length) html += `<p class="muted small">${esc(t("b_nomatch_all", { m: matchInfo.missing.map(c => c.label()).join(", ") }))}</p>`;
