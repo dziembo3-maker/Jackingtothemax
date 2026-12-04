@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jacking to the Max</title>
-  <meta name="description" content="Jacking to the Max – bouldering, climbing and small tools for climbers.">
+  <meta name="description" content="Jacking to the Max – Jack Vermaak and Max von Dziembowski. Bouldering, climbing and small tools for climbers.">
   <link rel="canonical" href="https://jackingtothemax.com/">
   <meta property="og:title" content="Jacking to the Max">
-  <meta property="og:description" content="Bouldering, climbing and small tools for climbers.">
+  <meta property="og:description" content="Your favorite climbers’ favorite climbers.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://jackingtothemax.com/hero.jpg">
   <meta property="og:url" content="https://jackingtothemax.com/">
@@ -15,29 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
   <style>
-    :root {
-      --bg: #121110;
-      --bg-2: #1c1a18;
-      --chalk: #f2efe9;
-      --muted: #a39d94;
-      --accent: #ff5a1f;
-      --accent-2: #ffb21f;
-      --line: #2e2a26;
-      --radius: 18px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--chalk);
-      font-family: "Inter", system-ui, sans-serif;
-      line-height: 1.55;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    a { color: inherit; }
-
     /* ---------- Hero ---------- */
     .hero {
       position: relative;
@@ -45,7 +24,7 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 8vh 6vw 10vh;
+      padding: 8vh var(--pad) 10vh;
       isolation: isolate;
     }
     /* Hintergrundfoto: abgedunkelt, damit es nicht vom Text ablenkt */
@@ -57,7 +36,7 @@
       z-index: -1;
     }
     .hero::before {
-      background: url("hero.jpg") center 42% / cover no-repeat;
+      background: url("/hero.jpg") center 42% / cover no-repeat;
       filter: saturate(.8) contrast(1.05);
     }
     .hero::after {
@@ -65,49 +44,8 @@
         linear-gradient(to top, var(--bg) 0%, rgba(18,17,16,.88) 30%, rgba(18,17,16,.5) 65%, rgba(18,17,16,.6) 100%),
         linear-gradient(to right, rgba(18,17,16,.55) 0%, rgba(18,17,16,0) 60%);
     }
-
-    .eyebrow {
-      font-size: .85rem;
-      letter-spacing: .25em;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 1.2rem;
-    }
-    h1 {
-      font-family: "Anton", Impact, sans-serif;
-      font-weight: 400;
-      font-size: clamp(3.4rem, 11vw, 8.5rem);
-      line-height: .9;
-      text-transform: uppercase;
-      letter-spacing: .01em;
-    }
-    h1 .name { color: var(--accent); }
-
-    /* ---------- Sprachumschalter ---------- */
-    .lang {
-      position: absolute;
-      top: 1.4rem;
-      right: 6vw;
-      display: flex;
-      gap: .25rem;
-      padding: .25rem;
-      border-radius: 999px;
-      background: rgba(255,255,255,.06);
-      border: 1px solid var(--line);
-      z-index: 2;
-    }
-    .lang button {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font: 700 .8rem "Inter", system-ui, sans-serif;
-      letter-spacing: .08em;
-      padding: .45rem .8rem;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .lang button[aria-pressed="true"] { background: var(--chalk); color: var(--bg); }
+    .hero .eyebrow { margin-bottom: 1.2rem; }
+    .hero h1 { font-size: clamp(3.4rem, 11vw, 8.5rem); line-height: .9; }
     .crew { margin-top: 1.8rem; }
     .names {
       display: flex;
@@ -123,37 +61,12 @@
       font-size: 1.05rem;
       font-style: italic;
     }
-    .cta {
-      display: inline-flex;
-      align-items: center;
-      gap: .7rem;
-      margin-top: 2.2rem;
-      padding: .95rem 1.5rem;
-      border-radius: 999px;
-      background: var(--chalk);
-      color: var(--bg);
-      font-weight: 700;
-      text-decoration: none;
-      width: fit-content;
-      transition: transform .15s ease, background .15s ease;
-    }
-    .cta:hover { transform: translateY(-2px); background: #fff; }
-    .cta svg { width: 20px; height: 20px; }
+    .hero .btn { margin-top: 2.2rem; }
 
-    /* ---------- Projekte ---------- */
-    section.projects {
-      padding: 0 6vw 12vh;
-    }
-    .section-title {
-      font-family: "Anton", Impact, sans-serif;
-      font-weight: 400;
-      text-transform: uppercase;
-      font-size: clamp(2rem, 5vw, 3rem);
-      margin-bottom: 1.6rem;
-    }
+    /* ---------- Kacheln ---------- */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 1.2rem;
     }
     .card {
@@ -187,11 +100,7 @@
       margin: .8rem 0 .6rem;
     }
     .card p { color: var(--muted); font-size: .98rem; }
-    .card .arrow {
-      margin-top: 1.4rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
+    .card .arrow { margin-top: 1.4rem; font-weight: 700; color: var(--accent); }
     .card.soon { opacity: .6; border-style: dashed; }
     .card.soon .arrow { color: var(--muted); }
     .card .big {
@@ -204,19 +113,6 @@
       color: rgba(255,255,255,.04);
       pointer-events: none;
     }
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 2rem 6vw;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 1rem;
-      color: var(--muted);
-      font-size: .9rem;
-    }
-    footer a { text-decoration: none; }
-    footer a:hover { color: var(--chalk); }
 
     /* Handy: Foto oben, Text darunter */
     @media (max-width: 899px) {
@@ -250,17 +146,48 @@
       }
     }
   </style>
+  <script>
+    window.PAGE_T = {
+      en: {
+        eyebrow: "Bouldering · Climbing · Projects",
+        tagline: "Your favorite climbers’ favorite climbers.",
+        cta: "Follow us on Instagram",
+        explore: "Explore",
+        about_tag: "Who we are",
+        about_p: "Two climbers from Cape Town and Duisburg, one account and way too many trips to Magic Wood.",
+        logs_tag: "Logbook",
+        logs_p: "Every boulder we’ve sent, side by side. Search it, filter it, compare us.",
+        ograder: "How much effort did a climb cost Adam Ondra? His logbook, rated by sessions instead of grade.",
+        open: "Open →",
+        soon: "Coming soon",
+        dbTitle: "Boulder Database",
+        db: "Ideas for route setters: gym map, move library and filters by grade and style.",
+        wip: "In progress"
+      },
+      de: {
+        eyebrow: "Bouldern · Klettern · Projekte",
+        tagline: "Die Lieblingskletterer eurer Lieblingskletterer.",
+        cta: "Folg uns auf Instagram",
+        explore: "Entdecken",
+        about_tag: "Wer wir sind",
+        about_p: "Zwei Kletterer aus Kapstadt und Duisburg, ein Account und viel zu viele Trips nach Magic Wood.",
+        logs_tag: "Logbuch",
+        logs_p: "Alle Boulder, die wir geklettert haben, nebeneinander. Durchsuchen, filtern, vergleichen.",
+        ograder: "Wie viel Aufwand hat eine Route Adam Ondra gekostet? Sein Logbuch, bewertet nach Sessions statt nach Grad.",
+        open: "Öffnen →",
+        soon: "Bald",
+        dbTitle: "Boulder-Datenbank",
+        db: "Ideen für Routenbauer: Hallenkarte, Move-Lexikon und Filter nach Grad und Stil.",
+        wip: "In Arbeit"
+      }
+    };
+  </script>
 </head>
 <body>
 
-  <header class="hero">
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-lang="de" aria-pressed="false">DE</button>
-    </div>
-
+  <section class="hero">
     <p class="eyebrow" data-i18n="eyebrow">Bouldering · Climbing · Projects</p>
-    <h1><span class="name">Jack</span>ing<br>to the <span class="name">Max</span></h1>
+    <h1 class="display"><span class="accent">Jack</span>ing<br>to the <span class="accent">Max</span></h1>
     <div class="crew">
       <p class="names">
         <span>Jack Vermaak</span>
@@ -268,7 +195,7 @@
       </p>
       <p class="tagline" data-i18n="tagline">Your favorite climbers’ favorite climbers.</p>
     </div>
-    <a class="cta" href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">
+    <a class="btn" href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="5"/>
         <circle cx="12" cy="12" r="4"/>
@@ -276,11 +203,31 @@
       </svg>
       <span data-i18n="cta">Follow us on Instagram</span>
     </a>
-  </header>
+  </section>
 
-  <section class="projects" id="projekte">
-    <h2 class="section-title" data-i18n="projects">Projects</h2>
+  <section class="section" id="explore">
+    <h2 class="section-title" data-i18n="explore">Explore</h2>
     <div class="grid">
+
+      <a class="card" href="/about">
+        <div>
+          <span class="tag" data-i18n="about_tag">Who we are</span>
+          <h3 data-i18n="nav_about">About us</h3>
+          <p data-i18n="about_p">Two climbers from Cape Town and Duisburg, one account and way too many trips to Magic Wood.</p>
+        </div>
+        <span class="arrow" data-i18n="open">Open →</span>
+        <span class="big" aria-hidden="true">J&amp;M</span>
+      </a>
+
+      <a class="card" href="/logbook">
+        <div>
+          <span class="tag" data-i18n="logs_tag">Logbook</span>
+          <h3 data-i18n="nav_logs">Our logs</h3>
+          <p data-i18n="logs_p">Every boulder we’ve sent, side by side. Search it, filter it, compare us.</p>
+        </div>
+        <span class="arrow" data-i18n="open">Open →</span>
+        <span class="big" aria-hidden="true">8A</span>
+      </a>
 
       <a class="card" href="/ograder/">
         <div>
@@ -290,16 +237,6 @@
         </div>
         <span class="arrow" data-i18n="open">Open →</span>
         <span class="big" aria-hidden="true">O</span>
-      </a>
-
-      <a class="card" href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">
-        <div>
-          <span class="tag">Videos</span>
-          <h3>Instagram</h3>
-          <p data-i18n="insta">Our boulders, sessions and everything else that happens.</p>
-        </div>
-        <span class="arrow">@jackingtothemax →</span>
-        <span class="big" aria-hidden="true">IG</span>
       </a>
 
       <div class="card soon">
@@ -315,63 +252,6 @@
     </div>
   </section>
 
-  <footer>
-    <span>© <span id="year">2026</span> Jacking to the Max</span>
-    <a href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">Instagram</a>
-  </footer>
-
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-
-    // Übersetzungen: Englisch ist Standard, Deutsch per Umschalter
-    const T = {
-      en: {
-        eyebrow: "Bouldering · Climbing · Projects",
-        tagline: "Your favorite climbers’ favorite climbers.",
-        cta: "Follow us on Instagram",
-        projects: "Projects",
-        ograder: "How much effort did a climb cost Adam Ondra? His logbook, rated by sessions instead of grade.",
-        open: "Open →",
-        insta: "Our boulders, sessions and everything else that happens.",
-        soon: "Coming soon",
-        dbTitle: "Boulder Database",
-        db: "Ideas for route setters: gym map, move library and filters by grade and style.",
-        wip: "In progress"
-      },
-      de: {
-        eyebrow: "Bouldern · Klettern · Projekte",
-        tagline: "Die Lieblingskletterer eurer Lieblingskletterer.",
-        cta: "Folg uns auf Instagram",
-        projects: "Projekte",
-        ograder: "Wie viel Aufwand hat eine Route Adam Ondra gekostet? Sein Logbuch, bewertet nach Sessions statt nach Grad.",
-        open: "Öffnen →",
-        insta: "Unsere Boulder, Sessions und alles, was sonst so passiert.",
-        soon: "Bald",
-        dbTitle: "Boulder-Datenbank",
-        db: "Ideen für Routenbauer: Hallenkarte, Move-Lexikon und Filter nach Grad und Stil.",
-        wip: "In Arbeit"
-      }
-    };
-
-    function setLang(lang) {
-      if (!T[lang]) lang = "en";
-      document.documentElement.lang = lang;
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        el.textContent = T[lang][el.dataset.i18n];
-      });
-      document.querySelectorAll(".lang button").forEach(b => {
-        b.setAttribute("aria-pressed", b.dataset.lang === lang);
-      });
-      try { localStorage.setItem("lang", lang); } catch (e) {}
-    }
-
-    document.querySelectorAll(".lang button").forEach(b => {
-      b.addEventListener("click", () => setLang(b.dataset.lang));
-    });
-
-    let saved = null;
-    try { saved = localStorage.getItem("lang"); } catch (e) {}
-    setLang(saved || "en");
-  </script>
+  <script src="/assets/site.js"></script>
 </body>
 </html>
