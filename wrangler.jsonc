@@ -10,7 +10,9 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Diese Seiten laufen zuerst durch den Worker (er hängt dort "noindex" an)
+    "run_worker_first": ["/boulder/admin*", "/boulder/join*", "/boulder/new*"]
   },
 
   // Datenbank der Boulder-Datenbank (Einträge, Setter, Anmeldungen)

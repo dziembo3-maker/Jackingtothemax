@@ -10,12 +10,22 @@
 import { ALL_TAGS, ANGLE_KEYS, GRADES } from "../public/boulder/taxonomy.js";
 
 const COOKIE = "jttm_s";
+const NOINDEX = /^\/boulder\/(admin|join|new)/;
 const SESSION_DAYS = 400;
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (!url.pathname.startsWith("/api/")) {
+      const res = await env.ASSETS.fetch(request);
+      // Interne Seiten (Login, Einladung, Eintragen) nicht in Suchmaschinen aufnehmen
+      if (NOINDEX.test(url.pathname)) {
+        const r = new Response(res.body, res);
+        r.headers.set("X-Robots-Tag", "noindex, nofollow");
+        return r;
+      }
+      return res;
+    }
     try {
       await ensureSchema(env);
       return await api(request, env, url);
@@ -31,7 +41,7 @@ export default {
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const fail = (status, msg) => { throw new HttpError(status, msg); };
 const json = (data, status = 200, headers = {}) =>
-  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", ...headers } });
 const now = () => Date.now();
 function randomToken(bytes = 24) {
   const a = crypto.getRandomValues(new Uint8Array(bytes));
