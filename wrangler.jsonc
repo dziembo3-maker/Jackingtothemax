@@ -3,10 +3,20 @@
   "name": "jackingtothemax",
   "compatibility_date": "2025-09-01",
 
-  // Reine Static-Assets-Seite: alles im Ordner "public" wird ausgeliefert
+  // Programmteil: liefert die Seite aus und beantwortet /api/... (Boulder-Datenbank)
+  "main": "src/worker.js",
+
+  // Alles im Ordner "public" wird als Website ausgeliefert
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "not_found_handling": "404-page"
+  },
+
+  // Nicht geheime Einstellungen. Geheimnisse (STREAM_API_TOKEN) stehen im Dashboard
+  // unter Settings -> Variables and secrets und bleiben bei jedem Deploy erhalten.
+  "vars": {
+    "CF_ACCOUNT_ID": "3991e83bd3d5db456a9cd1c0244b215e"
   },
 
   // Die Routen (jackingtothemax.com/* und www.jackingtothemax.com/*)
