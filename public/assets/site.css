@@ -61,6 +61,24 @@ a { color: inherit; }
   }
   .bg-rock { display: block; left: 0; width: 90vw; height: calc(50vw * var(--bg-r)); }
 }
+/* Seiten ohne Foto im Hintergrund: nur Felsrauschen über die volle Breite */
+.site-bg.plain .bg-photo { display: none; }
+.site-bg.plain .bg-rock { display: block; left: 0; width: 100vw; height: calc(100vw * var(--bg-r)); }
+
+/* Bildlücke zwischen Abschnitten: zeigt ein Kletterfoto, läuft beim Durchscrollen einmal ganz durch.
+   Handy: Foto volle Breite. PC: Felstextur links, Foto rechts (wie auf der Startseite). */
+.scene-band {
+  position: relative;
+  overflow: hidden;
+  height: min(calc(100vw * var(--bg-r)), 80vh);
+  margin-bottom: 3.5rem;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+.scene-inner { position: absolute; inset: 0 0 auto 0; will-change: transform; }
+@media (min-width: 900px) {
+  .scene-band { height: min(calc(50vw * var(--bg-r)), 72vh); }
+}
 /* heller Schleier hinter Überschriften, damit Text auf dem Fels lesbar bleibt */
 .veil { position: relative; isolation: isolate; }
 .veil::before {
