@@ -70,6 +70,7 @@ body:has(> .site-bg.plain) { position: relative; }
   background: var(--bg) url("/bg-rock-plain.jpg") left top / 100% auto repeat-y;
 }
 .site-bg.plain .bg-move { display: none; }
+.site-bg.plain::after { display: none; }
 /* Handy: gröbere Textur, damit die Dreiecke so groß wirken wie in den Fotos */
 @media (max-width: 899px) {
   .site-bg.plain { background-image: url("/bg-rock-plain-m.jpg"); background-size: 170vw auto; }
@@ -91,8 +92,8 @@ body:has(> .site-bg.plain) { position: relative; }
   left: var(--pad);
   bottom: 12%;
   z-index: 1;
-  color: rgba(34, 38, 42, .62);
-  text-shadow: 0 0 18px rgba(226, 227, 222, .55);
+  color: rgba(238, 238, 234, .72);
+  text-shadow: 0 1px 14px rgba(20, 22, 24, .45);
 }
 .scene-cap .who {
   font-family: "Anton", Impact, sans-serif;
