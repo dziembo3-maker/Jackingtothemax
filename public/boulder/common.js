@@ -4,6 +4,9 @@
 import { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, tagLabel, groupLabel, angleLabel, ALIASES, IMPLIES } from "./taxonomy.js";
 export { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, tagLabel, groupLabel, angleLabel };
 
+// Wandneigungen eines Eintrags (mehrere möglich, gespeichert als "platte,senkrecht")
+export const anglesOf = e => (e.angle ? String(e.angle).split(",").filter(Boolean) : []);
+
 // ---------- Gradsystem (Fb oder MS), wird pro Gerät gemerkt ----------
 let gradeSys = "fb";
 try { gradeSys = localStorage.getItem("gradeSys") === "ms" ? "ms" : "fb"; } catch {}
@@ -120,7 +123,8 @@ export function tagSearchText(full) {
 }
 // Suchtext eines Eintrags (beide Sprachen und Zusatzwörter, damit "swinger" und "Henkel" gefunden werden)
 export function haystack(e) {
-  const parts = [e.title, e.body, e.author, e.grade, gradeLabel(e.grade), angleLabel(e.angle, "de"), angleLabel(e.angle, "en")];
+  const parts = [e.title, e.body, e.author, e.grade, gradeLabel(e.grade),
+    ...anglesOf(e).flatMap(a => [angleLabel(a, "de"), angleLabel(a, "en")])];
   for (const tg of e.tags || []) parts.push(tagSearchText(tg));
   return searchable(parts.join(" "));
 }
@@ -213,7 +217,7 @@ export function entryTitle(e) {
   return (e.tags || []).slice(0, 3).map(x => tagLabel(x, l)).join(" · ") || t("b_untitled");
 }
 export function entryMeta(e) {
-  return [gradeLabel(e.grade), angleLabel(e.angle, lang())].filter(Boolean).join(" · ");
+  return [gradeLabel(e.grade), anglesOf(e).map(a => angleLabel(a, lang())).join(" / ")].filter(Boolean).join(" · ");
 }
 export function itemHTML(e) {
   const l = lang();

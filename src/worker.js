@@ -135,7 +135,11 @@ async function cleanEntry(env, input) {
     body: String(input.body || "").trim().slice(0, 6000),
     grade: GRADES.includes(input.grade) ? input.grade : fail(400, "grade required"),
     inspiration: input.inspiration ? 1 : 0,
-    angle: ANGLE_KEYS.includes(input.angle) ? input.angle : "",
+    // mehrere Wandneigungen möglich, gespeichert als "platte,senkrecht"
+    angle: (() => {
+      const list = Array.isArray(input.angles) ? input.angles : String(input.angle || "").split(",");
+      return ANGLE_KEYS.filter(k => list.includes(k)).join(",");
+    })(),
     tags: JSON.stringify(tags),
     video_kind: "", video_ref: "", thumb: ""
   };

@@ -70,7 +70,7 @@
   <script src="/assets/site.js"></script>
   <script type="module">
 import { api, t, esc, $, onLang, renderHead, stylePicker, chipSelect, angleItems, gradeItems,
-         gradeSysToggle, onGradeSys, setGradeSys, gradeSystem } from "/boulder/common.js";
+         gradeSysToggle, onGradeSys, setGradeSys, gradeSystem, anglesOf } from "/boulder/common.js";
 
 const u = await renderHead("new");
 const editId = new URLSearchParams(location.search).get("id");
@@ -81,7 +81,7 @@ const styles = stylePicker($("#styles"), { mode: "pick" });
 const grade = chipSelect($("#grade"), gradeItems);
 gradeSysToggle($("#sys"));
 onGradeSys(() => grade.set([]));
-const angle = chipSelect($("#angle"), angleItems);
+const angle = chipSelect($("#angle"), angleItems, { multi: true });
 const setTitle = () => $("#ftitle").textContent = t(editId ? "b_edit_title" : "b_new_title");
 setTitle(); onLang(setTitle);
 
@@ -90,7 +90,7 @@ if (editId) {
   editing = (await api("/entries/" + encodeURIComponent(editId))).entry;
   styles.set(editing.tags);
   if (editing.grade) { setGradeSys(gradeSystem(editing.grade)); grade.set([editing.grade]); }
-  if (editing.angle) angle.set([editing.angle]);
+  angle.set(anglesOf(editing));
   $("#title").value = editing.title;
   $("#insp").setAttribute("aria-pressed", Boolean(editing.inspiration));
   $("#body").value = editing.body;
@@ -158,7 +158,7 @@ $("#save").addEventListener("click", async () => {
     const payload = {
       title: $("#title").value, body: $("#body").value, tags,
       inspiration: $("#insp").getAttribute("aria-pressed") === "true",
-      grade: grade.get()[0] || "", angle: angle.get()[0] || "",
+      grade: grade.get()[0] || "", angles: angle.get(),
       stream_uid: uid || undefined, link: !uid && link ? link : undefined,
       remove_video: editing && $("#rmvideo").checked && !uid && !link ? true : undefined
     };
