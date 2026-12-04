@@ -1,0 +1,19 @@
+{
+  // Name des Workers im Cloudflare-Dashboard
+  "name": "jttm-home",
+  "compatibility_date": "2025-09-01",
+
+  // Reine Static-Assets-Seite: alles im Ordner "public" wird ausgeliefert
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+
+  // Die Startseite übernimmt die ganze Domain.
+  // /ograder* und /robots.txt bleiben beim Worker "ograder",
+  // weil bei Cloudflare immer die genaueste Route gewinnt.
+  "routes": [
+    { "pattern": "jackingtothemax.com/*", "zone_name": "jackingtothemax.com" },
+    { "pattern": "www.jackingtothemax.com/*", "zone_name": "jackingtothemax.com" }
+  ]
+}
