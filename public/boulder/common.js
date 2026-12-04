@@ -1,7 +1,7 @@
 // =========================================================
 // Boulder-Datenbank – gemeinsame Bausteine für alle Seiten
 // =========================================================
-import { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, tagLabel, groupLabel, angleLabel } from "./taxonomy.js";
+import { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, tagLabel, groupLabel, angleLabel, ALIASES, IMPLIES } from "./taxonomy.js";
 export { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, tagLabel, groupLabel, angleLabel };
 
 // ---------- Gradsystem (Fb oder MS), wird pro Gerät gemerkt ----------
@@ -77,14 +77,52 @@ export function tagMatches(entryTags, filter) {
 }
 export function filterLabel(f, l = lang()) { return f.includes(".") ? tagLabel(f, l) : groupLabel(f, l); }
 
-// Suchtext eines Eintrags (beide Sprachen, damit "dyno" und "Henkel" immer gefunden werden)
+// ---------- Suche: Groß/klein, Umlaute und kleine Tippfehler egal ----------
+export function norm(s) {
+  return String(s || "").toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9+]+/g, " ").trim();
+}
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      best = Math.min(best, cur[j]);
+    }
+    if (best > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+// Text vorbereiten, damit man ihn schnell durchsuchen kann
+export function searchable(text) {
+  const n = norm(text);
+  return { text: n, flat: n.replace(/ /g, ""), words: [...new Set(n.split(" "))] };
+}
+// Passt ein Suchwort? Enthalten, als Wortanfang oder mit 1–2 Tippfehlern
+export function wordHits(h, w) {
+  if (!w) return true;
+  if (h.text.includes(w) || h.flat.includes(w)) return true;
+  if (w.length < 4) return false;
+  const max = w.length >= 7 ? 2 : 1;
+  return h.words.some(x => x.length >= 3 && (lev(w, x, max) <= max || (x.length > w.length && lev(w, x.slice(0, w.length), max) <= max)));
+}
+export function queryHits(h, query) {
+  return norm(query).split(" ").filter(Boolean).every(w => wordHits(h, w));
+}
+export function tagSearchText(full) {
+  const g = full.split(".")[0];
+  return [tagLabel(full, "de"), tagLabel(full, "en"), groupLabel(g, "de"), groupLabel(g, "en"), full.split(".")[1], ALIASES[full] || ""].join(" ");
+}
+// Suchtext eines Eintrags (beide Sprachen und Zusatzwörter, damit "swinger" und "Henkel" gefunden werden)
 export function haystack(e) {
   const parts = [e.title, e.body, e.author, e.grade, gradeLabel(e.grade), angleLabel(e.angle, "de"), angleLabel(e.angle, "en")];
-  for (const tg of e.tags || []) {
-    const g = tg.split(".")[0];
-    parts.push(tagLabel(tg, "de"), tagLabel(tg, "en"), groupLabel(g, "de"), groupLabel(g, "en"));
-  }
-  return parts.join(" ").toLowerCase();
+  for (const tg of e.tags || []) parts.push(tagSearchText(tg));
+  return searchable(parts.join(" "));
 }
 
 // ---------- Style-Auswahl in zwei Ebenen ----------
@@ -92,15 +130,16 @@ export function haystack(e) {
 // mode "filter": zusätzlich ganze Gruppe wählbar (Suche, Zufall)
 export function stylePicker(root, { mode = "pick", selected = [], onChange = () => {} } = {}) {
   const sel = new Set(selected);
+  const auto = new Set(); // automatisch mit angeklickt
   const open = new Set(STYLE_GROUPS.filter(g => [...sel].some(s => s === g.key || s.startsWith(g.key + "."))).map(g => g.key));
   let query = "";
   function draw() {
-    const l = lang(), q = query.trim().toLowerCase();
+    const l = lang(), q = norm(query);
     root.innerHTML = `<div class="picker">
       <input class="b-input p-search" type="search" placeholder="${esc(t("b_style_search"))}" value="${esc(query)}">
       ${STYLE_GROUPS.map(g => {
-        const gHit = q && (g.de + " " + g.en).toLowerCase().includes(q);
-        const tags = g.tags.filter(tg => !q || gHit || (tg[1] + " " + tg[2]).toLowerCase().includes(q));
+        const gHit = q && queryHits(searchable(g.de + " " + g.en + " " + g.key), q);
+        const tags = g.tags.filter(tg => !q || gHit || queryHits(searchable(tagSearchText(g.key + "." + tg[0])), q));
         if (q && !tags.length) return "";
         const n = g.tags.filter(tg => sel.has(g.key + "." + tg[0])).length;
         const isOpen = q || open.has(g.key);
@@ -124,7 +163,18 @@ export function stylePicker(root, { mode = "pick", selected = [], onChange = () 
     const chip = ev.target.closest("[data-tag]");
     if (chip) {
       const k = chip.dataset.tag;
-      sel.has(k) ? sel.delete(k) : sel.add(k);
+      if (sel.has(k)) {
+        sel.delete(k); auto.delete(k);
+        // automatisch Mitgewähltes wieder weg, wenn es nichts anderes mehr verlangt
+        if (mode === "pick") for (const x of IMPLIES[k] || []) {
+          if (auto.has(x) && ![...sel].some(s => (IMPLIES[s] || []).includes(x))) { sel.delete(x); auto.delete(x); }
+        }
+      } else {
+        sel.add(k);
+        if (mode === "pick") for (const x of IMPLIES[k] || []) {
+          if (!sel.has(x)) { sel.add(x); auto.add(x); open.add(x.split(".")[0]); }
+        }
+      }
       draw(); onChange([...sel]); return;
     }
     const head = ev.target.closest(".p-head");

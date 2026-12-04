@@ -43,7 +43,7 @@
   <script type="module">
 import { api, t, esc, $, lang, onLang, renderHead, stylePicker, chipSelect, angleItems,
          GRADE_SYSTEMS, gradeLabel, getGradeSys, onGradeSys, gradeSysToggle,
-         tagMatches, haystack, itemHTML } from "/boulder/common.js";
+         tagMatches, haystack, queryHits, itemHTML } from "/boulder/common.js";
 
 await renderHead("list");
 let entries = [];
@@ -70,10 +70,7 @@ $("#reset").addEventListener("click", () => {
 });
 
 function matches(e) {
-  if (state.q) {
-    const h = haystack(e);
-    if (!state.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => h.includes(w))) return false;
-  }
+  if (state.q && !queryHits(e._h ||= haystack(e), state.q)) return false;
   if (state.angles.length && !state.angles.includes(e.angle)) return false;
   if (state.gmin || state.gmax) {
     const list = GRADE_SYSTEMS[getGradeSys()], i = list.indexOf(e.grade);

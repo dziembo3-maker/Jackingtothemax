@@ -110,3 +110,79 @@ export function angleLabel(key, lang) {
   const a = ANGLES.find(x => x[0] === key);
   return a ? (lang === "de" ? a[1] : a[2]) : "";
 }
+
+// ---------- Suchbegriffe: weitere Wörter, unter denen ein Style gefunden wird ----------
+// (Groß-/Kleinschreibung, Umlaute und kleine Tippfehler werden sowieso ignoriert)
+export const ALIASES = {
+  "dyno.klassisch": "dyno sprung jump springen",
+  "dyno.schwinger": "swinger swing schwingeling schwingen schwung lache cutloose",
+  "dyno.paddle": "paddeln tappen tap",
+  "dyno.pogo": "kick beinschwung pogo",
+  "dyno.360press": "360 dreher drehung spin",
+  "dyno.runner": "run jump parkour anlauf laufsprung koordination coordination comp",
+  "dyno.toehookcatch": "toe catch zehenhaken",
+  "dyno.doppeldyno": "double doppel beidhaendig",
+  "dyno.lache": "lache schwinger swing sprung henkel",
+  "griff.crimp": "leiste leistchen crimpy crimps",
+  "griff.jug": "henkel bucket",
+  "griff.pinch": "zange kneifer",
+  "griff.sloper": "aufleger schaufel rund",
+  "griff.makro": "macro makros gross",
+  "griff.volumen": "volume volumes vol volumenlastig",
+  "griff.pocket": "loch loecher mono finger",
+  "griff.struktur": "wand features griffe",
+  "greif.jam": "riss crack klemmen klemmer",
+  "greif.gaston": "schulterzug aussen",
+  "greif.undercling": "untergriff unterhand",
+  "greif.palm": "handballen press stuetzen aufstuetzen",
+  "greif.sidepull": "seitgriff seitzug",
+  "greif.kompression": "compression squeeze druecken zusammendruecken",
+  "fuss.heelhook": "ferse heel fersenhaken hook",
+  "fuss.toehook": "zehe toe zehenhaken hook",
+  "fuss.bicycle": "fahrrad bike",
+  "fuss.kneebar": "knie knee kniebar",
+  "fuss.dropknee": "eindrehen knie drop",
+  "fuss.frog": "frosch froggy",
+  "fuss.aegypter": "egyptian eindrehen",
+  "fuss.smearing": "reibung smear",
+  "fuss.edging": "antreten kante praezise",
+  "fuss.flagging": "flag ausgleichen",
+  "fuss.handfuss": "hand fuss match",
+  "bewegung.mantle": "aufstuetzen mantel mantlen ausstieg",
+  "bewegung.houdini": "umgreifen durchsteigen",
+  "bewegung.layback": "piaz piazen schuppe arete kante",
+  "bewegung.stemmen": "spreizen verschneidung stemming bridging",
+  "bewegung.campus": "footless campusen ohne fuesse",
+  "bewegung.dach": "lip ausstieg topout dachkante",
+  "charakter.statisch": "static kontrolliert langsam",
+  "charakter.dynamisch": "dynamic dyno sprung schwung",
+  "charakter.deadpoint": "toter punkt dead point",
+  "charakter.vorsichtig": "delicate fein gefuehl",
+  "charakter.kraftvoll": "power kraft",
+  "charakter.powerendurance": "ausdauer pe",
+  "charakter.balance": "gleichgewicht",
+  "charakter.abenteuer": "adventure spass fun",
+  "charakter.3d": "dreidimensional",
+  "charakter.straight": "gerade linear",
+  "charakter.komplex": "tricky raetsel beta",
+  "charakter.kopf": "highball hoch mental"
+};
+
+// ---------- Automatisch mit angeklickte Styles beim Anlegen ----------
+// Wer links auswählt, bekommt rechts dazu (lässt sich wieder abwählen).
+export const IMPLIES = {
+  "dyno.klassisch": ["charakter.dynamisch"],
+  "dyno.schwinger": ["charakter.dynamisch"],
+  "dyno.paddle": ["charakter.dynamisch"],
+  "dyno.pogo": ["charakter.dynamisch"],
+  "dyno.360press": ["charakter.dynamisch"],
+  "dyno.runner": ["charakter.dynamisch"],
+  "dyno.toehookcatch": ["fuss.toehook", "charakter.dynamisch"],
+  "dyno.doppeldyno": ["charakter.dynamisch"],
+  "dyno.lache": ["charakter.dynamisch"],
+  "charakter.deadpoint": ["charakter.dynamisch"],
+  "fuss.bicycle": ["fuss.toehook"],
+  "bewegung.campus": ["charakter.kraftvoll"],
+  "greif.palm": [],
+  "bewegung.mantle": ["greif.palm"]
+};
