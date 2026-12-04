@@ -105,6 +105,7 @@ body:has(> .site-bg.plain) { position: relative; }
 @media (min-width: 900px) {
   .scene-band { height: calc(50vw * var(--bg-r)); }
   .scene-cap { bottom: auto; top: 50%; transform: translateY(-50%); }
+  .scene-cap.dark-on-pc { color: rgba(34, 38, 42, .62); text-shadow: 0 0 18px rgba(226, 227, 222, .55); }
 }
 
 /* heller Schleier hinter Überschriften, damit Text auf dem Fels lesbar bleibt */
