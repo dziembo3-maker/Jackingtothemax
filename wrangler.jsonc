@@ -9,11 +9,9 @@
     "not_found_handling": "404-page"
   },
 
-  // Die Startseite übernimmt die ganze Domain.
-  // /ograder* und /robots.txt bleiben beim Worker "ograder",
+  // Die Routen (jackingtothemax.com/* und www.jackingtothemax.com/*)
+  // werden im Cloudflare-Dashboard unter Settings -> Domains & Routes gesetzt,
+  // nicht hier. /ograder* und /robots.txt bleiben beim Worker "ograder",
   // weil bei Cloudflare immer die genaueste Route gewinnt.
-  "routes": [
-    { "pattern": "jackingtothemax.com/*", "zone_name": "jackingtothemax.com" },
-    { "pattern": "www.jackingtothemax.com/*", "zone_name": "jackingtothemax.com" }
-  ]
+  "workers_dev": true
 }
