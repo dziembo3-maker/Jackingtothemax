@@ -129,13 +129,13 @@
   drawer.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => setMenu(false)));
 
   // Leiste bekommt beim Scrollen einen Hintergrund.
-  // Der Fels scrollt langsamer als der Inhalt (BG_SPEED = Anteil der Scrollgeschwindigkeit)
-  // und bleibt am Bildende stehen, statt leeren Hintergrund zu zeigen.
-  const BG_SPEED = 0.4;
+  // Der Fels scrollt genau so schnell, dass am Seitenende das Bildende erreicht ist.
   const onScroll = () => {
     topbar.classList.toggle("scrolled", window.scrollY > 40);
     const room = Math.max(0, bgPhoto.offsetHeight - innerHeight);
-    bgMove.style.transform = `translate3d(0, ${-Math.min(room, scrollY * BG_SPEED)}px, 0)`;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    bgMove.style.transform = `translate3d(0, ${-room * p}px, 0)`;
   };
   window.addEventListener("resize", onScroll, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
