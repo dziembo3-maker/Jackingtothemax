@@ -70,6 +70,10 @@ body:has(> .site-bg.plain) { position: relative; }
   background: var(--bg) url("/bg-rock-plain.jpg") left top / 100% auto repeat-y;
 }
 .site-bg.plain .bg-move { display: none; }
+/* Handy: gröbere Textur, damit die Dreiecke so groß wirken wie in den Fotos */
+@media (max-width: 899px) {
+  .site-bg.plain { background-image: url("/bg-rock-plain-m.jpg"); background-size: 170vw auto; }
+}
 
 /* Bildlücke zwischen Abschnitten: zeigt ein Kletterfoto komplett, scrollt genau mit dem Inhalt.
    Handy: Foto volle Breite. PC: Felstextur links, Foto rechts (wie auf der Startseite). */
