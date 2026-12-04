@@ -29,6 +29,7 @@
     }
     .climber {
       background: var(--bg-2);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 2rem;
@@ -43,7 +44,7 @@
       background: var(--c);
     }
     .climber.jack { --c: var(--accent); }
-    .climber.max  { --c: #5ec4b6; }
+    .climber.max  { --c: #3f7f8c; }
     .climber h2 { font-size: clamp(2.2rem, 5vw, 3rem); }
     .climber h2 span { color: var(--c); }
     .climber .handle {
@@ -107,6 +108,8 @@
       gap: 1.2rem;
     }
     .fact {
+      background: var(--bg-2);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 1.5rem;
@@ -193,7 +196,7 @@
 </head>
 <body>
 
-  <header class="page-head">
+  <header class="page-head veil">
     <p class="eyebrow" data-i18n="eyebrow">About us</p>
     <h1 class="display" data-i18n-html="title_html">Two climbers,<br><span class="accent">one account</span></h1>
     <p class="lead" data-i18n="lead"></p>
