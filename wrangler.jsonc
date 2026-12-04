@@ -1,6 +1,6 @@
 {
   // Name des Workers im Cloudflare-Dashboard
-  "name": "jttm-home",
+  "name": "jackingtothemax",
   "compatibility_date": "2025-09-01",
 
   // Reine Static-Assets-Seite: alles im Ordner "public" wird ausgeliefert
