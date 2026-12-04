@@ -34,7 +34,10 @@
       </div>
     </div>
     <p class="muted small" data-i18n="b_rand_hint"></p>
-    <button class="btn" id="roll" type="button" style="margin-top:1rem;width:100%;justify-content:center;font-size:1.1rem">🎲 <span data-i18n="b_roll">Roll</span></button>
+    <div class="rand-btns">
+      <button class="btn" id="roll" type="button">🎲 <span data-i18n="b_roll">Roll</span></button>
+      <button class="btn ghost" id="inspbtn" type="button">💡 <span data-i18n="b_insp_btn">Suggest inspiration</span></button>
+    </div>
     <div id="out"></div>
 
   </main>
@@ -89,8 +92,9 @@ function roll() {
   findMatch();
 }
 
-// Passender Eintrag: muss alle FESTEN Vorgaben erfüllen; sonst der nächstbeste
-function findMatch(exclude) {
+// Passender Eintrag: muss alle FESTEN Vorgaben erfüllen; sonst der nächstbeste.
+// Inspirationen werden bevorzugt (im Inspirations-Modus nur, wenn es passende gibt).
+function findMatch(exclude, inspMode = false) {
   const f = task.fixed;
   const checks = [];
   if (f.grade) checks.push({ label: () => gradeLabel(f.grade), ok: e => e.grade === f.grade });
@@ -98,9 +102,14 @@ function findMatch(exclude) {
   for (const s of f.styles) checks.push({ label: () => filterLabel(s), ok: e => tagMatches(e.tags, s) });
   const scored = entries.map(e => ({ e, hit: checks.filter(c => c.ok(e)) }));
   const full = scored.filter(x => x.hit.length === checks.length);
-  let pool = full.filter(x => x.e.id !== exclude);
-  if (!pool.length) pool = full;
-  if (pool.length) { matchInfo = { entry: pick(pool).e, missing: [] }; return; }
+  const fullInsp = full.filter(x => x.e.inspiration);
+  const base = inspMode && fullInsp.length ? fullInsp : full;
+  let pool = base.filter(x => x.e.id !== exclude);
+  if (!pool.length) pool = base;
+  if (pool.length) {
+    matchInfo = { entry: pick(pool).e, missing: [], fallback: inspMode && !fullInsp.length };
+    return;
+  }
   const best = Math.max(0, ...scored.map(x => x.hit.length));
   const near = scored.filter(x => x.hit.length === best && best > 0);
   if (!near.length) { matchInfo = null; return; }
@@ -110,6 +119,18 @@ function findMatch(exclude) {
 
 function draw() {
   if (!task) return;
+  if (task.insp) {
+    let h = `<span class="b-label">💡 ${esc(t("b_insp"))}</span>`;
+    if (matchInfo) {
+      if (matchInfo.fallback) h += `<p class="muted small">${esc(t("b_insp_fallback"))}</p>`;
+      if (matchInfo.missing.length) h += `<p class="muted small">${esc(t("b_nomatch_all", { m: matchInfo.missing.map(c => c.label()).join(", ") }))}</p>`;
+      h += `<div class="list">${itemHTML(matchInfo.entry)}</div>
+        <button class="btn ghost sm" id="other" type="button" style="margin-top:.6rem">${esc(t("b_other"))}</button>`;
+    } else h += `<p class="muted">${esc(t("b_nomatch"))}</p>`;
+    $("#out").innerHTML = h;
+    $("#other")?.addEventListener("click", () => { findMatch(matchInfo.entry.id, true); draw(); });
+    return;
+  }
   if (task.ladder) { $("#out").innerHTML = `<div class="task"><div class="big">${esc(gradeLabel(task.grade))}</div><p>${esc(t("b_ladder"))}</p></div>`; return; }
   const parts = [gradeLabel(task.grade), angleLabel(task.angle, lang())];
   let html = `<div class="task"><div class="b-label" style="margin:0">${esc(t("b_task"))}</div>
@@ -129,6 +150,17 @@ function draw() {
   $("#other")?.addEventListener("click", () => { findMatch(matchInfo.entry.id); draw(); });
 }
 $("#roll").addEventListener("click", () => { roll(); draw(); });
+// Inspiration: nichts würfeln, nur festgelegte Felder beachten und einen Boulder vorschlagen
+$("#inspbtn").addEventListener("click", () => {
+  const fixed = {
+    grade: locks.grade ? inputs.grade.get()[0] : null,
+    angle: locks.angle ? inputs.angle.get()[0] : null,
+    styles: locks.styles ? inputs.styles.get() : []
+  };
+  task = { insp: true, fixed };
+  findMatch(null, true);
+  draw();
+});
 onLang(draw);
 
   </script>

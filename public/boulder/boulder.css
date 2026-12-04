@@ -162,3 +162,14 @@ textarea.b-input { min-height: 140px; resize: vertical; line-height: 1.5; }
 .chips.sys .chip { padding: .25rem .6rem; font-size: .78rem; }
 .chip.static.challenge { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.insp-toggle {
+  display: flex; gap: .8rem; align-items: center; width: 100%; text-align: left; margin-top: 1.4rem;
+  border: 1px solid var(--line); background: var(--solid); color: var(--chalk); border-radius: 14px;
+  padding: .85rem 1rem; font: inherit; cursor: pointer;
+}
+.insp-toggle .ic { font-size: 1.5rem; filter: grayscale(1); opacity: .6; }
+.insp-toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.insp-toggle[aria-pressed="true"] .ic { filter: none; opacity: 1; }
+.rand-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
+.rand-btns .btn { justify-content: center; font-size: 1.02rem; }
+#grade .chip { font-size: .95rem; padding: .5rem .9rem; }

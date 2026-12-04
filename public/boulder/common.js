@@ -222,7 +222,7 @@ export function itemHTML(e) {
   return `<a class="item" href="/boulder/entry?id=${encodeURIComponent(e.id)}">
     <div class="thumb" ${thumb}>${esc(label)}</div>
     <div>
-      ${e.featured ? `<div class="star">★ ${esc(t("b_featured"))}</div>` : ""}
+      ${e.featured || e.inspiration ? `<div class="star">${e.featured ? `★ ${esc(t("b_featured"))} ` : ""}${e.inspiration ? `💡 ${esc(t("b_insp"))}` : ""}</div>` : ""}
       <div class="t">${esc(entryTitle(e))}</div>
       <div class="meta">${esc(entryMeta(e))}</div>
       <div class="chips">${(e.tags || []).map(x => `<span class="chip static">${esc(tagLabel(x, l))}</span>`).join("")}</div>

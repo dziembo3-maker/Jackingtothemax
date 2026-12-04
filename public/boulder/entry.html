@@ -39,7 +39,7 @@ function draw() {
   const date = new Date(e.created_at).toLocaleDateString(l === "de" ? "de-DE" : "en-GB");
   $("#entry").innerHTML = `
     ${videoHTML(e)}
-    ${e.featured ? `<div class="star">★ ${esc(t("b_featured"))}</div>` : ""}
+    ${e.featured || e.inspiration ? `<div class="star">${e.featured ? `★ ${esc(t("b_featured"))} ` : ""}${e.inspiration ? `💡 ${esc(t("b_insp"))}` : ""}</div>` : ""}
     <h2 class="e-title">${esc(entryTitle(e))}</h2>
     <p class="muted">${esc(entryMeta(e))}</p>
     <div class="chips" style="margin-top:.7rem">${e.tags.map(x => `<span class="chip static">${esc(tagLabel(x, l))}</span>`).join("")}</div>

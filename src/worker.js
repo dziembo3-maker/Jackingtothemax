@@ -70,6 +70,9 @@ async function ensureSchema(env) {
       video_kind TEXT NOT NULL DEFAULT '', video_ref TEXT NOT NULL DEFAULT '', thumb TEXT NOT NULL DEFAULT '',
       featured INTEGER NOT NULL DEFAULT 0, author_id TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`)
   ]);
+  // Spätere Ergänzungen an bestehenden Tabellen
+  try { await env.DB.prepare(`ALTER TABLE entries ADD COLUMN inspiration INTEGER NOT NULL DEFAULT 0`).run(); }
+  catch (e) { /* Spalte gibt es schon */ }
   schemaReady = true;
 }
 
@@ -130,7 +133,8 @@ async function cleanEntry(env, input) {
   const out = {
     title: String(input.title || "").trim().slice(0, 120),
     body: String(input.body || "").trim().slice(0, 6000),
-    grade: GRADES.includes(input.grade) ? input.grade : "",
+    grade: GRADES.includes(input.grade) ? input.grade : fail(400, "grade required"),
+    inspiration: input.inspiration ? 1 : 0,
     angle: ANGLE_KEYS.includes(input.angle) ? input.angle : "",
     tags: JSON.stringify(tags),
     video_kind: "", video_ref: "", thumb: ""
@@ -244,7 +248,7 @@ async function api(request, env, url) {
   // Einträge
   if (p === "/api/entries" && method === "GET") {
     const { results } = await env.DB.prepare(
-      `SELECT e.id, e.title, e.body, e.grade, e.angle, e.tags, e.video_kind, e.video_ref, e.thumb,
+      `SELECT e.id, e.title, e.body, e.grade, e.angle, e.tags, e.inspiration, e.video_kind, e.video_ref, e.thumb,
               e.featured, e.author_id, e.created_at, u.name AS author
        FROM entries e LEFT JOIN users u ON u.id = e.author_id
        ORDER BY e.featured DESC, e.created_at DESC`).all();
@@ -256,9 +260,9 @@ async function api(request, env, url) {
     const e = await cleanEntry(env, await body(request));
     const id = randomToken(8), t = now();
     await env.DB.prepare(
-      `INSERT INTO entries (id, title, body, grade, angle, tags, video_kind, video_ref, thumb, author_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, e.title, e.body, e.grade, e.angle, e.tags, e.video_kind, e.video_ref, e.thumb, u.id, t, t).run();
+      `INSERT INTO entries (id, title, body, grade, angle, tags, inspiration, video_kind, video_ref, thumb, author_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(id, e.title, e.body, e.grade, e.angle, e.tags, e.inspiration, e.video_kind, e.video_ref, e.thumb, u.id, t, t).run();
     return json({ id });
   }
   if ((m = p.match(/^\/api\/entries\/([\w-]+)$/))) {
@@ -283,8 +287,8 @@ async function api(request, env, url) {
       if (input._keep) Object.assign(e, { video_kind: entry.video_kind, video_ref: entry.video_ref, thumb: entry.thumb });
       if (entry.video_kind === "stream" && entry.video_ref !== e.video_ref) await deleteStream(env, entry.video_ref);
       await env.DB.prepare(
-        `UPDATE entries SET title=?, body=?, grade=?, angle=?, tags=?, video_kind=?, video_ref=?, thumb=?, updated_at=? WHERE id=?`)
-        .bind(e.title, e.body, e.grade, e.angle, e.tags, e.video_kind, e.video_ref, e.thumb, now(), id).run();
+        `UPDATE entries SET title=?, body=?, grade=?, angle=?, tags=?, inspiration=?, video_kind=?, video_ref=?, thumb=?, updated_at=? WHERE id=?`)
+        .bind(e.title, e.body, e.grade, e.angle, e.tags, e.inspiration, e.video_kind, e.video_ref, e.thumb, now(), id).run();
       return json({ id });
     }
     if (method === "DELETE") {

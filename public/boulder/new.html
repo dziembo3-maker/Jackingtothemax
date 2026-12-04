@@ -43,7 +43,11 @@
       <span class="b-label" data-i18n="b_styles_req">Styles</span>
       <div id="styles"></div>
 
-      <span class="b-label"><span data-i18n="b_grade">Grade</span> <span class="opt" data-i18n="b_optional">optional</span></span>
+      <button type="button" class="insp-toggle" id="insp" aria-pressed="false">
+        <span class="ic">💡</span><span><strong data-i18n="b_insp">Inspiration</strong><br><span class="small muted" data-i18n="b_insp_hint"></span></span>
+      </button>
+
+      <span class="b-label"><span data-i18n="b_grade">Grade</span> *</span>
       <div id="sys" style="margin-bottom:.5rem"></div>
       <div id="grade"></div>
 
@@ -88,9 +92,14 @@ if (editId) {
   if (editing.grade) { setGradeSys(gradeSystem(editing.grade)); grade.set([editing.grade]); }
   if (editing.angle) angle.set([editing.angle]);
   $("#title").value = editing.title;
+  $("#insp").setAttribute("aria-pressed", Boolean(editing.inspiration));
   $("#body").value = editing.body;
   if (editing.video_kind) $("#editvideo").classList.remove("hidden");
 }
+
+$("#insp").addEventListener("click", () => {
+  const b = $("#insp"); b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+});
 
 // ---------- Video hochladen (startet sofort nach Auswahl, Formular bleibt bedienbar) ----------
 let uid = null, uploading = null;
@@ -138,6 +147,7 @@ $("#save").addEventListener("click", async () => {
   const msg = $("#msg"); msg.textContent = "";
   const tags = styles.get();
   if (!tags.length) { msg.textContent = t("b_need_style"); return; }
+  if (!grade.get()[0]) { msg.textContent = t("b_need_grade"); $("#grade").scrollIntoView({ block: "center", behavior: "smooth" }); return; }
   const link = $("#link").value.trim();
   const newVideo = Boolean(uploading || uid || link);
   if (newVideo && !$("#consent").checked) { msg.textContent = t("b_consent"); return; }
@@ -147,6 +157,7 @@ $("#save").addEventListener("click", async () => {
     btn.textContent = t("b_saving");
     const payload = {
       title: $("#title").value, body: $("#body").value, tags,
+      inspiration: $("#insp").getAttribute("aria-pressed") === "true",
       grade: grade.get()[0] || "", angle: angle.get()[0] || "",
       stream_uid: uid || undefined, link: !uid && link ? link : undefined,
       remove_video: editing && $("#rmvideo").checked && !uid && !link ? true : undefined
