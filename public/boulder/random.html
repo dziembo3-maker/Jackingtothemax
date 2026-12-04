@@ -21,7 +21,7 @@
     <p class="muted" data-i18n="b_rand_lead"></p>
     <div style="margin-top:1rem">
       <div class="field random" id="f-grade">
-        <div class="field-head"><span class="name" data-i18n="b_grade">Grade</span><button class="lock" type="button"></button></div>
+        <div class="field-head"><span class="name" data-i18n="b_grade">Grade</span><span id="sys"></span><button class="lock" type="button"></button></div>
         <div class="field-body" id="grade"></div>
       </div>
       <div class="field random" id="f-angle">
@@ -41,7 +41,7 @@
   <script src="/assets/site.js"></script>
   <script type="module">
 import { api, t, esc, $, lang, onLang, renderHead, stylePicker, chipSelect, angleItems, gradeItems,
-         GRADES, ANGLES, STYLE_GROUPS, angleLabel, tagMatches, filterLabel, itemHTML } from "/boulder/common.js";
+         GRADE_SYSTEMS, gradeLabel, getGradeSys, onGradeSys, gradeSysToggle, ANGLES, STYLE_GROUPS, angleLabel, tagMatches, filterLabel, itemHTML } from "/boulder/common.js";
 
 await renderHead("random");
 const entries = (await api("/entries")).entries;
@@ -55,6 +55,8 @@ const inputs = {
   angle: chipSelect($("#angle"), angleItems),
   styles: stylePicker($("#styles"), { mode: "filter" })
 };
+gradeSysToggle($("#sys"));
+onGradeSys(() => inputs.grade.set([]));
 for (const k of Object.keys(locks)) {
   const box = $("#f-" + k), btn = box.querySelector(".lock");
   const draw = () => {
@@ -74,7 +76,8 @@ function roll() {
     angle: locks.angle ? inputs.angle.get()[0] : null,
     styles: locks.styles ? inputs.styles.get() : []
   };
-  const lo = GRADES.indexOf("4"), hi = GRADES.indexOf("7C");
+  const list = GRADE_SYSTEMS[getGradeSys()];
+  const lo = getGradeSys() === "fb" ? list.indexOf("4") : 0, hi = getGradeSys() === "fb" ? list.indexOf("7C") : list.length - 1;
   let styles = fixed.styles;
   if (!locks.styles || !styles.length) {
     const groups = shuffle(STYLE_GROUPS).slice(0, 2 + Math.floor(Math.random() * 2));
@@ -82,7 +85,7 @@ function roll() {
   }
   task = {
     fixed,
-    grade: fixed.grade || GRADES[lo + Math.floor(Math.random() * (hi - lo + 1))],
+    grade: fixed.grade || list[lo + Math.floor(Math.random() * (hi - lo + 1))],
     angle: fixed.angle || pick(ANGLES)[0],
     styles
   };
@@ -93,7 +96,7 @@ function roll() {
 function findMatch(exclude) {
   const f = task.fixed;
   const checks = [];
-  if (f.grade) checks.push({ label: () => f.grade, ok: e => e.grade === f.grade });
+  if (f.grade) checks.push({ label: () => gradeLabel(f.grade), ok: e => e.grade === f.grade });
   if (f.angle) checks.push({ label: () => angleLabel(f.angle, lang()), ok: e => e.angle === f.angle });
   for (const s of f.styles) checks.push({ label: () => filterLabel(s), ok: e => tagMatches(e.tags, s) });
   const scored = entries.map(e => ({ e, hit: checks.filter(c => c.ok(e)) }));
@@ -110,7 +113,7 @@ function findMatch(exclude) {
 
 function draw() {
   if (!task) return;
-  const parts = [task.grade, angleLabel(task.angle, lang())];
+  const parts = [gradeLabel(task.grade), angleLabel(task.angle, lang())];
   let html = `<div class="task"><div class="b-label" style="margin:0">${esc(t("b_task"))}</div>
     <div class="big">${esc(parts.join(" · "))}</div>
     <div class="chips">${task.styles.map(s => `<span class="chip static">${esc(filterLabel(s))}</span>`).join("")}</div></div>`;

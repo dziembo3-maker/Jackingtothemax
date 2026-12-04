@@ -44,6 +44,7 @@
       <div id="styles"></div>
 
       <span class="b-label"><span data-i18n="b_grade">Grade</span> <span class="opt" data-i18n="b_optional">optional</span></span>
+      <div id="sys" style="margin-bottom:.5rem"></div>
       <div id="grade"></div>
 
       <span class="b-label"><span data-i18n="b_angle">Wall angle</span> <span class="opt" data-i18n="b_optional">optional</span></span>
@@ -64,7 +65,8 @@
   </main>
   <script src="/assets/site.js"></script>
   <script type="module">
-import { api, t, esc, $, onLang, renderHead, stylePicker, chipSelect, angleItems, gradeItems } from "/boulder/common.js";
+import { api, t, esc, $, onLang, renderHead, stylePicker, chipSelect, angleItems, gradeItems,
+         gradeSysToggle, onGradeSys, setGradeSys, gradeSystem } from "/boulder/common.js";
 
 const u = await renderHead("new");
 const editId = new URLSearchParams(location.search).get("id");
@@ -73,6 +75,8 @@ $("#form").classList.remove("hidden");
 
 const styles = stylePicker($("#styles"), { mode: "pick" });
 const grade = chipSelect($("#grade"), gradeItems);
+gradeSysToggle($("#sys"));
+onGradeSys(() => grade.set([]));
 const angle = chipSelect($("#angle"), angleItems);
 const setTitle = () => $("#ftitle").textContent = t(editId ? "b_edit_title" : "b_new_title");
 setTitle(); onLang(setTitle);
@@ -81,7 +85,7 @@ let editing = null;
 if (editId) {
   editing = (await api("/entries/" + encodeURIComponent(editId))).entry;
   styles.set(editing.tags);
-  if (editing.grade) grade.set([editing.grade]);
+  if (editing.grade) { setGradeSys(gradeSystem(editing.grade)); grade.set([editing.grade]); }
   if (editing.angle) angle.set([editing.angle]);
   $("#title").value = editing.title;
   $("#body").value = editing.body;

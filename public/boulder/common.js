@@ -1,8 +1,29 @@
 // =========================================================
 // Boulder-Datenbank – gemeinsame Bausteine für alle Seiten
 // =========================================================
-import { STYLE_GROUPS, ANGLES, GRADES, tagLabel, groupLabel, angleLabel } from "./taxonomy.js";
-export { STYLE_GROUPS, ANGLES, GRADES, tagLabel, groupLabel, angleLabel };
+import { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, tagLabel, groupLabel, angleLabel } from "./taxonomy.js";
+export { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, tagLabel, groupLabel, angleLabel };
+
+// ---------- Gradsystem (Fb oder MS), wird pro Gerät gemerkt ----------
+let gradeSys = "fb";
+try { gradeSys = localStorage.getItem("gradeSys") === "ms" ? "ms" : "fb"; } catch {}
+const sysListeners = new Set();
+export const getGradeSys = () => gradeSys;
+export function setGradeSys(s) {
+  gradeSys = s === "ms" ? "ms" : "fb";
+  try { localStorage.setItem("gradeSys", gradeSys); } catch {}
+  sysListeners.forEach(fn => fn(gradeSys));
+}
+export const onGradeSys = fn => sysListeners.add(fn);
+// Umschalter "Fb | MS"
+export function gradeSysToggle(root) {
+  const draw = () => {
+    root.innerHTML = `<div class="chips sys">${[["fb", "Fb"], ["ms", "MS"]].map(([k, l]) =>
+      `<button type="button" class="chip" data-sys="${k}" aria-pressed="${gradeSys === k}">${l}</button>`).join("")}</div>`;
+  };
+  root.addEventListener("click", ev => { const b = ev.target.closest("[data-sys]"); if (b) setGradeSys(b.dataset.sys); });
+  draw(); onGradeSys(draw);
+}
 
 export const lang = () => (window.JTTM && window.JTTM.lang) || "en";
 export const t = (k, vars) => {
@@ -58,7 +79,7 @@ export function filterLabel(f, l = lang()) { return f.includes(".") ? tagLabel(f
 
 // Suchtext eines Eintrags (beide Sprachen, damit "dyno" und "Henkel" immer gefunden werden)
 export function haystack(e) {
-  const parts = [e.title, e.body, e.author, e.grade, angleLabel(e.angle, "de"), angleLabel(e.angle, "en")];
+  const parts = [e.title, e.body, e.author, e.grade, gradeLabel(e.grade), angleLabel(e.angle, "de"), angleLabel(e.angle, "en")];
   for (const tg of e.tags || []) {
     const g = tg.split(".")[0];
     parts.push(tagLabel(tg, "de"), tagLabel(tg, "en"), groupLabel(g, "de"), groupLabel(g, "en"));
@@ -133,7 +154,7 @@ export function chipSelect(root, items, { multi = false, selected = [], onChange
   return { get: () => [...sel], set: v => { sel.clear(); v.forEach(x => sel.add(x)); draw(); } };
 }
 export const angleItems = () => ANGLES.map(a => [a[0], angleLabel(a[0], lang())]);
-export const gradeItems = () => GRADES.map(g => [g, g]);
+export const gradeItems = () => GRADE_SYSTEMS[gradeSys].map(g => [g, gradeLabel(g)]);
 
 // ---------- Darstellung eines Eintrags in der Liste ----------
 export function entryTitle(e) {
@@ -142,7 +163,7 @@ export function entryTitle(e) {
   return (e.tags || []).slice(0, 3).map(x => tagLabel(x, l)).join(" · ") || t("b_untitled");
 }
 export function entryMeta(e) {
-  return [e.grade, angleLabel(e.angle, lang())].filter(Boolean).join(" · ");
+  return [gradeLabel(e.grade), angleLabel(e.angle, lang())].filter(Boolean).join(" · ");
 }
 export function itemHTML(e) {
   const l = lang();

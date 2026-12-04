@@ -30,6 +30,7 @@
       </div>
       <div class="grade-range">
         <span class="b-label" style="margin:0" data-i18n="b_grade">Grade</span>
+        <span id="sys"></span>
         <select class="b-select" id="gmin"></select>–<select class="b-select" id="gmax"></select>
         <button class="btn ghost sm" id="reset" type="button" data-i18n="b_reset" style="margin-left:auto">Reset</button>
       </div>
@@ -40,7 +41,8 @@
   </main>
   <script src="/assets/site.js"></script>
   <script type="module">
-import { api, t, esc, $, lang, onLang, renderHead, stylePicker, chipSelect, angleItems, GRADES,
+import { api, t, esc, $, lang, onLang, renderHead, stylePicker, chipSelect, angleItems,
+         GRADE_SYSTEMS, gradeLabel, getGradeSys, onGradeSys, gradeSysToggle,
          tagMatches, haystack, itemHTML } from "/boulder/common.js";
 
 await renderHead("list");
@@ -52,10 +54,13 @@ const angles = chipSelect($("#angles"), angleItems, { multi: true, onChange: v =
 
 function fillGrades() {
   for (const [id, key] of [["#gmin", "gmin"], ["#gmax", "gmax"]]) {
-    $(id).innerHTML = `<option value="">${esc(t("b_any"))}</option>` + GRADES.map(g => `<option${state[key] === g ? " selected" : ""}>${g}</option>`).join("");
+    $(id).innerHTML = `<option value="">${esc(t("b_any"))}</option>` + GRADE_SYSTEMS[getGradeSys()].map(g =>
+      `<option value="${g}"${state[key] === g ? " selected" : ""}>${gradeLabel(g)}</option>`).join("");
   }
 }
 fillGrades();
+gradeSysToggle($("#sys"));
+onGradeSys(() => { state.gmin = state.gmax = ""; fillGrades(); draw(); });
 $("#gmin").addEventListener("change", e => { state.gmin = e.target.value; draw(); });
 $("#gmax").addEventListener("change", e => { state.gmax = e.target.value; draw(); });
 $("#q").addEventListener("input", e => { state.q = e.target.value; draw(); });
@@ -71,10 +76,10 @@ function matches(e) {
   }
   if (state.angles.length && !state.angles.includes(e.angle)) return false;
   if (state.gmin || state.gmax) {
-    const i = GRADES.indexOf(e.grade);
+    const list = GRADE_SYSTEMS[getGradeSys()], i = list.indexOf(e.grade);
     if (i < 0) return false;
-    if (state.gmin && i < GRADES.indexOf(state.gmin)) return false;
-    if (state.gmax && i > GRADES.indexOf(state.gmax)) return false;
+    if (state.gmin && i < list.indexOf(state.gmin)) return false;
+    if (state.gmax && i > list.indexOf(state.gmax)) return false;
   }
   return state.styles.every(f => tagMatches(e.tags, f));
 }

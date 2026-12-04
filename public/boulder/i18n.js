@@ -32,7 +32,7 @@ window.PAGE_T = {
     b_roll: "Roll", b_locked: "fixed", b_unlocked: "random", b_task: "Your task",
     b_match: "Matching entry", b_other: "Another one", b_nomatch_all: "No entry meets all fixed settings – closest match (missing: {m}).",
     b_nomatch: "No entries yet that fit.", b_pick_styles: "Pick styles to fix",
-    b_rand_hint: "Random grades are rolled between 4 and 7C.",
+    b_rand_hint: "Random grades: Fb between 4 and 7C, MS across the full scale.",
     // Admin
     b_admin_title: "Admin", b_admin_key: "Admin password", b_login: "Log in", b_wrong: "Wrong password.",
     b_invite: "Invite setter", b_invite_ph: "Name", b_create: "Create link",
@@ -73,7 +73,7 @@ window.PAGE_T = {
     b_roll: "Würfeln", b_locked: "fest", b_unlocked: "zufällig", b_task: "Deine Aufgabe",
     b_match: "Passender Eintrag", b_other: "Anderer Eintrag", b_nomatch_all: "Kein Eintrag erfüllt alle festen Vorgaben – das kommt am nächsten (fehlt: {m}).",
     b_nomatch: "Noch keine passenden Einträge.", b_pick_styles: "Styles zum Festlegen wählen",
-    b_rand_hint: "Zufällige Grade liegen zwischen 4 und 7C.",
+    b_rand_hint: "Zufällige Grade: Fb zwischen 4 und 7C, MS über die ganze Skala.",
     b_admin_title: "Verwaltung", b_admin_key: "Verwaltungs-Passwort", b_login: "Anmelden", b_wrong: "Falsches Passwort.",
     b_invite: "Setter einladen", b_invite_ph: "Name", b_create: "Link erstellen",
     b_link_for: "Einladungslink für {n} – privat schicken:", b_copy: "Kopieren", b_copied: "Kopiert",

@@ -81,8 +81,16 @@ export const ANGLES = [
   ["dach", "Dach", "Roof"]
 ];
 
-export const GRADES = ["3", "4", "5", "5+", "6A", "6A+", "6B", "6B+", "6C", "6C+",
-  "7A", "7A+", "7B", "7B+", "7C", "7C+", "8A", "8A+", "8B", "8B+", "8C"];
+// Zwei Gradsysteme: Fontainebleau (Fb) und die Hallengrade vom Monkeyspot (MS 1–9).
+// MS-Grade werden intern als "MS1" … "MS9" gespeichert.
+export const GRADE_SYSTEMS = {
+  fb: ["3", "4", "5", "5+", "6A", "6A+", "6B", "6B+", "6C", "6C+",
+       "7A", "7A+", "7B", "7B+", "7C", "7C+", "8A", "8A+", "8B", "8B+", "8C"],
+  ms: ["MS1", "MS2", "MS3", "MS4", "MS5", "MS6", "MS7", "MS8", "MS9"]
+};
+export const GRADES = [...GRADE_SYSTEMS.fb, ...GRADE_SYSTEMS.ms];
+export const gradeSystem = g => (String(g).startsWith("MS") ? "ms" : "fb");
+export const gradeLabel = g => (String(g).startsWith("MS") ? "MS " + g.slice(2) : g || "");
 
 // Alle Style-Schlüssel als "gruppe.tag", z. B. "dyno.pogo"
 export const ALL_TAGS = STYLE_GROUPS.flatMap(g => g.tags.map(t => g.key + "." + t[0]));
