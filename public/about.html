@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About us – Jacking to the Max</title>
+  <meta name="description" content="Jack Vermaak and Max von Dziembowski – who we are, where we climb and what we dream of.">
+  <meta property="og:title" content="About us – Jacking to the Max">
+  <meta property="og:image" content="https://jackingtothemax.com/hero.jpg">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .photo {
+      margin: 0 var(--pad) 4.5rem;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      aspect-ratio: 16 / 8;
+      background: url("/hero.jpg") center 55% / cover no-repeat;
+      filter: saturate(.85);
+    }
+    .climbers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.4rem;
+    }
+    .climber {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .climber::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: var(--c);
+    }
+    .climber.jack { --c: var(--accent); }
+    .climber.max  { --c: #5ec4b6; }
+    .climber h2 { font-size: clamp(2.2rem, 5vw, 3rem); }
+    .climber h2 span { color: var(--c); }
+    .climber .handle {
+      display: inline-block;
+      margin-top: .5rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .climber .handle:hover { color: var(--chalk); }
+    .facts {
+      margin-top: 1.6rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .7rem 1.2rem;
+      font-size: .98rem;
+    }
+    .facts dt {
+      color: var(--muted);
+      font-size: .75rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-weight: 700;
+      padding-top: .2rem;
+    }
+    .facts dd strong { color: var(--c); font-weight: 700; }
+    .numbers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .6rem;
+      margin-top: 1.8rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--line);
+    }
+    .numbers div { text-align: left; }
+    .numbers b {
+      display: block;
+      font-family: "Anton", Impact, sans-serif;
+      font-weight: 400;
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .numbers small { color: var(--muted); font-size: .78rem; }
+    .dream {
+      margin-top: 1.4rem;
+      padding: 1rem 1.2rem;
+      border-radius: 12px;
+      background: var(--bg-3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .dream .eyebrow { color: var(--muted); font-size: .7rem; }
+    .dream b { font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 1.5rem; text-transform: uppercase; }
+    .dream .g { font-family: "Anton", Impact, sans-serif; font-size: 1.6rem; color: var(--c); }
+
+    .together {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+    }
+    .fact {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+    .fact b {
+      display: block;
+      font-family: "Anton", Impact, sans-serif;
+      font-weight: 400;
+      font-size: 2.4rem;
+      line-height: 1;
+      color: var(--accent);
+      margin-bottom: .5rem;
+    }
+    .fact h3 { font-size: 1.05rem; margin-bottom: .35rem; }
+    .fact p { color: var(--muted); font-size: .95rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.2rem; }
+    @media (max-width: 640px) {
+      .photo { aspect-ratio: 4 / 3; }
+      .climber { padding: 1.5rem; }
+    }
+  </style>
+  <script>
+    window.PAGE_T = {
+      en: {
+        eyebrow: "About us",
+        title_html: "Two climbers,<br><span class='accent'>one account</span>",
+        lead: "Jack grew up climbing on Cape Town sandstone, Max started in Duisburg. Somewhere between Avalonia, Fontainebleau and far too many trips to Magic Wood, Jacking to the Max was born.",
+        from: "From", age: "Age", based: "Based in", climbing: "Climbing", hardest: "Hardest", also: "Also",
+        jack_from: "Cape Town, South Africa",
+        jack_based: "Kamp-Lintfort, Germany (studying)",
+        jack_climbing: "10+ years",
+        jack_hardest_html: "<strong>8A</strong> · e.g. The Midnight Barber, Opium, Unendliche Geschichte 2",
+        max_from: "Duisburg, Germany",
+        max_based: "Duisburg (studying)",
+        max_hardest_html: "<strong>8A+</strong> · Unendliche Geschichte 1 (Never Ending Story Part 1), Magic Wood",
+        max_also: "Route setter at Monkeyspot",
+        years: "years",
+        since: "since",
+        dream: "Dream boulder",
+        n_logged: "boulders logged",
+        n_flash: "flashes",
+        n_countries: "countries",
+        together: "Together",
+        shared_t: "Boulders we’ve both sent",
+        shared_p: "From Intermezzo to Blue Sky of mine – the ones on both our lists.",
+        fa_t: "Max and Jack’s Broken Teeth",
+        fa_p: "Our own first ascent in Magic Wood (5A): the slab opposite Intermezzo, one finger per hand, barefoot.",
+        mw_t: "Magic Wood ascents",
+        mw_p: "Our home away from home. Logged between the two of us.",
+        to_logs: "See our logbook →",
+        follow: "Follow us"
+      },
+      de: {
+        eyebrow: "Über uns",
+        title_html: "Zwei Kletterer,<br><span class='accent'>ein Account</span>",
+        lead: "Jack ist am Sandstein von Kapstadt groß geworden, Max hat in Duisburg angefangen. Irgendwo zwischen Avalonia, Fontainebleau und viel zu vielen Trips nach Magic Wood ist Jacking to the Max entstanden.",
+        from: "Aus", age: "Alter", based: "Wohnt in", climbing: "Klettert", hardest: "Härtestes", also: "Außerdem",
+        jack_from: "Kapstadt, Südafrika",
+        jack_based: "Kamp-Lintfort (Studium)",
+        jack_climbing: "seit über 10 Jahren",
+        jack_hardest_html: "<strong>8A</strong> · z. B. The Midnight Barber, Opium, Unendliche Geschichte 2",
+        max_from: "Duisburg, Deutschland",
+        max_based: "Duisburg (Studium)",
+        max_hardest_html: "<strong>8A+</strong> · Unendliche Geschichte 1 (Never Ending Story Part 1), Magic Wood",
+        max_also: "Routenbauer im Monkeyspot",
+        years: "Jahre",
+        since: "seit",
+        dream: "Traumboulder",
+        n_logged: "Boulder geloggt",
+        n_flash: "Flashes",
+        n_countries: "Länder",
+        together: "Zusammen",
+        shared_t: "Boulder, die wir beide geklettert haben",
+        shared_p: "Von Intermezzo bis Blue Sky of mine – die, die auf beiden Listen stehen.",
+        fa_t: "Max and Jack’s Broken Teeth",
+        fa_p: "Unsere eigene Erstbegehung in Magic Wood (5A): die Platte gegenüber von Intermezzo, ein Finger pro Hand, barfuß.",
+        mw_t: "Begehungen in Magic Wood",
+        mw_p: "Unser zweites Zuhause. Zusammengezählt aus unseren beiden Logbüchern.",
+        to_logs: "Zum Logbuch →",
+        follow: "Folgt uns"
+      }
+    };
+  </script>
+</head>
+<body>
+
+  <header class="page-head">
+    <p class="eyebrow" data-i18n="eyebrow">About us</p>
+    <h1 class="display" data-i18n-html="title_html">Two climbers,<br><span class="accent">one account</span></h1>
+    <p class="lead" data-i18n="lead"></p>
+  </header>
+
+  <div class="photo" role="img" aria-label="Jack and Max sitting on the roof of their van in the Swiss Alps"></div>
+
+  <section class="section">
+    <div class="climbers">
+
+      <article class="climber jack">
+        <h2 class="display"><span>Jack</span> Vermaak</h2>
+        <a class="handle" href="https://www.instagram.com/jack_vermaak/" target="_blank" rel="noopener">@jack_vermaak</a>
+        <dl class="facts">
+          <dt data-i18n="from">From</dt><dd data-i18n="jack_from"></dd>
+          <dt data-i18n="age">Age</dt><dd><span data-age="2001-09-12"></span></dd>
+          <dt data-i18n="based">Based in</dt><dd data-i18n="jack_based"></dd>
+          <dt data-i18n="climbing">Climbing</dt><dd data-i18n="jack_climbing"></dd>
+          <dt data-i18n="hardest">Hardest</dt><dd data-i18n-html="jack_hardest_html"></dd>
+        </dl>
+        <div class="dream">
+          <div><span class="eyebrow" data-i18n="dream">Dream boulder</span><br><b>Off the Wagon</b></div>
+          <span class="g">8B+</span>
+        </div>
+        <div class="numbers" data-stats="jack">
+          <div><b data-n="logged">–</b><small data-i18n="n_logged">boulders logged</small></div>
+          <div><b data-n="flash">–</b><small data-i18n="n_flash">flashes</small></div>
+          <div><b data-n="countries">–</b><small data-i18n="n_countries">countries</small></div>
+        </div>
+      </article>
+
+      <article class="climber max">
+        <h2 class="display"><span>Max</span> von Dziembowski</h2>
+        <a class="handle" href="https://www.instagram.com/max_bouldern/" target="_blank" rel="noopener">@max_bouldern</a>
+        <dl class="facts">
+          <dt data-i18n="from">From</dt><dd data-i18n="max_from"></dd>
+          <dt data-i18n="age">Age</dt><dd><span data-age="2006-11-20"></span></dd>
+          <dt data-i18n="based">Based in</dt><dd data-i18n="max_based"></dd>
+          <dt data-i18n="climbing">Climbing</dt><dd><span data-since="2022-03-01"></span></dd>
+          <dt data-i18n="hardest">Hardest</dt><dd data-i18n-html="max_hardest_html"></dd>
+          <dt data-i18n="also">Also</dt><dd data-i18n="max_also"></dd>
+        </dl>
+        <div class="dream">
+          <div><span class="eyebrow" data-i18n="dream">Dream boulder</span><br><b>Power of Now</b></div>
+          <span class="g">8B+</span>
+        </div>
+        <div class="numbers" data-stats="max">
+          <div><b data-n="logged">–</b><small data-i18n="n_logged">boulders logged</small></div>
+          <div><b data-n="flash">–</b><small data-i18n="n_flash">flashes</small></div>
+          <div><b data-n="countries">–</b><small data-i18n="n_countries">countries</small></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title" data-i18n="together">Together</h2>
+    <div class="together">
+      <div class="fact">
+        <b data-n="shared">–</b>
+        <h3 data-i18n="shared_t">Boulders we’ve both sent</h3>
+        <p data-i18n="shared_p"></p>
+      </div>
+      <div class="fact">
+        <b>FA</b>
+        <h3 data-i18n="fa_t">Max and Jack’s Broken Teeth</h3>
+        <p data-i18n="fa_p"></p>
+      </div>
+      <div class="fact">
+        <b data-n="magicwood">–</b>
+        <h3 data-i18n="mw_t">Magic Wood ascents</h3>
+        <p data-i18n="mw_p"></p>
+      </div>
+    </div>
+    <div class="cta-row">
+      <a class="btn" href="/logbook" data-i18n="to_logs">See our logbook →</a>
+    </div>
+  </section>
+
+  <script src="/assets/site.js"></script>
+  <script>
+    // Alter und Kletterjahre werden live berechnet, damit sie nie veralten
+    function yearsSince(iso) {
+      const d = new Date(iso), now = new Date();
+      let y = now.getFullYear() - d.getFullYear();
+      if (now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())) y--;
+      return y;
+    }
+    function renderDynamic() {
+      document.querySelectorAll("[data-age]").forEach(n => n.textContent = yearsSince(n.dataset.age));
+      document.querySelectorAll("[data-since]").forEach(n => {
+        const y = yearsSince(n.dataset.since);
+        n.textContent = `${y}+ ${JTTM.t("years")} (${JTTM.t("since")} ${new Date(n.dataset.since).getFullYear()})`;
+      });
+    }
+    document.addEventListener("langchange", renderDynamic);
+    renderDynamic();
+
+    // Zahlen aus dem Logbuch
+    JTTM.loadLog().then(data => {
+      const A = data.ascents;
+      ["jack", "max"].forEach(c => {
+        const mine = A.filter(a => a.climber === c);
+        const box = document.querySelector(`[data-stats="${c}"]`);
+        box.querySelector('[data-n="logged"]').textContent = mine.length;
+        box.querySelector('[data-n="flash"]').textContent = mine.filter(a => a.style === "f").length;
+        box.querySelector('[data-n="countries"]').textContent = new Set(mine.map(a => a.country)).size;
+      });
+      const key = a => a.name.toLowerCase().trim();
+      const j = new Set(A.filter(a => a.climber === "jack").map(key));
+      const shared = new Set(A.filter(a => a.climber === "max" && j.has(key(a))).map(key));
+      document.querySelector('[data-n="shared"]').textContent = shared.size;
+      document.querySelector('[data-n="magicwood"]').textContent = A.filter(a => a.area === "Magic Wood").length;
+    }).catch(() => {});
+  </script>
+</body>
+</html>
