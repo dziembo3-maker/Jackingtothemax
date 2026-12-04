@@ -9,6 +9,7 @@
   <meta property="og:title" content="Jacking to the Max">
   <meta property="og:description" content="Bouldering, climbing and small tools for climbers.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://jackingtothemax.com/hero.jpg">
   <meta property="og:url" content="https://jackingtothemax.com/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,36 +48,23 @@
       padding: 8vh 6vw 10vh;
       isolation: isolate;
     }
-    .holds {
+    /* Hintergrundfoto: abgedunkelt, damit es nicht vom Text ablenkt */
+    .hero::before,
+    .hero::after {
+      content: "";
       position: absolute;
       inset: 0;
       z-index: -1;
-      overflow: hidden;
     }
-    .hold {
-      position: absolute;
-      border-radius: 46% 54% 38% 62% / 55% 40% 60% 45%;
-      opacity: .9;
-      filter: drop-shadow(0 10px 18px rgba(0,0,0,.45));
-      animation: float 9s ease-in-out infinite;
+    .hero::before {
+      background: url("hero.jpg") center 42% / cover no-repeat;
+      filter: saturate(.8) contrast(1.05);
     }
-    .hold::after {
-      content: "";
-      position: absolute;
-      width: 14%; height: 14%;
-      left: 43%; top: 43%;
-      border-radius: 50%;
-      background: rgba(0,0,0,.45);
+    .hero::after {
+      background:
+        linear-gradient(to top, var(--bg) 0%, rgba(18,17,16,.88) 30%, rgba(18,17,16,.5) 65%, rgba(18,17,16,.6) 100%),
+        linear-gradient(to right, rgba(18,17,16,.55) 0%, rgba(18,17,16,0) 60%);
     }
-    @keyframes float {
-      0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
-      50%      { transform: translateY(-10px) rotate(var(--r, 0deg)); }
-    }
-    .h1 { width: 120px; height: 90px;  top: 12%; left: 62%; background: var(--accent);   --r: 18deg; }
-    .h2 { width: 70px;  height: 60px;  top: 28%; left: 80%; background: var(--accent-2); --r: -25deg; animation-delay: -2s; }
-    .h3 { width: 160px; height: 110px; top: 6%;  left: 86%; background: #2f8f83;         --r: 40deg;  animation-delay: -4s; }
-    .h4 { width: 60px;  height: 48px;  top: 44%; left: 70%; background: #7a5cff;         --r: 10deg;  animation-delay: -6s; }
-    .h5 { width: 90px;  height: 70px;  top: 20%; left: 8%;  background: #e8e2d8;         --r: -12deg; animation-delay: -3s; opacity: .14; }
 
     .eyebrow {
       font-size: .85rem;
@@ -89,7 +77,7 @@
     h1 {
       font-family: "Anton", Impact, sans-serif;
       font-weight: 400;
-      font-size: clamp(3.4rem, 13vw, 10rem);
+      font-size: clamp(3.4rem, 11vw, 8.5rem);
       line-height: .9;
       text-transform: uppercase;
       letter-spacing: .01em;
@@ -120,11 +108,20 @@
       cursor: pointer;
     }
     .lang button[aria-pressed="true"] { background: var(--chalk); color: var(--bg); }
-    .lead {
-      max-width: 34rem;
-      margin-top: 1.6rem;
+    .crew { margin-top: 1.8rem; }
+    .names {
+      display: flex;
+      flex-direction: column;
+      gap: .15rem;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: .02em;
+    }
+    .tagline {
+      margin-top: .9rem;
       color: var(--muted);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
+      font-style: italic;
     }
     .cta {
       display: inline-flex;
@@ -221,13 +218,36 @@
     footer a { text-decoration: none; }
     footer a:hover { color: var(--chalk); }
 
-    @media (prefers-reduced-motion: reduce) {
-      .hold { animation: none; }
+    /* Handy: Foto oben, Text darunter */
+    @media (max-width: 899px) {
+      .hero { min-height: 100svh; }
+      .hero::before {
+        bottom: auto;
+        height: 56%;
+        background-position: 50% 50%;
+        -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+                mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+      }
+      .hero::after {
+        background: linear-gradient(to bottom, rgba(18,17,16,.35) 0%, rgba(18,17,16,.1) 25%, rgba(18,17,16,.2) 45%, var(--bg) 62%);
+      }
     }
-    @media (max-width: 640px) {
-      .h1 { left: 55%; top: 8%; width: 90px; height: 68px; }
-      .h3 { left: 78%; top: 11%; width: 110px; height: 80px; }
-      .h4 { top: 30%; left: 62%; }
+    /* Breite Bildschirme: Foto rechts, damit Jack und Max nicht hinter dem Titel verschwinden */
+    @media (min-width: 900px) {
+      .hero::before {
+        left: auto;
+        right: 0;
+        height: 100%;
+        aspect-ratio: 1360 / 1080;
+        background-position: center;
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%);
+                mask-image: linear-gradient(to right, transparent 0%, #000 40%);
+      }
+      .hero::after {
+        background:
+          linear-gradient(to top, var(--bg) 0%, rgba(18,17,16,.6) 22%, rgba(18,17,16,.25) 55%, rgba(18,17,16,.45) 100%),
+          linear-gradient(to right, var(--bg) 0%, rgba(18,17,16,.55) 40%, rgba(18,17,16,.15) 75%);
+      }
     }
   </style>
 </head>
@@ -238,19 +258,16 @@
       <button type="button" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-lang="de" aria-pressed="false">DE</button>
     </div>
-    <div class="holds" aria-hidden="true">
-      <span class="hold h1"></span>
-      <span class="hold h2"></span>
-      <span class="hold h3"></span>
-      <span class="hold h4"></span>
-      <span class="hold h5"></span>
-    </div>
 
     <p class="eyebrow" data-i18n="eyebrow">Bouldering · Climbing · Projects</p>
     <h1><span class="name">Jack</span>ing<br>to the <span class="name">Max</span></h1>
-    <p class="lead" data-i18n="lead">
-      Two climbers, one account. This is where we collect videos, ideas and small tools for bouldering.
-    </p>
+    <div class="crew">
+      <p class="names">
+        <span>Jack Vermaak</span>
+        <span>Max von Dziembowski</span>
+      </p>
+      <p class="tagline" data-i18n="tagline">Your favorite climbers’ favorite climbers.</p>
+    </div>
     <a class="cta" href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="5"/>
@@ -310,7 +327,7 @@
     const T = {
       en: {
         eyebrow: "Bouldering · Climbing · Projects",
-        lead: "Two climbers, one account. This is where we collect videos, ideas and small tools for bouldering.",
+        tagline: "Your favorite climbers’ favorite climbers.",
         cta: "Follow us on Instagram",
         projects: "Projects",
         ograder: "How much effort did a climb cost Adam Ondra? His logbook, rated by sessions instead of grade.",
@@ -323,7 +340,7 @@
       },
       de: {
         eyebrow: "Bouldern · Klettern · Projekte",
-        lead: "Zwei Kletterer, ein Account. Hier sammeln wir Videos, Ideen und kleine Tools rund ums Bouldern.",
+        tagline: "Die Lieblingskletterer eurer Lieblingskletterer.",
         cta: "Folg uns auf Instagram",
         projects: "Projekte",
         ograder: "Wie viel Aufwand hat eine Route Adam Ondra gekostet? Sein Logbuch, bewertet nach Sessions statt nach Grad.",
