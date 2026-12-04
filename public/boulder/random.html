@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Randomizer – Boulder Database – Jacking to the Max</title>
+  <meta name="description" content="Move library for routesetters: videos, tips and a randomizer for boulder ideas by grade, wall angle and style.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131517" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/boulder/boulder.css">
+  <script src="/boulder/i18n.js"></script>
+</head>
+<body data-bg="none" data-brand="always">
+  <main class="b-wrap">
+    <header class="b-head" id="b-head"></header>
+    <p class="muted" data-i18n="b_rand_lead"></p>
+    <div style="margin-top:1rem">
+      <div class="field random" id="f-grade">
+        <div class="field-head"><span class="name" data-i18n="b_grade">Grade</span><button class="lock" type="button"></button></div>
+        <div class="field-body" id="grade"></div>
+      </div>
+      <div class="field random" id="f-angle">
+        <div class="field-head"><span class="name" data-i18n="b_angle">Wall angle</span><button class="lock" type="button"></button></div>
+        <div class="field-body" id="angle"></div>
+      </div>
+      <div class="field random" id="f-styles">
+        <div class="field-head"><span class="name" data-i18n="b_styles">Styles</span><button class="lock" type="button"></button></div>
+        <div class="field-body" id="styles"></div>
+      </div>
+    </div>
+    <p class="muted small" data-i18n="b_rand_hint"></p>
+    <button class="btn" id="roll" type="button" style="margin-top:1rem;width:100%;justify-content:center;font-size:1.1rem">🎲 <span data-i18n="b_roll">Roll</span></button>
+    <div id="out"></div>
+
+  </main>
+  <script src="/assets/site.js"></script>
+  <script type="module">
+import { api, t, esc, $, lang, onLang, renderHead, stylePicker, chipSelect, angleItems, gradeItems,
+         GRADES, ANGLES, STYLE_GROUPS, angleLabel, tagMatches, filterLabel, itemHTML } from "/boulder/common.js";
+
+await renderHead("random");
+const entries = (await api("/entries")).entries;
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+
+const locks = { grade: false, angle: false, styles: false };
+const inputs = {
+  grade: chipSelect($("#grade"), gradeItems),
+  angle: chipSelect($("#angle"), angleItems),
+  styles: stylePicker($("#styles"), { mode: "filter" })
+};
+for (const k of Object.keys(locks)) {
+  const box = $("#f-" + k), btn = box.querySelector(".lock");
+  const draw = () => {
+    btn.setAttribute("aria-pressed", locks[k]);
+    btn.textContent = (locks[k] ? "🔒 " : "🎲 ") + t(locks[k] ? "b_locked" : "b_unlocked");
+    box.classList.toggle("random", !locks[k]);
+  };
+  btn.addEventListener("click", () => { locks[k] = !locks[k]; draw(); });
+  draw(); onLang(draw);
+}
+
+let task = null, matchInfo = null;
+
+function roll() {
+  const fixed = {
+    grade: locks.grade ? inputs.grade.get()[0] : null,
+    angle: locks.angle ? inputs.angle.get()[0] : null,
+    styles: locks.styles ? inputs.styles.get() : []
+  };
+  const lo = GRADES.indexOf("4"), hi = GRADES.indexOf("7C");
+  let styles = fixed.styles;
+  if (!locks.styles || !styles.length) {
+    const groups = shuffle(STYLE_GROUPS).slice(0, 2 + Math.floor(Math.random() * 2));
+    styles = groups.map(g => g.key + "." + pick(g.tags)[0]);
+  }
+  task = {
+    fixed,
+    grade: fixed.grade || GRADES[lo + Math.floor(Math.random() * (hi - lo + 1))],
+    angle: fixed.angle || pick(ANGLES)[0],
+    styles
+  };
+  findMatch();
+}
+
+// Passender Eintrag: muss alle FESTEN Vorgaben erfüllen; sonst der nächstbeste
+function findMatch(exclude) {
+  const f = task.fixed;
+  const checks = [];
+  if (f.grade) checks.push({ label: () => f.grade, ok: e => e.grade === f.grade });
+  if (f.angle) checks.push({ label: () => angleLabel(f.angle, lang()), ok: e => e.angle === f.angle });
+  for (const s of f.styles) checks.push({ label: () => filterLabel(s), ok: e => tagMatches(e.tags, s) });
+  const scored = entries.map(e => ({ e, hit: checks.filter(c => c.ok(e)) }));
+  const full = scored.filter(x => x.hit.length === checks.length);
+  let pool = full.filter(x => x.e.id !== exclude);
+  if (!pool.length) pool = full;
+  if (pool.length) { matchInfo = { entry: pick(pool).e, missing: [] }; return; }
+  const best = Math.max(0, ...scored.map(x => x.hit.length));
+  const near = scored.filter(x => x.hit.length === best && best > 0);
+  if (!near.length) { matchInfo = null; return; }
+  const n = pick(near);
+  matchInfo = { entry: n.e, missing: checks.filter(c => !n.hit.includes(c)) };
+}
+
+function draw() {
+  if (!task) return;
+  const parts = [task.grade, angleLabel(task.angle, lang())];
+  let html = `<div class="task"><div class="b-label" style="margin:0">${esc(t("b_task"))}</div>
+    <div class="big">${esc(parts.join(" · "))}</div>
+    <div class="chips">${task.styles.map(s => `<span class="chip static">${esc(filterLabel(s))}</span>`).join("")}</div></div>`;
+  html += `<span class="b-label">${esc(t("b_match"))}</span>`;
+  if (matchInfo) {
+    if (matchInfo.missing.length) html += `<p class="muted small">${esc(t("b_nomatch_all", { m: matchInfo.missing.map(c => c.label()).join(", ") }))}</p>`;
+    html += `<div class="list">${itemHTML(matchInfo.entry)}</div>
+      <button class="btn ghost sm" id="other" type="button" style="margin-top:.6rem">${esc(t("b_other"))}</button>`;
+  } else {
+    html += `<p class="muted">${esc(t("b_nomatch"))}</p>`;
+  }
+  $("#out").innerHTML = html;
+  $("#other")?.addEventListener("click", () => { findMatch(matchInfo.entry.id); draw(); });
+}
+$("#roll").addEventListener("click", () => { roll(); draw(); });
+onLang(draw);
+
+  </script>
+</body>
+</html>

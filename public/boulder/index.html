@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library – Boulder Database – Jacking to the Max</title>
+  <meta name="description" content="Move library for routesetters: videos, tips and a randomizer for boulder ideas by grade, wall angle and style.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131517" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/boulder/boulder.css">
+  <script src="/boulder/i18n.js"></script>
+</head>
+<body data-bg="none" data-brand="always">
+  <main class="b-wrap">
+    <header class="b-head" id="b-head"></header>
+    <section class="filters">
+      <input class="b-input" id="q" type="search" data-i18n-placeholder="b_search">
+      <details id="more">
+        <summary data-i18n="b_styles">Styles</summary>
+        <div id="styles" style="margin-top:.6rem"></div>
+      </details>
+      <div>
+        <span class="b-label" data-i18n="b_angle">Wall angle</span>
+        <div id="angles"></div>
+      </div>
+      <div class="grade-range">
+        <span class="b-label" style="margin:0" data-i18n="b_grade">Grade</span>
+        <select class="b-select" id="gmin"></select>–<select class="b-select" id="gmax"></select>
+        <button class="btn ghost sm" id="reset" type="button" data-i18n="b_reset" style="margin-left:auto">Reset</button>
+      </div>
+    </section>
+    <p class="muted small" id="count"></p>
+    <div class="list" id="list"></div>
+
+  </main>
+  <script src="/assets/site.js"></script>
+  <script type="module">
+import { api, t, esc, $, lang, onLang, renderHead, stylePicker, chipSelect, angleItems, GRADES,
+         tagMatches, haystack, itemHTML } from "/boulder/common.js";
+
+await renderHead("list");
+let entries = [];
+const state = { q: "", styles: [], angles: [], gmin: "", gmax: "" };
+
+const styles = stylePicker($("#styles"), { mode: "filter", onChange: v => { state.styles = v; draw(); } });
+const angles = chipSelect($("#angles"), angleItems, { multi: true, onChange: v => { state.angles = v; draw(); } });
+
+function fillGrades() {
+  for (const [id, key] of [["#gmin", "gmin"], ["#gmax", "gmax"]]) {
+    $(id).innerHTML = `<option value="">${esc(t("b_any"))}</option>` + GRADES.map(g => `<option${state[key] === g ? " selected" : ""}>${g}</option>`).join("");
+  }
+}
+fillGrades();
+$("#gmin").addEventListener("change", e => { state.gmin = e.target.value; draw(); });
+$("#gmax").addEventListener("change", e => { state.gmax = e.target.value; draw(); });
+$("#q").addEventListener("input", e => { state.q = e.target.value; draw(); });
+$("#reset").addEventListener("click", () => {
+  Object.assign(state, { q: "", styles: [], angles: [], gmin: "", gmax: "" });
+  $("#q").value = ""; styles.set([]); angles.set([]); fillGrades(); draw();
+});
+
+function matches(e) {
+  if (state.q) {
+    const h = haystack(e);
+    if (!state.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => h.includes(w))) return false;
+  }
+  if (state.angles.length && !state.angles.includes(e.angle)) return false;
+  if (state.gmin || state.gmax) {
+    const i = GRADES.indexOf(e.grade);
+    if (i < 0) return false;
+    if (state.gmin && i < GRADES.indexOf(state.gmin)) return false;
+    if (state.gmax && i > GRADES.indexOf(state.gmax)) return false;
+  }
+  return state.styles.every(f => tagMatches(e.tags, f));
+}
+
+function draw() {
+  const hits = entries.filter(matches);
+  $("#count").textContent = `${hits.length} ${t("b_count")}`;
+  $("#list").innerHTML = hits.length ? hits.map(itemHTML).join("")
+    : `<p class="muted">${esc(entries.length ? t("b_none") : t("b_empty"))}</p>`;
+}
+onLang(() => { fillGrades(); draw(); });
+
+entries = (await api("/entries")).entries;
+draw();
+
+  </script>
+</body>
+</html>

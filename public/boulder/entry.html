@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entry – Boulder Database – Jacking to the Max</title>
+  <meta name="description" content="Move library for routesetters: videos, tips and a randomizer for boulder ideas by grade, wall angle and style.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131517" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/boulder/boulder.css">
+  <script src="/boulder/i18n.js"></script>
+</head>
+<body data-bg="none" data-brand="always">
+  <main class="b-wrap">
+    <header class="b-head" id="b-head"></header>
+    <p><a class="muted" href="/boulder" data-i18n="b_back">← Library</a></p>
+    <article id="entry"></article>
+
+  </main>
+  <script src="/assets/site.js"></script>
+  <script type="module">
+import { api, t, esc, $, lang, onLang, renderHead, tagLabel, entryTitle, entryMeta, videoHTML, wireVideo } from "/boulder/common.js";
+
+const u = await renderHead("");
+const id = new URLSearchParams(location.search).get("id");
+let data;
+try { data = await api("/entries/" + encodeURIComponent(id)); }
+catch { $("#entry").innerHTML = `<p class="muted">${esc(t("b_none"))}</p>`; }
+
+function draw() {
+  if (!data) return;
+  const e = data.entry, l = lang();
+  document.title = entryTitle(e) + " – Boulder Database";
+  const date = new Date(e.created_at).toLocaleDateString(l === "de" ? "de-DE" : "en-GB");
+  $("#entry").innerHTML = `
+    ${videoHTML(e)}
+    ${e.featured ? `<div class="star">★ ${esc(t("b_featured"))}</div>` : ""}
+    <h2 class="e-title">${esc(entryTitle(e))}</h2>
+    <p class="muted">${esc(entryMeta(e))}</p>
+    <div class="chips" style="margin-top:.7rem">${e.tags.map(x => `<span class="chip static">${esc(tagLabel(x, l))}</span>`).join("")}</div>
+    ${e.body ? `<div class="e-body">${esc(e.body)}</div>` : ""}
+    <p class="muted small">${esc(t("b_by"))} ${esc(e.author || "–")} · ${date}</p>
+    <div class="actions">
+      ${data.canEdit ? `<a class="btn ghost sm" href="/boulder/new?id=${encodeURIComponent(e.id)}">${esc(t("b_edit"))}</a>
+        <button class="btn danger sm" id="del" type="button">${esc(t("b_delete"))}</button>` : ""}
+      ${u && u.role === "admin" ? `<button class="btn ghost sm" id="feat" type="button">★ ${esc(t(e.featured ? "b_unfeature" : "b_feature"))}</button>` : ""}
+    </div>`;
+  wireVideo($("#entry"));
+  $("#del")?.addEventListener("click", async () => {
+    if (!confirm(t("b_delete_q"))) return;
+    await api("/entries/" + encodeURIComponent(e.id), { method: "DELETE" });
+    location.href = "/boulder";
+  });
+  $("#feat")?.addEventListener("click", async () => {
+    await api(`/entries/${encodeURIComponent(e.id)}/feature`, { method: "POST", body: { featured: !e.featured } });
+    e.featured = e.featured ? 0 : 1; draw();
+  });
+}
+draw(); onLang(draw);
+
+  </script>
+</body>
+</html>

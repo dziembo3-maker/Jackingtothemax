@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join – Boulder Database – Jacking to the Max</title>
+  <meta name="description" content="Move library for routesetters: videos, tips and a randomizer for boulder ideas by grade, wall angle and style.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131517" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/boulder/boulder.css">
+  <script src="/boulder/i18n.js"></script>
+</head>
+<body data-bg="none" data-brand="always">
+  <main class="b-wrap">
+    <header class="b-head" id="b-head"></header>
+    <section id="res" style="max-width:520px"></section>
+
+  </main>
+  <script src="/assets/site.js"></script>
+  <script type="module">
+import { api, t, esc, $ } from "/boulder/common.js";
+
+const code = location.hash.slice(1);
+history.replaceState(null, "", location.pathname); // Code nicht im Verlauf stehen lassen
+let html;
+try {
+  const r = await api("/join", { method: "POST", body: { code } });
+  html = `<p style="font-size:1.1rem">${esc(t("b_join_ok", { n: r.name }))}</p>
+    <div class="actions"><a class="btn" href="/boulder/new">${esc(t("b_to_new"))}</a>
+    <a class="btn ghost" href="/boulder">${esc(t("b_to_list"))}</a></div>`;
+} catch {
+  html = `<p class="err">${esc(t("b_join_bad"))}</p>`;
+}
+const { renderHead } = await import("/boulder/common.js");
+await renderHead("");
+$("#res").innerHTML = html;
+
+  </script>
+</body>
+</html>

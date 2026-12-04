@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin – Boulder Database – Jacking to the Max</title>
+  <meta name="description" content="Move library for routesetters: videos, tips and a randomizer for boulder ideas by grade, wall angle and style.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131517" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/boulder/boulder.css">
+  <script src="/boulder/i18n.js"></script>
+</head>
+<body data-bg="none" data-brand="always">
+  <main class="b-wrap">
+    <header class="b-head" id="b-head"></header>
+    <section id="login" class="hidden" style="max-width:420px">
+      <span class="b-label" data-i18n="b_admin_key">Admin password</span>
+      <div class="row"><input class="b-input" id="key" type="password" autocomplete="current-password" style="flex:1">
+      <button class="btn" id="dologin" type="button" data-i18n="b_login">Log in</button></div>
+      <p class="err small" id="lmsg"></p>
+    </section>
+    <section id="panel" class="hidden">
+      <span class="b-label" data-i18n="b_invite">Invite setter</span>
+      <div class="row"><input class="b-input" id="name" data-i18n-placeholder="b_invite_ph" style="flex:1;min-width:180px">
+      <button class="btn" id="create" type="button" data-i18n="b_create">Create link</button></div>
+      <div id="newlink"></div>
+      <span class="b-label" data-i18n="b_setters">Setters</span>
+      <div class="table" id="users"></div>
+      <div class="actions"><button class="btn ghost sm" id="logout" type="button" data-i18n="b_logout">Log out</button></div>
+    </section>
+
+  </main>
+  <script src="/assets/site.js"></script>
+  <script type="module">
+import { api, t, esc, $, onLang, renderHead } from "/boulder/common.js";
+
+const u = await renderHead("admin");
+if (!u || u.role !== "admin") {
+  $("#login").classList.remove("hidden");
+  const go = async () => {
+    try { await api("/admin/login", { method: "POST", body: { key: $("#key").value } }); location.reload(); }
+    catch { $("#lmsg").textContent = t("b_wrong"); }
+  };
+  $("#dologin").addEventListener("click", go);
+  $("#key").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+} else {
+  $("#panel").classList.remove("hidden");
+  let users = [];
+  const linkFor = code => `${location.origin}/boulder/join#${code}`;
+  function showLink(name, code) {
+    $("#newlink").innerHTML = `<div class="linkbox"><div class="small muted">${esc(t("b_link_for", { n: name }))}</div>
+      <div style="margin:.4rem 0 .6rem"><strong>${esc(linkFor(code))}</strong></div>
+      <button class="btn sm" id="copy" type="button">${esc(t("b_copy"))}</button></div>`;
+    $("#copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(linkFor(code)); $("#copy").textContent = t("b_copied"); } catch {}
+    });
+  }
+  async function load() { users = (await api("/admin/users")).users; draw(); }
+  function draw() {
+    $("#users").innerHTML = users.map(x => `<div class="trow">
+      <span class="n">${esc(x.name)}${x.role === "admin" ? " · Admin" : ""}${x.revoked ? ` <span class="err small">(${esc(t("b_blocked"))})</span>` : ""}</span>
+      <span class="muted small">${x.entries} ${esc(t("b_count"))}</span>
+      ${x.role === "admin" ? "" : `
+        <button class="btn ghost sm" data-a="newlink" data-id="${x.id}" data-n="${esc(x.name)}" type="button">${esc(t("b_newlink"))}</button>
+        <button class="btn ${x.revoked ? "ghost" : "danger"} sm" data-a="${x.revoked ? "restore" : "revoke"}" data-id="${x.id}" type="button">${esc(t(x.revoked ? "b_restore" : "b_revoke"))}</button>`}
+    </div>`).join("");
+  }
+  $("#users").addEventListener("click", async ev => {
+    const b = ev.target.closest("[data-a]"); if (!b) return;
+    const r = await api(`/admin/users/${b.dataset.id}/${b.dataset.a}`, { method: "POST" });
+    if (r.code) showLink(b.dataset.n, r.code);
+    load();
+  });
+  $("#create").addEventListener("click", async () => {
+    const name = $("#name").value.trim(); if (!name) return;
+    const r = await api("/admin/users", { method: "POST", body: { name } });
+    $("#name").value = ""; showLink(r.name, r.code); load();
+  });
+  $("#logout").addEventListener("click", async () => { await api("/logout", { method: "POST" }); location.href = "/boulder"; });
+  onLang(draw);
+  load();
+}
+
+  </script>
+</body>
+</html>

@@ -13,7 +13,12 @@
     "not_found_handling": "404-page"
   },
 
-  // Nicht geheime Einstellungen. Geheimnisse (STREAM_API_TOKEN) stehen im Dashboard
+  // Datenbank der Boulder-Datenbank (Einträge, Setter, Anmeldungen)
+  "d1_databases": [
+    { "binding": "DB", "database_name": "boulder-db", "database_id": "c1942917-0765-41f1-ace7-94074a5ed970" }
+  ],
+
+  // Nicht geheime Einstellungen. Geheimnisse (STREAM_API_TOKEN, ADMIN_KEY) stehen im Dashboard
   // unter Settings -> Variables and secrets und bleiben bei jedem Deploy erhalten.
   "vars": {
     "CF_ACCOUNT_ID": "3991e83bd3d5db456a9cd1c0244b215e"

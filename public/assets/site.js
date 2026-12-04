@@ -10,7 +10,7 @@
     { href: "/about",    key: "nav_about" },
     { href: "/logbook",  key: "nav_logs" },
     { href: "/ograder/", key: "nav_ograder" },
-    { href: "/boulder",  key: "nav_boulder", soon: true }
+    { href: "/boulder",  key: "nav_boulder" }
   ];
 
   const INSTAGRAM = [
@@ -100,6 +100,7 @@
     home:  { photo: "/bg-home.jpg",  rock: "/bg-home-rock.jpg",  ratio: 976 / 555 },
     rock:  { photo: "",              rock: "/bg-rock-plain.jpg", ratio: 1320 / 1000 }
   };
+  const noBg = document.body.dataset.bg === "none"; // z. B. Boulder-Datenbank: schlichter Hintergrund
   const bgConf = BGS[document.body.dataset.bg] || BGS.home;
   const bg = el(`<div class="site-bg" aria-hidden="true" style="--bg-r:${bgConf.ratio}">
       <div class="bg-move">
@@ -110,7 +111,7 @@
   if (!bgConf.photo) bg.classList.add("plain");
   const bgMove = bg.querySelector(".bg-move");
   const bgMain = bg.querySelector(bgConf.photo ? ".bg-photo" : ".bg-rock");
-  document.body.prepend(bg);
+  if (!noBg) document.body.prepend(bg);
   document.body.prepend(backdrop);
   document.body.prepend(drawer);
   document.body.prepend(topbar);
@@ -133,7 +134,7 @@
   // Der Fels scrollt genau so schnell, dass am Seitenende das Bildende erreicht ist.
   const onScroll = () => {
     topbar.classList.toggle("scrolled", window.scrollY > 40);
-    if (!bgConf.photo) return; // Felsrauschen scrollt einfach mit der Seite
+    if (noBg || !bgConf.photo) return; // Felsrauschen scrollt einfach mit der Seite
     const room = Math.max(0, bgMain.offsetHeight - innerHeight);
     const max = document.documentElement.scrollHeight - innerHeight;
     const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;

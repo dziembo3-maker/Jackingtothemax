@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New entry – Boulder Database – Jacking to the Max</title>
+  <meta name="description" content="Move library for routesetters: videos, tips and a randomizer for boulder ideas by grade, wall angle and style.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131517" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/boulder/boulder.css">
+  <script src="/boulder/i18n.js"></script>
+</head>
+<body data-bg="none" data-brand="always">
+  <main class="b-wrap">
+    <header class="b-head" id="b-head"></header>
+    <section id="form" class="hidden">
+      <h2 class="e-title" id="ftitle"></h2>
+
+      <span class="b-label">Video <span class="opt" data-i18n="b_optional">optional</span></span>
+      <label class="drop" id="drop">
+        <span class="big">＋</span>
+        <strong data-i18n="b_pick_video">Choose video from gallery</strong>
+        <span class="muted small" id="filename"></span>
+        <input type="file" id="file" accept="video/*" hidden>
+      </label>
+      <div class="progress hidden" id="prog"><i></i></div>
+      <p class="small" id="upstatus"></p>
+      <p class="muted small" style="margin:.8rem 0 .4rem" data-i18n="b_or_link">or paste a link</p>
+      <input class="b-input" id="link" type="url" inputmode="url" data-i18n-placeholder="b_link_ph">
+      <div id="editvideo" class="hidden small muted" style="margin-top:.6rem">
+        <span data-i18n="b_keep_video"></span>
+        <label class="check" style="margin-top:.4rem"><input type="checkbox" id="rmvideo"><span data-i18n="b_remove_video">Remove video</span></label>
+      </div>
+
+      <span class="b-label" data-i18n="b_text">Notes</span>
+      <textarea class="b-input" id="body" data-i18n-placeholder="b_text_ph"></textarea>
+
+      <span class="b-label" data-i18n="b_styles_req">Styles</span>
+      <div id="styles"></div>
+
+      <span class="b-label"><span data-i18n="b_grade">Grade</span> <span class="opt" data-i18n="b_optional">optional</span></span>
+      <div id="grade"></div>
+
+      <span class="b-label"><span data-i18n="b_angle">Wall angle</span> <span class="opt" data-i18n="b_optional">optional</span></span>
+      <div id="angle"></div>
+
+      <span class="b-label" data-i18n="b_name">Name (optional)</span>
+      <input class="b-input" id="title" maxlength="120" data-i18n-placeholder="b_name_ph">
+
+      <label class="check" id="consentbox"><input type="checkbox" id="consent"><span data-i18n="b_consent"></span></label>
+
+      <div class="savebar">
+        <p class="small err" id="msg"></p>
+        <button class="btn" id="save" type="button" data-i18n="b_save">Save</button>
+      </div>
+    </section>
+    <p id="nologin" class="hidden muted" data-i18n="b_login_needed"></p>
+
+  </main>
+  <script src="/assets/site.js"></script>
+  <script type="module">
+import { api, t, esc, $, onLang, renderHead, stylePicker, chipSelect, angleItems, gradeItems } from "/boulder/common.js";
+
+const u = await renderHead("new");
+const editId = new URLSearchParams(location.search).get("id");
+if (!u) { $("#nologin").classList.remove("hidden"); throw new Error("not logged in"); }
+$("#form").classList.remove("hidden");
+
+const styles = stylePicker($("#styles"), { mode: "pick" });
+const grade = chipSelect($("#grade"), gradeItems);
+const angle = chipSelect($("#angle"), angleItems);
+const setTitle = () => $("#ftitle").textContent = t(editId ? "b_edit_title" : "b_new_title");
+setTitle(); onLang(setTitle);
+
+let editing = null;
+if (editId) {
+  editing = (await api("/entries/" + encodeURIComponent(editId))).entry;
+  styles.set(editing.tags);
+  if (editing.grade) grade.set([editing.grade]);
+  if (editing.angle) angle.set([editing.angle]);
+  $("#title").value = editing.title;
+  $("#body").value = editing.body;
+  if (editing.video_kind) $("#editvideo").classList.remove("hidden");
+}
+
+// ---------- Video hochladen (startet sofort nach Auswahl, Formular bleibt bedienbar) ----------
+let uid = null, uploading = null;
+const MAX = 200 * 1024 * 1024;
+$("#file").addEventListener("change", () => {
+  const f = $("#file").files[0];
+  if (!f) return;
+  $("#filename").textContent = f.name;
+  $("#upstatus").className = "small";
+  if (f.size > MAX) { $("#upstatus").textContent = t("b_too_big"); $("#upstatus").className = "small err"; return; }
+  uid = null;
+  uploading = upload(f).then(id => { uid = id; $("#upstatus").textContent = t("b_uploaded"); return id; })
+    .catch(() => { $("#upstatus").textContent = t("b_upload_err"); $("#upstatus").className = "small err"; $("#prog").classList.add("hidden"); throw new Error("upload"); })
+    .finally(() => { uploading = null; });
+  uploading.catch(() => {});
+});
+
+async function upload(file) {
+  const { uploadURL, uid } = await api("/upload", { method: "POST" });
+  $("#prog").classList.remove("hidden");
+  $("#upstatus").textContent = t("b_uploading");
+  await new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", uploadURL);
+    xhr.upload.onprogress = e => { if (e.lengthComputable) $("#prog i").style.width = (e.loaded / e.total * 100) + "%"; };
+    xhr.onload = () => xhr.status < 300 ? resolve() : reject(new Error(xhr.status));
+    xhr.onerror = () => reject(new Error("network"));
+    const fd = new FormData(); fd.append("file", file);
+    xhr.send(fd);
+  });
+  $("#prog i").style.width = "100%";
+  return uid;
+}
+
+// ---------- Speichern ----------
+$("#save").addEventListener("click", async () => {
+  const msg = $("#msg"); msg.textContent = "";
+  const tags = styles.get();
+  if (!tags.length) { msg.textContent = t("b_need_style"); return; }
+  const link = $("#link").value.trim();
+  const newVideo = Boolean(uploading || uid || link);
+  if (newVideo && !$("#consent").checked) { msg.textContent = t("b_consent"); return; }
+  const btn = $("#save"); btn.disabled = true;
+  try {
+    if (uploading) { btn.textContent = t("b_wait_upload"); await uploading; }
+    btn.textContent = t("b_saving");
+    const payload = {
+      title: $("#title").value, body: $("#body").value, tags,
+      grade: grade.get()[0] || "", angle: angle.get()[0] || "",
+      stream_uid: uid || undefined, link: !uid && link ? link : undefined,
+      remove_video: editing && $("#rmvideo").checked && !uid && !link ? true : undefined
+    };
+    const r = editing
+      ? await api("/entries/" + encodeURIComponent(editing.id), { method: "PUT", body: payload })
+      : await api("/entries", { method: "POST", body: payload });
+    location.href = "/boulder/entry?id=" + encodeURIComponent(r.id);
+  } catch (e) {
+    msg.textContent = e.message === "unknown link" ? "Link?" : t("b_save_err");
+    btn.disabled = false; btn.textContent = t("b_save");
+  }
+});
+
+  </script>
+</body>
+</html>
