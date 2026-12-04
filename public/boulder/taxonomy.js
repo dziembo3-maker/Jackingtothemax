@@ -49,7 +49,8 @@ export const STYLE_GROUPS = [
     ["smearing", "Smearing / Reibung", "Smearing"],
     ["edging", "Edging / Antreten", "Edging"],
     ["flagging", "Flagging", "Flagging"],
-    ["handfuss", "Hand-Fuß-Match", "Hand-foot match"]
+    ["handfuss", "Hand-Fuß-Match", "Hand-foot match"],
+    ["feetfirst", "Feet First", "Feet first"]
   ]},
   { key: "bewegung", de: "Körper & Bewegung", en: "Body & movement", tags: [
     ["mantle", "Mantle", "Mantle"],
@@ -60,7 +61,8 @@ export const STYLE_GROUPS = [
     ["dach", "Dachausstieg / Lip", "Lip / topout"],
     ["uebergabe", "Übergabe (Hand)", "Hand transfer"],
     ["nohands", "No Hands", "No hands"],
-    ["nohandstop", "No-Hands-Top", "No-hands top"]
+    ["nohandstop", "No-Hands-Top", "No-hands top"],
+    ["weit", "Weite Züge", "Big moves / reachy"]
   ]},
   { key: "charakter", de: "Charakter", en: "Character", tags: [
     ["statisch", "Statisch", "Static"],
@@ -179,7 +181,9 @@ export const ALIASES = {
   "bewegung.nohands": "ohne haende freihaendig hands free",
   "bewegung.nohandstop": "ohne haende top ausstieg freihaendig",
   "charakter.raetsel": "puzzle knobeln tricky beta",
-  "charakter.outdoor": "fels draussen natur rock"
+  "charakter.outdoor": "fels draussen natur rock",
+  "fuss.feetfirst": "fuesse zuerst fuss zuerst feet first",
+  "bewegung.weit": "weit weiter zug reach reachy lang gross spannweite"
 };
 
 // ---------- Automatisch mit angeklickte Styles beim Anlegen ----------

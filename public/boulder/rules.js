@@ -57,6 +57,7 @@ export const RULES = {
   "fuss.edging":    { min: 3, walls: ["platte", "senkrecht"] },
   "fuss.flagging":  { min: 4 },
   "fuss.handfuss":  { min: 5 },
+  "fuss.feetfirst": { min: 5, walls: ["senkrecht", "leicht", "stark", "dach"], w: 0.8 },
   // Körper & Bewegung
   "bewegung.mantle":     { min: 3, walls: ["platte", "senkrecht", "leicht"] },
   "bewegung.houdini":    { min: 6 },
@@ -67,6 +68,7 @@ export const RULES = {
   "bewegung.uebergabe":  { min: { platte: 2, senkrecht: 2, _: 3 } },
   "bewegung.nohands":    { min: 3, walls: ["platte"], w: l => l >= 8 ? 1.5 : 1 },
   "bewegung.nohandstop": { min: 3, walls: ["platte", "senkrecht"] },
+  "bewegung.weit":       { min: 3 },
   // Charakter (etwas seltener, damit es nicht nur Adjektive hagelt)
   "charakter.statisch":       { min: 2, w: 0.5 },
   "charakter.dynamisch":      { min: 4, w: 0.5 },
