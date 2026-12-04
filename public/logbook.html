@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Our logs – Jacking to the Max</title>
+  <meta name="description" content="The bouldering logbooks of Jack Vermaak and Max von Dziembowski, side by side.">
+  <meta property="og:title" content="Our logs – Jacking to the Max">
+  <meta property="og:image" content="https://jackingtothemax.com/hero.jpg">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    :root { --jack: var(--accent); --max: #5ec4b6; }
+
+    /* ---------- Übersicht ---------- */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 1.2rem;
+    }
+    .sum {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      border-top: 4px solid var(--c);
+    }
+    .sum.jack { --c: var(--jack); }
+    .sum.max  { --c: var(--max); }
+    .sum h2 { font-size: 2rem; }
+    .sum h2 span { color: var(--c); }
+    .sum .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-top: 1.2rem; }
+    .sum b { display: block; font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 2.1rem; line-height: 1; }
+    .sum small { color: var(--muted); font-size: .78rem; }
+    .sum .top { margin-top: 1.2rem; font-size: .92rem; color: var(--muted); }
+    .sum .top strong { color: var(--chalk); font-weight: 600; }
+
+    /* Gradpyramide */
+    .pyramid {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      margin-bottom: 3rem;
+    }
+    .pyramid h3 { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+    .pyr-row {
+      display: grid;
+      grid-template-columns: 1fr 3.4rem 1fr;
+      align-items: center;
+      gap: .6rem;
+      margin: .22rem 0;
+      font-size: .8rem;
+    }
+    .pyr-row .g { text-align: center; font-weight: 700; }
+    .bar { height: 16px; display: flex; align-items: center; gap: .4rem; }
+    .bar.left { justify-content: flex-end; }
+    .bar i { display: block; height: 100%; border-radius: 4px; min-width: 2px; }
+    .bar.left i { background: var(--jack); }
+    .bar.right i { background: var(--max); }
+    .bar span { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .pyr-legend { display: flex; justify-content: space-between; margin-top: .9rem; font-size: .8rem; color: var(--muted); }
+    .pyr-legend .j { color: var(--jack); font-weight: 700; }
+    .pyr-legend .m { color: var(--max); font-weight: 700; }
+
+    /* ---------- Filter ---------- */
+    .filters {
+      position: sticky;
+      top: 78px;
+      z-index: 5;
+      background: rgba(18,17,16,.92);
+      -webkit-backdrop-filter: blur(8px);
+              backdrop-filter: blur(8px);
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      align-items: center;
+    }
+    .seg { display: flex; gap: .2rem; padding: .2rem; border: 1px solid var(--line); border-radius: 999px; }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted);
+      font: 600 .85rem "Inter", system-ui, sans-serif;
+      padding: .45rem .85rem; border-radius: 999px; cursor: pointer;
+    }
+    .seg button[aria-pressed="true"] { background: var(--chalk); color: var(--bg); }
+    .filters input, .filters select {
+      background: var(--bg-2);
+      color: var(--chalk);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: .55rem .95rem;
+      font: 500 .88rem "Inter", system-ui, sans-serif;
+    }
+    .filters input { flex: 1 1 200px; min-width: 0; }
+    .filters input:focus, .filters select:focus { outline: none; border-color: var(--muted); }
+    .count { color: var(--muted); font-size: .85rem; margin: 1.2rem 0 .4rem; }
+
+    /* ---------- Liste ---------- */
+    .grade-head {
+      font-family: "Anton", Impact, sans-serif;
+      font-size: 1.4rem;
+      padding: 1.6rem 0 .5rem;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: baseline;
+      gap: .8rem;
+    }
+    .grade-head small { font-family: "Inter", system-ui, sans-serif; font-size: .8rem; color: var(--muted); }
+    .asc {
+      display: grid;
+      grid-template-columns: 1.4rem minmax(0, 1.2fr) minmax(0, 2fr) auto;
+      gap: .3rem 1rem;
+      align-items: start;
+      padding: .9rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .dot {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid var(--s); margin-top: .2rem;
+      display: grid; place-items: center;
+    }
+    .dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--s); }
+    .dot.f  { --s: var(--flash); }
+    .dot.rp { --s: #e0245e; }
+    .asc .name { font-weight: 600; }
+    .asc .loc { color: var(--muted); font-size: .8rem; }
+    .asc .comment { color: #cfc9c0; font-size: .9rem; }
+    .asc .meta { text-align: right; font-size: .8rem; color: var(--muted); white-space: nowrap; }
+    .chip {
+      display: inline-block;
+      font-size: .7rem; font-weight: 700; letter-spacing: .06em;
+      padding: .12rem .5rem; border-radius: 999px;
+      color: var(--bg); background: var(--c); margin-left: .3rem;
+    }
+    .chip.jack { --c: var(--jack); }
+    .chip.max  { --c: var(--max); }
+    .chip.both { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    .stars { color: var(--chalk); letter-spacing: .08em; font-size: .75rem; }
+    .stars .off { color: #4a453f; }
+    .comment a { color: var(--chalk); }
+    .empty { padding: 3rem 0; color: var(--muted); text-align: center; }
+    .note { color: var(--muted); font-size: .85rem; margin-top: 2.5rem; }
+
+    @media (max-width: 760px) {
+      .filters {
+        position: static;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: none;
+      }
+      .filters .seg, .filters input { grid-column: 1 / -1; }
+      .seg button { flex: 1; }
+      .filters select { width: 100%; }
+      .asc { grid-template-columns: 1.4rem minmax(0, 1fr) auto; }
+      .asc .comment { grid-column: 2 / -1; }
+      .pyr-row { grid-template-columns: 1fr 2.8rem 1fr; }
+    }
+  </style>
+  <script>
+    window.PAGE_T = {
+      en: {
+        eyebrow: "Logbook",
+        title_html: "Our <span class='accent'>logs</span>",
+        lead: "Every outdoor boulder we’ve logged on 8a.nu, side by side. Search for a line, filter by grade or style, or check which ones we’ve both sent.",
+        logged: "boulders", flashes: "flashes", hardest: "hardest", top: "Top sends",
+        pyramid: "Grade pyramid",
+        all: "All", both: "Both",
+        search: "Search boulder, area or sector…",
+        all_styles: "All styles", flash: "Flash", redpoint: "Redpoint",
+        all_areas: "All areas",
+        sort_grade: "Hardest first", sort_new: "Newest first",
+        from: "from", to: "to",
+        showing: "Showing", of: "of", ascents: "ascents",
+        none: "Nothing found. Try a different filter.",
+        both_t: "both of us",
+        updated: "Last updated",
+        note: "Data from our 8a.nu logbooks. Grades are Fontainebleau grades as logged."
+      },
+      de: {
+        eyebrow: "Logbuch",
+        title_html: "Unsere <span class='accent'>Logs</span>",
+        lead: "Alle Outdoor-Boulder, die wir auf 8a.nu geloggt haben, nebeneinander. Such nach einer Linie, filtere nach Grad oder Stil oder schau, welche wir beide geschafft haben.",
+        logged: "Boulder", flashes: "Flashes", hardest: "härtester", top: "Härteste Begehungen",
+        pyramid: "Gradpyramide",
+        all: "Alle", both: "Beide",
+        search: "Boulder, Gebiet oder Sektor suchen…",
+        all_styles: "Alle Stile", flash: "Flash", redpoint: "Rotpunkt",
+        all_areas: "Alle Gebiete",
+        sort_grade: "Härteste zuerst", sort_new: "Neueste zuerst",
+        from: "von", to: "bis",
+        showing: "Zeige", of: "von", ascents: "Begehungen",
+        none: "Nichts gefunden. Probier einen anderen Filter.",
+        both_t: "wir beide",
+        updated: "Zuletzt aktualisiert",
+        note: "Daten aus unseren 8a.nu-Logbüchern. Grade sind Fontainebleau-Grade, wie wir sie geloggt haben."
+      }
+    };
+  </script>
+</head>
+<body>
+
+  <header class="page-head">
+    <p class="eyebrow" data-i18n="eyebrow">Logbook</p>
+    <h1 class="display" data-i18n-html="title_html">Our <span class="accent">logs</span></h1>
+    <p class="lead" data-i18n="lead"></p>
+  </header>
+
+  <section class="section">
+    <div class="summary" id="summary"></div>
+    <div class="pyramid">
+      <h3 data-i18n="pyramid">Grade pyramid</h3>
+      <div id="pyramid"></div>
+      <div class="pyr-legend"><span class="j">Jack</span><span class="m">Max</span></div>
+    </div>
+
+    <div class="filters">
+      <div class="seg" id="who">
+        <button type="button" data-v="all" aria-pressed="true" data-i18n="all">All</button>
+        <button type="button" data-v="jack" aria-pressed="false">Jack</button>
+        <button type="button" data-v="max" aria-pressed="false">Max</button>
+        <button type="button" data-v="both" aria-pressed="false" data-i18n="both">Both</button>
+      </div>
+      <input id="q" type="search" data-i18n-placeholder="search" placeholder="Search boulder, area or sector…">
+      <select id="gmin" aria-label="Minimum grade"></select>
+      <select id="gmax" aria-label="Maximum grade"></select>
+      <select id="style">
+        <option value="" data-i18n="all_styles">All styles</option>
+        <option value="f" data-i18n="flash">Flash</option>
+        <option value="rp" data-i18n="redpoint">Redpoint</option>
+      </select>
+      <select id="area"><option value="" data-i18n="all_areas">All areas</option></select>
+      <select id="sort">
+        <option value="grade" data-i18n="sort_grade">Hardest first</option>
+        <option value="new" data-i18n="sort_new">Newest first</option>
+      </select>
+    </div>
+
+    <p class="count" id="count"></p>
+    <div id="list"></div>
+    <p class="note"><span data-i18n="note"></span> <span data-i18n="updated">Last updated</span>: <span id="updated"></span></p>
+  </section>
+
+  <script src="/assets/site.js"></script>
+  <script>
+  (function () {
+    const GRADES = ["3A","3B","3C","4A","4B","4C","5A","5B","5C","6A","6A+","6B","6B+","6C","6C+",
+                    "7A","7A+","7B","7B+","7C","7C+","8A","8A+","8B","8B+","8C","8C+","9A"];
+    const rank = g => GRADES.indexOf(g);
+    const key = a => a.name.toLowerCase().trim();
+    const NAMES = { jack: "Jack", max: "Max" };
+    let A = [], shared = new Set(), updated = "";
+    const st = { who: "all", q: "", gmin: "", gmax: "", style: "", area: "", sort: "grade" };
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const linkify = s => esc(s).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    const fmtDate = iso => new Date(iso + "T12:00:00").toLocaleDateString(JTTM.lang === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+    const stars = n => n ? `<span class="stars">${"★".repeat(n)}<span class="off">${"★".repeat(5 - n)}</span></span>` : "";
+
+    function summary() {
+      $("summary").innerHTML = ["jack", "max"].map(c => {
+        const mine = A.filter(a => a.climber === c);
+        const best = Math.max(...mine.map(a => rank(a.grade)));
+        const tops = mine.slice().sort((x, y) => rank(y.grade) - rank(x.grade) || y.date.localeCompare(x.date)).slice(0, 3);
+        return `<div class="sum ${c}">
+          <h2 class="display"><span>${NAMES[c]}</span></h2>
+          <div class="row">
+            <div><b>${mine.length}</b><small>${JTTM.t("logged")}</small></div>
+            <div><b>${mine.filter(a => a.style === "f").length}</b><small>${JTTM.t("flashes")}</small></div>
+            <div><b>${GRADES[best]}</b><small>${JTTM.t("hardest")}</small></div>
+          </div>
+          <p class="top">${JTTM.t("top")}: ${tops.map(t => `<strong>${esc(t.name)}</strong> ${t.grade}`).join(" · ")}</p>
+        </div>`;
+      }).join("");
+    }
+
+    function pyramid() {
+      const used = A.map(a => rank(a.grade));
+      const lo = Math.max(rank("6A"), Math.min(...used)), hi = Math.max(...used);
+      const cnt = (c, g) => A.filter(a => a.climber === c && a.grade === g).length;
+      let peak = 1;
+      for (let i = lo; i <= hi; i++) peak = Math.max(peak, cnt("jack", GRADES[i]), cnt("max", GRADES[i]));
+      let rows = "";
+      for (let i = hi; i >= lo; i--) {
+        const g = GRADES[i], j = cnt("jack", g), m = cnt("max", g);
+        rows += `<div class="pyr-row">
+          <div class="bar left">${j ? `<span>${j}</span>` : ""}<i style="width:${j / peak * 100}%;${j ? "" : "min-width:0"}"></i></div>
+          <div class="g">${g}</div>
+          <div class="bar right"><i style="width:${m / peak * 100}%;${m ? "" : "min-width:0"}"></i>${m ? `<span>${m}</span>` : ""}</div>
+        </div>`;
+      }
+      $("pyramid").innerHTML = rows;
+    }
+
+    function filterOptions() {
+      const used = [...new Set(A.map(a => a.grade))].sort((x, y) => rank(x) - rank(y));
+      const lowLabel = JTTM.t("from"), highLabel = JTTM.t("to");
+      $("gmin").innerHTML = `<option value="">${lowLabel} …</option>` + used.map(g => `<option ${st.gmin === g ? "selected" : ""}>${g}</option>`).join("");
+      $("gmax").innerHTML = `<option value="">${highLabel} …</option>` + used.map(g => `<option ${st.gmax === g ? "selected" : ""}>${g}</option>`).join("");
+      const areas = [...new Set(A.map(a => a.area))].sort((x, y) => x.localeCompare(y));
+      $("area").innerHTML = `<option value="">${JTTM.t("all_areas")}</option>` +
+        areas.map(x => `<option ${st.area === x ? "selected" : ""}>${esc(x)}</option>`).join("");
+    }
+
+    function render() {
+      const q = st.q.toLowerCase();
+      let rows = A.filter(a => {
+        if (st.who === "jack" || st.who === "max") { if (a.climber !== st.who) return false; }
+        if (st.who === "both" && !shared.has(key(a))) return false;
+        if (st.style && a.style !== st.style) return false;
+        if (st.area && a.area !== st.area) return false;
+        if (st.gmin && rank(a.grade) < rank(st.gmin)) return false;
+        if (st.gmax && rank(a.grade) > rank(st.gmax)) return false;
+        if (q && !(`${a.name} ${a.area} ${a.sector} ${a.country}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      if (st.sort === "grade") rows.sort((x, y) => rank(y.grade) - rank(x.grade) || y.date.localeCompare(x.date));
+      else rows.sort((x, y) => y.date.localeCompare(x.date) || rank(y.grade) - rank(x.grade));
+
+      $("count").textContent = `${JTTM.t("showing")} ${rows.length} ${JTTM.t("of")} ${A.length} ${JTTM.t("ascents")}`;
+      if (!rows.length) { $("list").innerHTML = `<p class="empty">${JTTM.t("none")}</p>`; return; }
+
+      let html = "", last = null;
+      rows.forEach(a => {
+        if (st.sort === "grade" && a.grade !== last) {
+          const n = rows.filter(r => r.grade === a.grade).length;
+          html += `<div class="grade-head">${a.grade}<small>${n}</small></div>`;
+          last = a.grade;
+        }
+        const loc = [a.country, a.area, a.sector].filter(Boolean).map(esc).join(", ");
+        const both = shared.has(key(a)) ? `<span class="chip both" title="${JTTM.t("both_t")}">J+M</span>` : "";
+        html += `<div class="asc">
+          <span class="dot ${a.style}" title="${a.style === "f" ? JTTM.t("flash") : JTTM.t("redpoint")}"></span>
+          <div><div class="name">${esc(a.name)}${st.sort === "new" ? ` · ${a.grade}` : ""}</div><div class="loc">${loc}</div></div>
+          <div class="comment">${a.comment ? linkify(a.comment) : ""}</div>
+          <div class="meta"><span class="chip ${a.climber}">${NAMES[a.climber]}</span>${both}<br>${fmtDate(a.date)}<br>${stars(a.rating)}</div>
+        </div>`;
+      });
+      $("list").innerHTML = html;
+    }
+
+    function all() { summary(); pyramid(); filterOptions(); render(); $("updated").textContent = updated ? fmtDate(updated) : ""; }
+
+    // Bedienelemente
+    $("who").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      st.who = b.dataset.v;
+      $("who").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      render();
+    }));
+    $("q").addEventListener("input", e => { st.q = e.target.value; render(); });
+    ["gmin", "gmax", "style", "area", "sort"].forEach(id => $(id).addEventListener("change", e => { st[id] = e.target.value; render(); }));
+    document.addEventListener("langchange", () => { if (A.length) all(); });
+
+    JTTM.loadLog().then(data => {
+      A = data.ascents; updated = data.updated;
+      const j = new Set(A.filter(a => a.climber === "jack").map(key));
+      shared = new Set(A.filter(a => a.climber === "max" && j.has(key(a))).map(key));
+      all();
+    }).catch(() => { $("list").innerHTML = `<p class="empty">Could not load the logbook.</p>`; });
+  })();
+  </script>
+</body>
+</html>
