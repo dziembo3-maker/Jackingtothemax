@@ -158,6 +158,38 @@
     }));
   }
 
+  // ---------- Für Suchmaschinen ----------
+  // Kanonische Adresse jeder Seite (immer ohne www und ohne .html)
+  const canonicalUrl = "https://jackingtothemax.com" + (here === "/" ? "/" : here);
+  if (!document.querySelector('link[rel="canonical"]')) {
+    const l = document.createElement("link");
+    l.rel = "canonical"; l.href = canonicalUrl;
+    document.head.appendChild(l);
+  }
+  if (!document.querySelector('meta[property="og:url"]')) {
+    const m = document.createElement("meta");
+    m.setAttribute("property", "og:url"); m.content = canonicalUrl;
+    document.head.appendChild(m);
+  }
+  // Strukturierte Daten: wer hinter der Seite steckt und wo man euch sonst findet
+  if (here === "/") {
+    const ld = document.createElement("script");
+    ld.type = "application/ld+json";
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Jacking to the Max",
+      "url": "https://jackingtothemax.com/",
+      "logo": "https://jackingtothemax.com/favicon.svg",
+      "sameAs": ["https://www.instagram.com/jackingtothemax/"],
+      "member": [
+        { "@type": "Person", "name": "Jack Vermaak", "sameAs": ["https://www.instagram.com/jack_vermaak/"] },
+        { "@type": "Person", "name": "Max von Dziembowski", "sameAs": ["https://www.instagram.com/max_bouldern/"] }
+      ]
+    });
+    document.head.appendChild(ld);
+  }
+
   window.JTTM = { lang: "en", t: k => (T[window.JTTM.lang] || T.en)[k] ?? k, setLang, loadLog };
 
   let saved = null;
