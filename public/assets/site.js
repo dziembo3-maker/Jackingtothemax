@@ -110,7 +110,6 @@
   if (!bgConf.photo) bg.classList.add("plain");
   const bgMove = bg.querySelector(".bg-move");
   const bgMain = bg.querySelector(bgConf.photo ? ".bg-photo" : ".bg-rock");
-  const bands = [...document.querySelectorAll(".scene-band")];
   document.body.prepend(bg);
   document.body.prepend(backdrop);
   document.body.prepend(drawer);
@@ -134,19 +133,11 @@
   // Der Fels scrollt genau so schnell, dass am Seitenende das Bildende erreicht ist.
   const onScroll = () => {
     topbar.classList.toggle("scrolled", window.scrollY > 40);
+    if (!bgConf.photo) return; // Felsrauschen scrollt einfach mit der Seite
     const room = Math.max(0, bgMain.offsetHeight - innerHeight);
     const max = document.documentElement.scrollHeight - innerHeight;
     const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
     bgMove.style.transform = `translate3d(0, ${-room * p}px, 0)`;
-    // Bildlücken: Foto läuft einmal durch, während die Lücke durchs Bild scrollt
-    bands.forEach(b => {
-      const r = b.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      const inner = b.firstElementChild;
-      const range = Math.max(0, inner.querySelector(".bg-photo").offsetHeight - r.height);
-      const q = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
-      inner.style.transform = `translate3d(0, ${-range * q}px, 0)`;
-    });
   };
   window.addEventListener("resize", onScroll, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });

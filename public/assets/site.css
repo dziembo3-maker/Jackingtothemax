@@ -61,24 +61,47 @@ a { color: inherit; }
   }
   .bg-rock { display: block; left: 0; width: 90vw; height: calc(50vw * var(--bg-r)); }
 }
-/* Seiten ohne Foto im Hintergrund: nur Felsrauschen über die volle Breite */
-.site-bg.plain .bg-photo { display: none; }
-.site-bg.plain .bg-rock { display: block; left: 0; width: 100vw; height: calc(100vw * var(--bg-r)); }
+/* Seiten ohne Foto im Hintergrund: nur Felsrauschen, scrollt genau mit dem Inhalt mit */
+body:has(> .site-bg.plain) { position: relative; }
+.site-bg.plain {
+  position: absolute;
+  inset: 0;
+  min-height: 100vh;
+  background: var(--bg) url("/bg-rock-plain.jpg") left top / 100% auto repeat-y;
+}
+.site-bg.plain .bg-move { display: none; }
 
-/* Bildlücke zwischen Abschnitten: zeigt ein Kletterfoto, läuft beim Durchscrollen einmal ganz durch.
+/* Bildlücke zwischen Abschnitten: zeigt ein Kletterfoto komplett, scrollt genau mit dem Inhalt.
    Handy: Foto volle Breite. PC: Felstextur links, Foto rechts (wie auf der Startseite). */
 .scene-band {
   position: relative;
   overflow: hidden;
-  height: min(calc(100vw * var(--bg-r)), 80vh);
-  margin-bottom: 3.5rem;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
-          mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  height: calc(100vw * var(--bg-r));
+  margin-bottom: 3rem;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
 }
-.scene-inner { position: absolute; inset: 0 0 auto 0; will-change: transform; }
+.scene-inner { position: absolute; inset: 0; }
+.scene-cap {
+  position: absolute;
+  left: var(--pad);
+  bottom: 12%;
+  z-index: 1;
+  color: rgba(34, 38, 42, .62);
+  text-shadow: 0 0 18px rgba(226, 227, 222, .55);
+}
+.scene-cap .who {
+  font-family: "Anton", Impact, sans-serif;
+  text-transform: uppercase;
+  font-size: clamp(1.6rem, 6vw, 3.4rem);
+  line-height: 1;
+}
+.scene-cap .where { font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; margin-top: .4rem; }
 @media (min-width: 900px) {
-  .scene-band { height: min(calc(50vw * var(--bg-r)), 72vh); }
+  .scene-band { height: calc(50vw * var(--bg-r)); }
+  .scene-cap { bottom: auto; top: 50%; transform: translateY(-50%); }
 }
+
 /* heller Schleier hinter Überschriften, damit Text auf dem Fels lesbar bleibt */
 .veil { position: relative; isolation: isolate; }
 .veil::before {
