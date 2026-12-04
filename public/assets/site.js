@@ -95,7 +95,20 @@
         <a href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">Instagram</a></nav>
     </footer>`);
 
-  const bg = el(`<div class="site-bg" aria-hidden="true"></div>`);
+  // Hintergrund je Seite: Foto, passende Felstextur und Seitenverhältnis (Höhe / Breite)
+  const BGS = {
+    home:  { photo: "/bg-home.jpg",  rock: "/bg-home-rock.jpg",  ratio: 1256 / 555 },
+    about: { photo: "/bg-about.jpg", rock: "/bg-about-rock.jpg", ratio: 1320 / 555 }
+  };
+  const bgConf = BGS[document.body.dataset.bg] || BGS.home;
+  const bg = el(`<div class="site-bg" aria-hidden="true" style="--bg-r:${bgConf.ratio}">
+      <div class="bg-move">
+        <div class="bg-rock" style="background-image:url('${bgConf.rock}')"></div>
+        <div class="bg-photo" style="background-image:url('${bgConf.photo}')"></div>
+      </div>
+    </div>`);
+  const bgMove = bg.querySelector(".bg-move");
+  const bgPhoto = bg.querySelector(".bg-photo");
   document.body.prepend(bg);
   document.body.prepend(backdrop);
   document.body.prepend(drawer);
@@ -116,14 +129,13 @@
   drawer.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => setMenu(false)));
 
   // Leiste bekommt beim Scrollen einen Hintergrund.
-  // Der Fels scrollt langsamer als der Inhalt (BG_SPEED = Anteil der Scrollgeschwindigkeit),
-  // bleibt am Bildende stehen, statt leeren Hintergrund zu zeigen.
+  // Der Fels scrollt langsamer als der Inhalt (BG_SPEED = Anteil der Scrollgeschwindigkeit)
+  // und bleibt am Bildende stehen, statt leeren Hintergrund zu zeigen.
   const BG_SPEED = 0.4;
-  const BG_RATIO = 2576 / 555; // Höhe / Breite von bg-rock.jpg
   const onScroll = () => {
     topbar.classList.toggle("scrolled", window.scrollY > 40);
-    const room = Math.max(0, innerWidth * BG_RATIO - innerHeight);
-    bg.style.backgroundPositionY = -Math.min(room, scrollY * BG_SPEED) + "px";
+    const room = Math.max(0, bgPhoto.offsetHeight - innerHeight);
+    bgMove.style.transform = `translate3d(0, ${-Math.min(room, scrollY * BG_SPEED)}px, 0)`;
   };
   window.addEventListener("resize", onScroll, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });

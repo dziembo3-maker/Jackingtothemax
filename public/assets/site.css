@@ -27,12 +27,16 @@ body {
 }
 a { color: inherit; }
 
-/* ---------- Fels-Hintergrund (Low-Poly), scrollt langsamer als der Inhalt ---------- */
+/* ---------- Fels-Hintergrund (Low-Poly), scrollt langsamer als der Inhalt ----------
+   Handy: Foto über die volle Breite.
+   PC: Foto rechts, links passende Felstextur, weicher Übergang dazwischen.
+   Welches Foto, legt <body data-bg="..."> fest (Standard: home). */
 .site-bg {
   position: fixed;
   inset: 0;
   z-index: -2;
-  background: var(--bg) url("/bg-rock.jpg") center 0% / 100% auto no-repeat;
+  overflow: hidden;
+  background: var(--bg);
 }
 .site-bg::after {
   content: "";
@@ -40,7 +44,23 @@ a { color: inherit; }
   inset: 0;
   background: rgba(226, 227, 222, .16);
 }
-/* Bild läuft auf allen Bildschirmen über die volle Breite */
+.bg-move { position: absolute; inset: 0 0 auto 0; will-change: transform; }
+.bg-photo, .bg-rock {
+  position: absolute;
+  top: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.bg-photo { left: 0; width: 100vw; height: calc(100vw * var(--bg-r)); }
+.bg-rock { display: none; }
+@media (min-width: 900px) {
+  .bg-photo {
+    left: 50vw; width: 50vw; height: calc(50vw * var(--bg-r));
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 35%);
+            mask-image: linear-gradient(to right, transparent, #000 35%);
+  }
+  .bg-rock { display: block; left: 0; width: 90vw; height: calc(50vw * var(--bg-r)); }
+}
 /* heller Schleier hinter Überschriften, damit Text auf dem Fels lesbar bleibt */
 .veil { position: relative; isolation: isolate; }
 .veil::before {
