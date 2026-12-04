@@ -17,7 +17,9 @@
       gap: 1.2rem;
     }
     .plan {
-      border: 1px dashed var(--line);
+      background: var(--bg-2);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      border: 1px dashed rgba(34,38,42,.3);
       border-radius: var(--radius);
       padding: 1.6rem;
     }
@@ -49,7 +51,7 @@
   </script>
 </head>
 <body>
-  <header class="page-head">
+  <header class="page-head veil">
     <p class="eyebrow" data-i18n="eyebrow">Coming soon</p>
     <h1 class="display" data-i18n-html="title_html">Boulder <span class="accent">Database</span></h1>
     <p class="lead" data-i18n="lead"></p>

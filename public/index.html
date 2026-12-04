@@ -17,51 +17,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site.css">
   <style>
-    /* ---------- Hero ---------- */
+    /* ---------- Hero: Titel steht oben im Fels ---------- */
     .hero {
-      position: relative;
-      min-height: 88vh;
+      min-height: 100svh;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
-      padding: 8vh var(--pad) 10vh;
-      isolation: isolate;
+      padding: 5.8rem var(--pad) 2.6rem;
     }
-    /* Hintergrundfoto: abgedunkelt, damit es nicht vom Text ablenkt */
-    .hero::before,
-    .hero::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
+    .hero::before { height: 46vh; inset: 0 0 auto 0; }
+    .hero .eyebrow { margin-bottom: .7rem; }
+    .hero h1 { font-size: clamp(3.4rem, 15vw, 9rem); line-height: .88; }
+    .crew { margin-top: 1rem; }
+    .names { font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
+    .tagline { color: var(--muted); font-style: italic; font-size: .95rem; }
+    .spacer { flex: 1; }
+    @media (min-width: 900px) {
+      .hero { align-items: center; text-align: center; padding-top: 6.5rem; }
+      .names { display: flex; gap: 1.2rem; justify-content: center; }
+      .spacer { display: none; }
+      .hero .btn { margin-top: 1.6rem; }
     }
-    .hero::before {
-      background: url("/hero.jpg") center 42% / cover no-repeat;
-      filter: saturate(.8) contrast(1.05);
-    }
-    .hero::after {
-      background:
-        linear-gradient(to top, var(--bg) 0%, rgba(18,17,16,.88) 30%, rgba(18,17,16,.5) 65%, rgba(18,17,16,.6) 100%),
-        linear-gradient(to right, rgba(18,17,16,.55) 0%, rgba(18,17,16,0) 60%);
-    }
-    .hero .eyebrow { margin-bottom: 1.2rem; }
-    .hero h1 { font-size: clamp(3.4rem, 11vw, 8.5rem); line-height: .9; }
-    .crew { margin-top: 1.8rem; }
-    .names {
-      display: flex;
-      flex-direction: column;
-      gap: .15rem;
-      font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: .02em;
-    }
-    .tagline {
-      margin-top: .9rem;
-      color: var(--muted);
-      font-size: 1.05rem;
-      font-style: italic;
-    }
-    .hero .btn { margin-top: 2.2rem; }
 
     /* ---------- Kacheln ---------- */
     .grid {
@@ -78,6 +53,8 @@
       padding: 1.6rem;
       border-radius: var(--radius);
       background: var(--bg-2);
+      -webkit-backdrop-filter: blur(8px);
+              backdrop-filter: blur(8px);
       border: 1px solid var(--line);
       text-decoration: none;
       transition: transform .18s ease, border-color .18s ease;
@@ -101,7 +78,7 @@
     }
     .card p { color: var(--muted); font-size: .98rem; }
     .card .arrow { margin-top: 1.4rem; font-weight: 700; color: var(--accent); }
-    .card.soon { opacity: .6; border-style: dashed; }
+    .card.soon { opacity: .7; border-style: dashed; }
     .card.soon .arrow { color: var(--muted); }
     .card .big {
       position: absolute;
@@ -110,40 +87,13 @@
       font-family: "Anton", Impact, sans-serif;
       font-size: 9rem;
       line-height: 1;
-      color: rgba(255,255,255,.04);
+      color: rgba(34,38,42,.05);
       pointer-events: none;
     }
-
-    /* Handy: Foto oben, Text darunter */
-    @media (max-width: 899px) {
-      .hero { min-height: 100svh; }
-      .hero::before {
-        bottom: auto;
-        height: 56%;
-        background-position: 50% 50%;
-        -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-                mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-      }
-      .hero::after {
-        background: linear-gradient(to bottom, rgba(18,17,16,.35) 0%, rgba(18,17,16,.1) 25%, rgba(18,17,16,.2) 45%, var(--bg) 62%);
-      }
-    }
-    /* Breite Bildschirme: Foto rechts, damit Jack und Max nicht hinter dem Titel verschwinden */
+    .section { padding-top: 3rem; }
     @media (min-width: 900px) {
-      .hero::before {
-        left: auto;
-        right: 0;
-        height: 100%;
-        aspect-ratio: 1360 / 1080;
-        background-position: center;
-        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%);
-                mask-image: linear-gradient(to right, transparent 0%, #000 40%);
-      }
-      .hero::after {
-        background:
-          linear-gradient(to top, var(--bg) 0%, rgba(18,17,16,.6) 22%, rgba(18,17,16,.25) 55%, rgba(18,17,16,.45) 100%),
-          linear-gradient(to right, var(--bg) 0%, rgba(18,17,16,.55) 40%, rgba(18,17,16,.15) 75%);
-      }
+      #explore .section-title { text-align: center; }
+      #explore .grid { max-width: 1100px; margin: 0 auto; }
     }
   </style>
   <script>
@@ -185,16 +135,17 @@
 </head>
 <body>
 
-  <section class="hero">
+  <section class="hero veil">
     <p class="eyebrow" data-i18n="eyebrow">Bouldering · Climbing · Projects</p>
     <h1 class="display"><span class="accent">Jack</span>ing<br>to the <span class="accent">Max</span></h1>
     <div class="crew">
-      <p class="names">
-        <span>Jack Vermaak</span>
-        <span>Max von Dziembowski</span>
-      </p>
+      <div class="names">
+        <div>Jack Vermaak</div>
+        <div>Max von Dziembowski</div>
+      </div>
       <p class="tagline" data-i18n="tagline">Your favorite climbers’ favorite climbers.</p>
     </div>
+    <div class="spacer"></div>
     <a class="btn" href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="5"/>
