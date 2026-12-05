@@ -174,3 +174,8 @@ textarea.b-input { min-height: 140px; resize: vertical; line-height: 1.5; }
 .rand-btns .btn { justify-content: center; font-size: 1.02rem; }
 #grade .chip { font-size: .95rem; padding: .5rem .9rem; }
 .b-head .hello { font-size: .85rem; color: var(--muted); font-weight: 600; }
+/* Handy: nichts darf breiter als der Bildschirm werden */
+.b-input, .b-select, textarea.b-input { box-sizing: border-box; max-width: 100%; }
+.grade-range { flex-wrap: wrap; }
+.grade-range #reset { margin-left: 0 !important; }
+.b-wrap { overflow-x: hidden; }
