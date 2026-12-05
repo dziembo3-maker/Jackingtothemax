@@ -12,12 +12,16 @@ import { ALL_TAGS, ANGLE_KEYS, GRADES } from "../public/boulder/taxonomy.js";
 const COOKIE = "jttm_s";
 const NOINDEX = /^\/boulder\/(admin|join|new)/;
 const SESSION_DAYS = 400;
+const LOGBOOK = /^\/logbook(\.html|\/)?$/;
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) {
       const res = await env.ASSETS.fetch(request);
+      // Logbuch: Begehungen schon im HTML mitliefern, damit Suchmaschinen und KI-Tools
+      // sie lesen können, auch ohne JavaScript auszuführen
+      if (LOGBOOK.test(url.pathname)) return withLogbook(res, env, url);
       // Interne Seiten (Login, Einladung, Eintragen) nicht in Suchmaschinen aufnehmen
       if (NOINDEX.test(url.pathname)) {
         const r = new Response(res.body, res);
@@ -357,4 +361,49 @@ async function api(request, env, url) {
 
 async function deleteStream(env, uid) {
   try { await streamApi(env, `/${uid}`, { method: "DELETE" }); } catch (e) { console.error("delete stream", uid); }
+}
+
+// ---------- Logbuch für Suchmaschinen vorab ausfüllen ----------
+// Die Seite baut ihre Liste sonst erst im Browser per JavaScript aus /data/logbook.json.
+// Hier wird dieselbe Liste schon ins HTML geschrieben. Für Besucher mit JavaScript ist sie
+// unsichtbar (Klasse "ssr"), das Skript der Seite ersetzt sie wie gewohnt.
+// Geht irgendetwas schief, wird die Seite unverändert ausgeliefert.
+const FONT = ["3A","3B","3C","4A","4B","4C","5A","5B","5C","6A","6A+","6B","6B+","6C","6C+",
+  "7A","7A+","7B","7B+","7C","7C+","8A","8A+","8B","8B+","8C","8C+","9A"];
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function withLogbook(res, env, url) {
+  if (res.status !== 200 || !(res.headers.get("content-type") || "").includes("text/html")) return res;
+  try {
+    const r = await env.ASSETS.fetch(new Request(new URL("/data/logbook.json", url)));
+    if (!r.ok) return res;
+    const d = await r.json();
+    const rank = (g) => FONT.indexOf(g);
+    const rows = d.rows.map((row) => Object.fromEntries(d.fields.map((f, i) => [f, row[i]])))
+      .sort((a, b) => rank(b.grade) - rank(a.grade) || String(b.date).localeCompare(String(a.date)));
+    const who = { j: "Jack Vermaak", m: "Max von Dziembowski" };
+    const summary = ["j", "m"].map((c) => {
+      const mine = rows.filter((a) => a.climber === c);
+      if (!mine.length) return "";
+      const flashes = mine.filter((a) => a.style === "f").length;
+      const top = mine.slice(0, 3).map((a) => `${esc(a.name)} (${esc(a.grade)})`).join(", ");
+      return `<p class="ssr"><strong>${who[c]}</strong>: ${mine.length} outdoor boulders logged, ${flashes} flashes, hardest ${esc(mine[0].grade)}. Hardest ascents: ${top}.</p>`;
+    }).join("");
+    const list = `<ul class="ssr">` + rows.map((a) => {
+      const where = [a.area, a.sector].filter(Boolean).map(esc).join(", ");
+      const style = a.style === "f" ? "flash" : "redpoint";
+      return `<li><strong>${esc(a.name)}</strong> ${esc(a.grade)} – ${where}${a.country ? " (" + esc(a.country) + ")" : ""} – ${who[a.climber] || ""}, ${style}, ${esc(a.date)}</li>`;
+    }).join("") + `</ul>`;
+    const lead = "Every outdoor boulder Jack Vermaak and Max von Dziembowski have logged on 8a.nu, side by side.";
+    const out = new HTMLRewriter()
+      .on("head", { element(e) { e.append(`<style>.js .ssr{display:none}</style><script>document.documentElement.classList.add("js")</script>`, { html: true }); } })
+      .on("p.lead", { element(e) { e.setInnerContent(lead); } })
+      .on("#summary", { element(e) { e.setInnerContent(summary, { html: true }); } })
+      .on("#list", { element(e) { e.setInnerContent(list, { html: true }); } })
+      .on("#updated", { element(e) { e.setInnerContent(esc(d.updated || "")); } })
+      .transform(res);
+    return out;
+  } catch (e) {
+    console.error("logbook prerender", e);
+    return res;
+  }
 }
