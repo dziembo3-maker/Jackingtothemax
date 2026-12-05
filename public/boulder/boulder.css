@@ -179,3 +179,4 @@ textarea.b-input { min-height: 140px; resize: vertical; line-height: 1.5; }
 .grade-range { flex-wrap: wrap; }
 .grade-range #reset { margin-left: 0 !important; }
 .b-wrap { overflow-x: hidden; }
+.filters > * { min-width: 0; }
