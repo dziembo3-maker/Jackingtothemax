@@ -1,9 +1,10 @@
 {
+  "id": "/boulder/",
   "name": "Boulder Database – Jacking to the Max",
   "short_name": "Boulder DB",
   "description": "Move library for routesetters: videos, tips and a randomizer.",
   "start_url": "/boulder/",
-  "scope": "/",
+  "scope": "/boulder/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
