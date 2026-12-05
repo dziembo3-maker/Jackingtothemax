@@ -111,6 +111,8 @@ body:has(> .site-bg.plain) { position: relative; }
 @media (max-width: 899px) {
   .scene-band.cap-below { margin-bottom: 0; }
   .scene-band.cap-below .scene-cap { display: none; }
+  /* Max' Unterschrift liegt im Foto und wird dort von der Ausblendung leicht geschluckt: etwas kräftiger, damit beide gleich wirken */
+  .scene-band:not(.cap-below) .scene-cap { color: rgba(238, 238, 234, .86); }
   .scene-cap.scene-cap-m {
     display: block;
     position: relative;
