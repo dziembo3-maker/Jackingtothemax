@@ -10,6 +10,8 @@
     { href: "/about",    key: "nav_about" },
     { href: "/logbook",  key: "nav_logs" },
     { href: "/ograder/", key: "nav_ograder" },
+    { href: "/friction", key: "nav_friction", soon: true },
+    // Boulder-Datenbank bleibt immer ganz unten
     { href: "/boulder",  key: "nav_boulder" }
   ];
 
@@ -22,12 +24,12 @@
   const NAV_T = {
     en: {
       nav_home: "Home", nav_about: "About us", nav_logs: "Our logs",
-      nav_ograder: "O-Grader", nav_boulder: "Boulder Database",
+      nav_ograder: "O-Grader", nav_friction: "Friction Forecast", nav_boulder: "Boulder Database",
       soon: "Soon", menu: "Menu", follow: "Follow us"
     },
     de: {
       nav_home: "Start", nav_about: "Über uns", nav_logs: "Unsere Logs",
-      nav_ograder: "O-Grader", nav_boulder: "Boulder-Datenbank",
+      nav_ograder: "O-Grader", nav_friction: "Friction Forecast", nav_boulder: "Boulder-Datenbank",
       soon: "Bald", menu: "Menü", follow: "Folgt uns"
     }
   };
