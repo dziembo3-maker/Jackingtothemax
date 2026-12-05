@@ -106,6 +106,20 @@ body:has(> .site-bg.plain) { position: relative; }
   line-height: 1;
 }
 .scene-cap .where { font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; margin-top: .4rem; }
+/* Bildunterschrift unter dem Foto (nur Handy): liegt außerhalb der Ausblend-Maske, daher voll lesbar */
+.scene-cap.scene-cap-m { display: none; }
+@media (max-width: 899px) {
+  .scene-band.cap-below { margin-bottom: 0; }
+  .scene-band.cap-below .scene-cap { display: none; }
+  .scene-cap.scene-cap-m {
+    display: block;
+    position: relative;
+    left: auto; bottom: auto;
+    margin: -3.4rem 0 3rem;
+    padding: 0 var(--pad);
+    color: rgba(238, 238, 234, .85);
+  }
+}
 @media (min-width: 900px) {
   .scene-band { height: calc(50vw * var(--bg-r)); }
   .scene-cap { bottom: auto; top: 50%; transform: translateY(-50%); }
