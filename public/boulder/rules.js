@@ -27,6 +27,8 @@ export const RULES = {
   "dyno.runner":       { min: 6, walls: ["platte", "senkrecht", "leicht"], heavy: true },
   "dyno.toehookcatch": { min: 7, walls: ["leicht", "stark", "dach"], heavy: true },
   "dyno.doppeldyno":   { min: 7, walls: ["senkrecht", "leicht", "stark"], heavy: true },
+  "dyno.stuetzer":     { min: 6, walls: ["senkrecht", "leicht", "stark"], heavy: true, w: 0.8 },
+  "dyno.turbinator":   { min: 8, walls: ["senkrecht", "leicht", "stark"], heavy: true, w: 0.6 },
   "dyno.aufsteher":    { min: 3, max: 6, walls: ["platte", "senkrecht"], heavy: true, w: l => l <= 5 ? 1.5 : 0.6 },
   // Griffarten
   "griff.crimp":   { min: { platte: 3, senkrecht: 3, leicht: 5, _: 6 }, strict: true },

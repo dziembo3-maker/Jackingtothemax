@@ -17,7 +17,9 @@ export const STYLE_GROUPS = [
     ["toehookcatch", "Toehook-Catch", "Toe hook catch"],
     ["doppeldyno", "Doppeldyno", "Double dyno"],
     ["lache", "Lache / Sprung zum Henkel", "Lunge to jug"],
-    ["aufsteher", "Aufsteher", "Stand-up dyno"]
+    ["aufsteher", "Aufsteher", "Stand-up dyno"],
+    ["stuetzer", "Stützer", "Human flag"],
+    ["turbinator", "Turbinator", "Turbinator"]
   ]},
   { key: "griff", de: "Griffarten", en: "Hold types", tags: [
     ["crimp", "Crimp / Leiste", "Crimp"],
@@ -182,6 +184,8 @@ export const ALIASES = {
   "bewegung.nohandstop": "ohne haende top ausstieg freihaendig",
   "charakter.raetsel": "puzzle knobeln tricky beta",
   "charakter.outdoor": "fels draussen natur rock",
+  "dyno.stuetzer": "stuetzen human flag humanflag flag",
+  "dyno.turbinator": "turbinator turbo turbine",
   "fuss.feetfirst": "fuesse zuerst fuss zuerst feet first",
   "bewegung.weit": "weit weiter zug reach reachy lang gross spannweite"
 };
@@ -199,6 +203,8 @@ export const IMPLIES = {
   "dyno.doppeldyno": ["charakter.dynamisch"],
   "dyno.lache": ["charakter.dynamisch"],
   "dyno.aufsteher": ["charakter.dynamisch"],
+  "dyno.stuetzer": ["charakter.dynamisch"],
+  "dyno.turbinator": ["charakter.dynamisch"],
   "bewegung.nohands": ["charakter.balance"],
   "bewegung.nohandstop": ["charakter.balance"],
   "charakter.deadpoint": ["charakter.dynamisch"],
