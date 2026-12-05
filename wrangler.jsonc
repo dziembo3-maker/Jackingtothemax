@@ -11,8 +11,10 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // Diese Seiten laufen zuerst durch den Worker (er hängt dort "noindex" an)
-    "run_worker_first": ["/boulder/admin*", "/boulder/join*", "/boulder/new*"]
+    // Diese Adressen laufen zuerst durch den Worker:
+    // /api/* = Datenbank-Schnittstelle (MUSS drinstehen, sonst kommt dort die 404-Seite)
+    // die drei Boulder-Seiten = der Worker hängt dort "noindex" an
+    "run_worker_first": ["/api/*", "/boulder/admin*", "/boulder/join*", "/boulder/new*"]
   },
 
   // Datenbank der Boulder-Datenbank (Einträge, Setter, Anmeldungen)
