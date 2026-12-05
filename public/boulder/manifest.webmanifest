@@ -1,0 +1,15 @@
+{
+  "name": "Boulder Database – Jacking to the Max",
+  "short_name": "Boulder DB",
+  "description": "Move library for routesetters: videos, tips and a randomizer.",
+  "start_url": "/boulder/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
