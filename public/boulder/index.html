@@ -22,8 +22,14 @@
   <script src="/boulder/i18n.js"></script>
 </head>
 <body data-bg="none" data-brand="always">
-  <main class="b-wrap">
-    <header class="b-head" id="b-head"></header>
+  <div class="stage intro" id="stage">
+    <div class="hero"><img id="heroimg" src="/boulder/hero.jpg" alt=""></div>
+    <header class="bh" id="bh"></header>
+    <main class="sheet" id="sheet">
+    <div class="grab-zone" id="grab">
+      <div class="grab"></div>
+      <nav class="b-nav" id="nav"></nav>
+    </div>
     <section class="filters">
       <input class="b-input" id="q" type="search" data-i18n-placeholder="b_search">
       <details id="more">
@@ -44,15 +50,61 @@
     </section>
     <p class="muted small" id="count"></p>
     <div class="list" id="list"></div>
-
-  </main>
+    </main>
+  </div>
   <script src="/assets/site.js"></script>
   <script type="module">
-import { api, t, esc, $, lang, onLang, renderHead, stylePicker, chipSelect, angleItems,
+import { api, t, esc, $, lang, onLang, me, navHTML, meButtonHTML, wireProfile, stylePicker, chipSelect, angleItems,
          GRADE_SYSTEMS, gradeLabel, getGradeSys, onGradeSys, gradeSysToggle,
          tagMatches, haystack, queryHits, itemHTML, anglesOf } from "/boulder/common.js";
 
-await renderHead("list");
+// ---------- Bild-Kopf: Überschrift, Begrüßung, Profil, Reiter ----------
+const u = await me();
+const drawHead = () => {
+  $("#bh").innerHTML = `<div class="b-titlebox"><h1>${esc(t("b_title")).replace(/([- ])/, (m) => m === "-" ? "-<br>" : "<br>")}</h1>
+    ${u ? `<div class="hello">${esc(t("b_hello", { n: u.name }))}</div>` : ""}</div>${meButtonHTML(u, 58)}`;
+  $("#nav").innerHTML = navHTML(u, "list");
+};
+drawHead(); onLang(() => { drawHead(); placeSheet(); });
+wireProfile(u);
+
+// ---------- Einblend-Animation ----------
+// Start: Überschrift groß im Bild, dann an ihren Platz; danach schiebt sich das weiße Blatt ganz über das Bild.
+// Am grauen Strich lässt sich das Blatt wieder runterziehen (Bild freilegen) oder antippen (umschalten).
+const stage = $("#stage"), sheet = $("#sheet"), img = $("#heroimg");
+const setMt = px => sheet.style.setProperty("--mt", px + "px");
+const closedPos = () => $("#bh").offsetTop + $("#bh").offsetHeight + 14;
+const openPos = () => Math.max(closedPos() + 80, img.offsetHeight - 78);
+let sheetState = "closed";
+function placeSheet() { setMt(sheetState === "open" ? openPos() : closedPos()); }
+function play() {
+  stage.style.setProperty("--ty", Math.round(img.offsetHeight * 0.30) + "px");
+  setTimeout(() => stage.classList.remove("intro"), 550);              // Überschrift an ihren Platz
+  setTimeout(() => { sheetState = "closed"; placeSheet(); }, 1500);          // Blatt kommt und geht direkt ganz hoch
+}
+img.complete ? play() : img.addEventListener("load", play, { once: true });
+addEventListener("resize", placeSheet);
+const grab = $("#grab");
+let startY = null, startMt = 0, moved = false;
+grab.addEventListener("pointerdown", e => {
+  if (e.target.closest("a")) return;
+  startY = e.clientY; startMt = parseFloat(getComputedStyle(sheet).marginTop); moved = false;
+  sheet.classList.add("drag"); grab.setPointerCapture(e.pointerId);
+});
+grab.addEventListener("pointermove", e => {
+  if (startY === null) return;
+  const dy = e.clientY - startY; if (Math.abs(dy) > 4) moved = true;
+  setMt(Math.min(openPos(), Math.max(closedPos(), startMt + dy)));
+});
+const release = () => {
+  if (startY === null) return;
+  sheet.classList.remove("drag");
+  const cur = parseFloat(getComputedStyle(sheet).marginTop);
+  sheetState = !moved ? (sheetState === "open" ? "closed" : "open") : (cur > (openPos() + closedPos()) / 2 ? "open" : "closed");
+  placeSheet(); startY = null;
+};
+grab.addEventListener("pointerup", release);
+grab.addEventListener("pointercancel", release);
 let entries = [];
 const state = { q: "", styles: [], angles: [], gmin: "", gmax: "", insp: false };
 $("#onlyinsp").addEventListener("click", () => { state.insp = !state.insp; $("#onlyinsp").setAttribute("aria-pressed", state.insp); draw(); });

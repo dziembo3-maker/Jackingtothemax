@@ -56,29 +56,62 @@ export const me = () => (mePromise ||= api("/me").then(d => d.user).catch(() => 
 export function onLang(fn) { document.addEventListener("langchange", fn); }
 
 // ---------- Kopf mit Navigation ----------
+const ME_ICON = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z"/></svg>`;
+export function navHTML(u, active) {
+  return `<a href="/boulder/"${active === "list" ? ' aria-current="page"' : ""}>${esc(t("b_list"))}</a>
+    <a href="/boulder/random"${active === "random" ? ' aria-current="page"' : ""}>${esc(t("b_random"))}</a>
+    ${u && u.role === "admin" ? `<a href="/boulder/admin"${active === "admin" ? ' aria-current="page"' : ""}>${esc(t("b_admin"))}</a>` : ""}
+    ${u ? `<a class="new" href="/boulder/new">${esc(t("b_new"))}</a>` : ""}`;
+}
+export function meButtonHTML(u, size = 46) {
+  return u ? `<button type="button" class="me-btn" data-profile style="width:${size}px;height:${size}px" aria-label="Profil">${ME_ICON(Math.round(size * .52))}</button>` : "";
+}
+// Normaler Kopf (alle Seiten außer der Sammlung, die hat den Bild-Kopf)
 export async function renderHead(active) {
   const u = await me();
   const head = $("#b-head");
   const draw = () => {
     head.innerHTML = `
-      <h1>${esc(t("b_title"))}</h1>
-      ${u ? `<span class="hello">${esc(t("b_hello", { n: u.name }))} · <a href="#" id="b-logout">${esc(t("b_logout"))}</a></span>` : ""}
-      <nav class="b-nav">
-        <a href="/boulder"${active === "list" ? ' aria-current="page"' : ""}>${esc(t("b_list"))}</a>
-        <a href="/boulder/random"${active === "random" ? ' aria-current="page"' : ""}>${esc(t("b_random"))}</a>
-        ${u && u.role === "admin" ? `<a href="/boulder/admin"${active === "admin" ? ' aria-current="page"' : ""}>${esc(t("b_admin"))}</a>` : ""}
-        ${u ? `<a class="new" href="/boulder/new">${esc(t("b_new"))}</a>` : ""}
-      </nav>`;
+      <div class="b-titlebox"><h1>${esc(t("b_title"))}</h1>
+        ${u ? `<div class="hello">${esc(t("b_hello", { n: u.name }))}</div>` : ""}</div>
+      ${meButtonHTML(u)}
+      <nav class="b-nav">${navHTML(u, active)}</nav>`;
   };
-  // Abmelden (nur auf diesem Gerät)
-  head.addEventListener("click", async ev => {
-    if (!ev.target.closest("#b-logout")) return;
-    ev.preventDefault();
-    await api("/logout", { method: "POST" }).catch(() => {});
-    location.href = "/boulder/";
-  });
   draw(); onLang(draw);
+  wireProfile(u);
   return u;
+}
+
+// ---------- Profil (Tipp aufs Personen-Icon) ----------
+let profileWired = false;
+export function wireProfile(u) {
+  if (!u || profileWired) return;
+  profileWired = true;
+  const back = document.createElement("div"); back.className = "pback";
+  const sheet = document.createElement("div"); sheet.className = "psheet"; sheet.setAttribute("role", "dialog");
+  document.body.append(back, sheet);
+  const close = () => document.body.classList.remove("popen");
+  back.addEventListener("click", close);
+  async function open() {
+    sheet.innerHTML = `<div class="grab"></div>
+      <div class="prof"><div class="ava">${ME_ICON(34)}</div>
+        <div><div class="pn">${esc(u.name)}</div><div class="muted small">${u.role === "admin" ? "Admin" : "Routesetter"}</div></div>
+        <button type="button" class="btn ghost sm pclose" aria-label="close" style="margin-left:auto">✕</button></div>
+      <span class="b-label">${esc(t("b_mine"))}</span>
+      <div class="list" id="p-mine"><p class="muted small">…</p></div>
+      <button type="button" class="btn danger" id="p-logout" style="width:100%;justify-content:center;margin-top:1.2rem">${esc(t("b_logout"))}</button>`;
+    document.body.classList.add("popen");
+    sheet.querySelector(".pclose").addEventListener("click", close);
+    sheet.querySelector("#p-logout").addEventListener("click", async () => {
+      await api("/logout", { method: "POST" }).catch(() => {});
+      location.href = "/boulder/";
+    });
+    try {
+      const mine = (await api("/entries")).entries.filter(e => e.author_id === u.id);
+      sheet.querySelector("#p-mine").innerHTML = mine.length ? mine.map(itemHTML).join("") : `<p class="muted small">${esc(t("b_mine_none"))}</p>`;
+    } catch { sheet.querySelector("#p-mine").innerHTML = ""; }
+  }
+  document.addEventListener("click", ev => { if (ev.target.closest("[data-profile]")) open(); });
 }
 
 // ---------- Styles: Treffer-Logik ----------

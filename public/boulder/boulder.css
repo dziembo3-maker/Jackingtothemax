@@ -173,11 +173,58 @@ textarea.b-input { min-height: 140px; resize: vertical; line-height: 1.5; }
 .rand-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
 .rand-btns .btn { justify-content: center; font-size: 1.02rem; }
 #grade .chip { font-size: .95rem; padding: .5rem .9rem; }
-.b-head .hello { font-size: .85rem; color: var(--muted); font-weight: 600; }
 /* Handy: nichts darf breiter als der Bildschirm werden */
 .b-input, .b-select, textarea.b-input { box-sizing: border-box; max-width: 100%; }
 .grade-range { flex-wrap: wrap; }
 .grade-range #reset { margin-left: 0 !important; }
 .b-wrap { overflow-x: hidden; }
 .filters > * { min-width: 0; }
-.b-head .hello a { color: var(--muted); }
+
+/* ---------- Kopf: Begrüßung und Profil-Icon ---------- */
+.b-head { position: relative; align-items: flex-start; }
+.b-titlebox { flex: 1 1 auto; }
+.hello { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-top: .35rem; }
+.me-btn {
+  flex: none; border-radius: 50%; background: #8b9196; border: 3px solid var(--solid); cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .15); display: grid; place-items: center; padding: 0;
+}
+.b-head .b-nav { flex-basis: 100%; margin-left: 0; }
+
+/* ---------- Sammlung: Bild-Kopf mit Einblend-Animation ---------- */
+.stage { position: relative; max-width: 720px; margin: 0 auto; display: flow-root; }
+.hero { position: absolute; top: 0; left: 0; right: 0; z-index: 0; }
+.hero img { display: block; width: 100%; height: auto; }
+.bh { position: absolute; left: 0; right: 0; top: 74px; z-index: 2; display: flex; align-items: flex-start; padding: 0 1.1rem; }
+.bh h1 {
+  font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase;
+  font-size: 2.5rem; line-height: 1; color: #1d2125; text-shadow: 0 0 18px rgba(255, 255, 255, .75);
+  transform-origin: 0 0; transition: transform .9s cubic-bezier(.2, .8, .2, 1);
+}
+.bh .hello { color: #2b5642; text-shadow: 0 0 12px rgba(255, 255, 255, .9); transition: opacity .5s .5s; }
+.bh .me-btn { margin-left: auto; border-color: #fff; transition: opacity .5s .5s; }
+.intro .bh h1 { transform: translate(0, var(--ty, 160px)) scale(1.65); }
+.intro .bh .hello, .intro .bh .me-btn { opacity: 0; }
+.sheet {
+  position: relative; z-index: 1; background: var(--bg); min-height: 100vh;
+  border-radius: 26px 26px 0 0; box-shadow: 0 -10px 30px rgba(20, 22, 24, .10);
+  margin-top: var(--mt, 120vh); transition: margin-top .9s cubic-bezier(.2, .8, .2, 1);
+  padding: 0 1.1rem 4rem;
+}
+.sheet.drag { transition: none; }
+.grab-zone { padding: .7rem 0 .4rem; touch-action: none; cursor: grab; }
+.grab { width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto .8rem; }
+.sheet .b-nav { margin: 0; }
+.sheet .filters { margin-top: 1rem; }
+
+/* ---------- Profil-Blatt ---------- */
+.pback { position: fixed; inset: 0; background: rgba(20, 22, 24, .35); z-index: 50; display: none; }
+.psheet {
+  position: fixed; left: 0; right: 0; bottom: 0; max-width: 560px; max-height: 85vh; overflow-y: auto; margin: 0 auto;
+  background: var(--bg); z-index: 51; border-radius: 22px 22px 0 0; padding: 1rem 1.2rem 1.6rem;
+  transform: translateY(110%); transition: transform .35s ease;
+}
+.popen .pback { display: block; }
+.popen .psheet { transform: none; }
+.prof { display: flex; gap: .9rem; align-items: center; }
+.ava { width: 66px; height: 66px; border-radius: 50%; background: #8b9196; display: grid; place-items: center; flex: none; }
+.pn { font-family: "Anton", Impact, sans-serif; font-size: 1.7rem; text-transform: uppercase; line-height: 1; }
