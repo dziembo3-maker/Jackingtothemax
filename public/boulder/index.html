@@ -23,7 +23,10 @@
 </head>
 <body data-bg="none" data-brand="always">
   <div class="stage intro" id="stage">
-    <div class="hero"><img id="heroimg" src="/boulder/hero.jpg" alt=""></div>
+    <div class="hero"><picture>
+      <source media="(min-width: 900px)" srcset="/boulder/hero-wide.jpg">
+      <img id="heroimg" src="/boulder/hero.jpg" alt="">
+    </picture></div>
     <header class="bh" id="bh"></header>
     <main class="sheet" id="sheet">
     <div class="grab-zone" id="grab">
