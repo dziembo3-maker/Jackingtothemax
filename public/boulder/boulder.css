@@ -242,3 +242,7 @@ textarea.b-input { min-height: 140px; resize: vertical; line-height: 1.5; }
   .bh h1 { font-size: 3.6rem; }
   .sheet { padding-left: max(1.5rem, calc((100vw - 980px) / 2)); padding-right: max(1.5rem, calc((100vw - 980px) / 2)); }
 }
+/* Blatt federt beim Loslassen leicht nach */
+.sheet.spring { transition: margin-top .55s cubic-bezier(.3, 1.35, .5, 1); }
+html:has(.stage) { overscroll-behavior-y: none; }
+.sheet.drag { transition: none !important; }

@@ -118,6 +118,52 @@ const release = () => {
 };
 grab.addEventListener("pointerup", release);
 grab.addEventListener("pointercancel", release);
+
+// ---------- Aufklappen durch Scrollen ----------
+// Ganz oben weiter nach oben scrollen (Mausrad) bzw. nach unten wischen (Handy) zieht das Blatt runter.
+// Wenig gezogen: federt zurück. Weit genug: klappt ganz auf. Rückwärts genauso.
+let pull = 0, pulling = false, endTimer = null;
+const dist = () => openPos() - closedPos();
+const threshold = () => Math.min(140, dist() * 0.25);
+function pullTo(amount) {
+  pulling = true; pull = Math.max(0, amount);
+  sheet.classList.add("drag"); sheet.classList.remove("spring");
+  const off = Math.min(dist(), pull * 0.7);                       // etwas Widerstand
+  setMt(sheetState === "closed" ? closedPos() + off : openPos() - off);
+}
+function pullEnd() {
+  if (!pulling) return;
+  pulling = false;
+  sheet.classList.remove("drag"); sheet.classList.add("spring");
+  if (pull * 0.7 > threshold()) sheetState = sheetState === "closed" ? "open" : "closed";
+  pull = 0; placeSheet();
+}
+addEventListener("wheel", e => {
+  if (document.body.classList.contains("popen")) return;
+  const atTop = scrollY <= 0;
+  const wantsOpen = sheetState === "closed" && atTop && (e.deltaY < 0 || pulling);
+  const wantsClose = sheetState === "open" && (e.deltaY > 0 || pulling);
+  if (!wantsOpen && !wantsClose) return;
+  e.preventDefault();
+  const d = wantsOpen ? -e.deltaY : e.deltaY;
+  pullTo(pull + d);
+  clearTimeout(endTimer); endTimer = setTimeout(pullEnd, 160);
+}, { passive: false });
+let touchY = null, touchStart = 0;
+addEventListener("touchstart", e => {
+  if (e.target.closest("#grab") || document.body.classList.contains("popen")) return;
+  touchY = e.touches[0].clientY; touchStart = pull;
+}, { passive: true });
+addEventListener("touchmove", e => {
+  if (touchY === null) return;
+  const dy = e.touches[0].clientY - touchY;
+  const opening = sheetState === "closed" && scrollY <= 0 && dy > 0;
+  const closing = sheetState === "open" && dy < 0;
+  if (!opening && !closing && !pulling) return;
+  e.preventDefault();
+  pullTo(touchStart + Math.abs(dy));
+}, { passive: false });
+addEventListener("touchend", () => { touchY = null; pullEnd(); });
 let entries = [];
 const state = { q: "", styles: [], angles: [], gmin: "", gmax: "", insp: false };
 $("#onlyinsp").addEventListener("click", () => { state.insp = !state.insp; $("#onlyinsp").setAttribute("aria-pressed", state.insp); draw(); });
