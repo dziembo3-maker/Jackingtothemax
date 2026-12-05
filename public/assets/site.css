@@ -117,7 +117,7 @@ body:has(> .site-bg.plain) { position: relative; }
     left: auto; bottom: auto;
     margin: -3.4rem 0 3rem;
     padding: 0 var(--pad);
-    color: rgba(238, 238, 234, .85);
+    color: rgba(238, 238, 234, .7);
   }
 }
 @media (min-width: 900px) {
