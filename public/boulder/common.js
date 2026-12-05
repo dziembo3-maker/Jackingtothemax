@@ -62,7 +62,7 @@ export async function renderHead(active) {
   const draw = () => {
     head.innerHTML = `
       <h1>${esc(t("b_title"))}</h1>
-      ${u ? `<span class="hello">${esc(t("b_hello", { n: u.name }))}</span>` : ""}
+      ${u ? `<span class="hello">${esc(t("b_hello", { n: u.name }))} · <a href="#" id="b-logout">${esc(t("b_logout"))}</a></span>` : ""}
       <nav class="b-nav">
         <a href="/boulder"${active === "list" ? ' aria-current="page"' : ""}>${esc(t("b_list"))}</a>
         <a href="/boulder/random"${active === "random" ? ' aria-current="page"' : ""}>${esc(t("b_random"))}</a>
@@ -70,6 +70,13 @@ export async function renderHead(active) {
         ${u ? `<a class="new" href="/boulder/new">${esc(t("b_new"))}</a>` : ""}
       </nav>`;
   };
+  // Abmelden (nur auf diesem Gerät)
+  head.addEventListener("click", async ev => {
+    if (!ev.target.closest("#b-logout")) return;
+    ev.preventDefault();
+    await api("/logout", { method: "POST" }).catch(() => {});
+    location.href = "/boulder/";
+  });
   draw(); onLang(draw);
   return u;
 }
