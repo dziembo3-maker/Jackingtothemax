@@ -100,7 +100,7 @@
   // Hintergrund je Seite: Foto, passende Felstextur und Seitenverhältnis (Höhe / Breite)
   const BGS = {
     home:  { photo: "/bg-home.jpg",  rock: "/bg-home-rock.jpg",  ratio: 976 / 555 },
-    rock:  { photo: "",              rock: "/bg-rock-plain.jpg", ratio: 1320 / 1000 }
+    rock:  { photo: "",              rock: "/bg-rock-plain.jpg?v=2", ratio: 1320 / 1000 }
   };
   const noBg = document.body.dataset.bg === "none"; // z. B. Boulder-Datenbank: schlichter Hintergrund
   const bgConf = BGS[document.body.dataset.bg] || BGS.home;
