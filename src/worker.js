@@ -83,6 +83,9 @@ async function ensureSchema(env) {
   // Spätere Ergänzungen an bestehenden Tabellen
   try { await env.DB.prepare(`ALTER TABLE entries ADD COLUMN inspiration INTEGER NOT NULL DEFAULT 0`).run(); }
   catch (e) { /* Spalte gibt es schon */ }
+  // Profilbild: klein und komprimiert direkt in der Datenbank (als data:-URL), avatar_at = Zeitstempel für den Cache
+  try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN avatar TEXT`).run(); } catch (e) {}
+  try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN avatar_at INTEGER NOT NULL DEFAULT 0`).run(); } catch (e) {}
   schemaReady = true;
 }
 
@@ -91,7 +94,7 @@ async function currentUser(request, env) {
   const m = (request.headers.get("cookie") || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
   if (!m) return null;
   const row = await env.DB.prepare(
-    `SELECT u.id, u.name, u.role FROM sessions s JOIN users u ON u.id = s.user_id
+    `SELECT u.id, u.name, u.role, u.avatar_at FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND u.revoked = 0`).bind(await sha256(m[1])).first();
   return row || null;
 }
@@ -177,7 +180,29 @@ async function api(request, env, url) {
   // Wer bin ich?
   if (p === "/api/me" && method === "GET") {
     const u = await currentUser(request, env);
-    return json({ user: u ? { id: u.id, name: u.name, role: u.role } : null });
+    return json({ user: u ? { id: u.id, name: u.name, role: u.role, avatar_at: u.avatar_at || 0 } : null });
+  }
+
+  // Eigenes Profilbild setzen oder entfernen (das Bild wird im Browser schon auf 256 px verkleinert)
+  if (p === "/api/me/avatar" && (method === "POST" || method === "DELETE")) {
+    const u = await requireUser(request, env);
+    let data = null;
+    if (method === "POST") {
+      data = String((await body(request)).data || "");
+      if (!/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(data)) fail(400, "bad image");
+      if (data.length > 160000) fail(413, "image too large");
+    }
+    const at = data ? now() : 0;
+    await env.DB.prepare(`UPDATE users SET avatar = ?, avatar_at = ? WHERE id = ?`).bind(data, at, u.id).run();
+    return json({ avatar_at: at });
+  }
+  // Profilbild ausliefern
+  if ((m = p.match(/^\/api\/avatar\/([\w-]+)$/)) && method === "GET") {
+    const row = await env.DB.prepare(`SELECT avatar FROM users WHERE id = ?`).bind(m[1]).first();
+    if (!row || !row.avatar) fail(404, "no avatar");
+    const [, type, b64] = row.avatar.match(/^data:([^;]+);base64,(.*)$/);
+    const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    return new Response(bin, { headers: { "content-type": type, "cache-control": "public, max-age=31536000, immutable" } });
   }
 
   // Einladungslink: erst nur nachsehen, für wen er ist (verbraucht ihn nicht –

@@ -63,8 +63,21 @@ export function navHTML(u, active) {
     ${u && u.role === "admin" ? `<a href="/boulder/admin"${active === "admin" ? ' aria-current="page"' : ""}>${esc(t("b_admin"))}</a>` : ""}
     ${u ? `<a class="new" href="/boulder/new">${esc(t("b_new"))}</a>` : ""}`;
 }
+export const avatarURL = u => (u && u.avatar_at ? `/api/avatar/${u.id}?v=${u.avatar_at}` : "");
 export function meButtonHTML(u, size = 46) {
-  return u ? `<button type="button" class="me-btn" data-profile style="width:${size}px;height:${size}px" aria-label="Profil">${ME_ICON(Math.round(size * .52))}</button>` : "";
+  if (!u) return "";
+  const a = avatarURL(u);
+  return `<button type="button" class="me-btn" data-profile data-size="${size}" style="width:${size}px;height:${size}px${a ? `;background-image:url('${a}')` : ""}" aria-label="Profil">${a ? "" : ME_ICON(Math.round(size * .52))}</button>`;
+}
+// Bild im Browser quadratisch zuschneiden und auf 256 px verkleinern
+async function shrinkImage(file) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(bmp.width, bmp.height), c = document.createElement("canvas");
+  c.width = c.height = 256;
+  c.getContext("2d").drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 256, 256);
+  let url = c.toDataURL("image/webp", 0.8);
+  if (!url.startsWith("data:image/webp")) url = c.toDataURL("image/jpeg", 0.82);
+  return url;
 }
 // Normaler Kopf (alle Seiten außer der Sammlung, die hat den Bild-Kopf)
 export async function renderHead(active) {
@@ -93,15 +106,40 @@ export function wireProfile(u) {
   const close = () => document.body.classList.remove("popen");
   back.addEventListener("click", close);
   async function open() {
+    const a = avatarURL(u);
     sheet.innerHTML = `<div class="grab"></div>
-      <div class="prof"><div class="ava">${ME_ICON(34)}</div>
+      <div class="prof"><label class="ava" title="${esc(t("b_avatar"))}" ${a ? `style="background-image:url('${a}')"` : ""}>${a ? "" : ME_ICON(34)}
+          <span class="ava-plus">+</span><input type="file" accept="image/*" id="p-file" hidden></label>
         <div><div class="pn">${esc(u.name)}</div><div class="muted small">${u.role === "admin" ? "Admin" : "Routesetter"}</div></div>
         <button type="button" class="btn ghost sm pclose" aria-label="close" style="margin-left:auto">✕</button></div>
+      <div class="row small" style="margin-top:.6rem;gap:.8rem">
+        <label class="link" for="p-file">${esc(t(a ? "b_avatar_change" : "b_avatar"))}</label>
+        ${a ? `<a href="#" class="link" id="p-rm">${esc(t("b_avatar_rm"))}</a>` : ""}
+        <span class="muted" id="p-msg"></span></div>
       <span class="b-label">${esc(t("b_mine"))}</span>
       <div class="list" id="p-mine"><p class="muted small">…</p></div>
       <button type="button" class="btn danger" id="p-logout" style="width:100%;justify-content:center;margin-top:1.2rem">${esc(t("b_logout"))}</button>`;
     document.body.classList.add("popen");
     sheet.querySelector(".pclose").addEventListener("click", close);
+    const setAvatar = at => {
+      u.avatar_at = at;
+      document.querySelectorAll(".me-btn").forEach(b => { b.outerHTML = meButtonHTML(u, Number(b.dataset.size) || 46); });
+      open();
+    };
+    sheet.querySelector("#p-file").addEventListener("change", async ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      sheet.querySelector("#p-msg").textContent = "…";
+      try {
+        const data = await shrinkImage(f);
+        const r = await api("/me/avatar", { method: "POST", body: { data } });
+        setAvatar(r.avatar_at);
+      } catch { sheet.querySelector("#p-msg").textContent = t("b_save_err"); }
+    });
+    sheet.querySelector("#p-rm")?.addEventListener("click", async ev => {
+      ev.preventDefault();
+      await api("/me/avatar", { method: "DELETE" }).catch(() => {});
+      setAvatar(0);
+    });
     sheet.querySelector("#p-logout").addEventListener("click", async () => {
       await api("/logout", { method: "POST" }).catch(() => {});
       location.href = "/boulder/";
