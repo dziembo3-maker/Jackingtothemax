@@ -82,7 +82,17 @@ function play() {
   setTimeout(() => stage.classList.remove("intro"), 550);              // Überschrift an ihren Platz
   setTimeout(() => { sheetState = "closed"; placeSheet(); }, 1500);          // Blatt kommt und geht direkt ganz hoch
 }
-img.complete ? play() : img.addEventListener("load", play, { once: true });
+// Animation nur beim ersten Öffnen; kommt man im selben Fenster zurück (App kurz verlassen, Eintrag angeschaut),
+// ist sie sofort vorbei. Erst ein neu geöffnetes Fenster zeigt sie wieder.
+let seen = false;
+try { seen = sessionStorage.getItem("b_intro") === "1"; sessionStorage.setItem("b_intro", "1"); } catch {}
+if (seen) {
+  stage.classList.remove("intro");
+  sheet.classList.add("drag"); placeSheet(); sheet.offsetHeight; sheet.classList.remove("drag");
+  img.addEventListener("load", placeSheet, { once: true });
+} else {
+  img.complete ? play() : img.addEventListener("load", play, { once: true });
+}
 addEventListener("resize", placeSheet);
 const grab = $("#grab");
 let startY = null, startMt = 0, moved = false;

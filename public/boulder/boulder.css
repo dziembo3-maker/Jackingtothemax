@@ -232,5 +232,5 @@ textarea.b-input { min-height: 140px; resize: vertical; line-height: 1.5; }
 .me-btn, .ava { background-size: cover; background-position: center; }
 .ava { position: relative; cursor: pointer; }
 .ava-plus { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent);
-  color: #fff; display: grid; place-items: center; font-weight: 700; border: 2px solid var(--bg); }
+  display: grid; place-items: center; border: 2px solid var(--bg); line-height: 0; }
 .link { color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: none; }

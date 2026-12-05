@@ -109,7 +109,7 @@ export function wireProfile(u) {
     const a = avatarURL(u);
     sheet.innerHTML = `<div class="grab"></div>
       <div class="prof"><label class="ava" title="${esc(t("b_avatar"))}" ${a ? `style="background-image:url('${a}')"` : ""}>${a ? "" : ME_ICON(34)}
-          <span class="ava-plus">+</span><input type="file" accept="image/*" id="p-file" hidden></label>
+          <span class="ava-plus"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span><input type="file" accept="image/*" id="p-file" hidden></label>
         <div><div class="pn">${esc(u.name)}</div><div class="muted small">${u.role === "admin" ? "Admin" : "Routesetter"}</div></div>
         <button type="button" class="btn ghost sm pclose" aria-label="close" style="margin-left:auto">✕</button></div>
       <div class="row small" style="margin-top:.6rem;gap:.8rem">
