@@ -62,6 +62,7 @@ export async function renderHead(active) {
   const draw = () => {
     head.innerHTML = `
       <h1>${esc(t("b_title"))}</h1>
+      ${u ? `<span class="hello">${esc(t("b_hello", { n: u.name }))}</span>` : ""}
       <nav class="b-nav">
         <a href="/boulder"${active === "list" ? ' aria-current="page"' : ""}>${esc(t("b_list"))}</a>
         <a href="/boulder/random"${active === "random" ? ' aria-current="page"' : ""}>${esc(t("b_random"))}</a>

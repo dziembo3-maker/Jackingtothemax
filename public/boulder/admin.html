@@ -70,7 +70,7 @@ if (!u || u.role !== "admin") {
   function draw() {
     $("#users").innerHTML = users.map(x => `<div class="trow">
       <span class="n">${esc(x.name)}${x.role === "admin" ? " · Admin" : ""}${x.revoked ? ` <span class="err small">(${esc(t("b_blocked"))})</span>` : ""}</span>
-      <span class="muted small">${x.entries} ${esc(t("b_count"))}</span>
+      <span class="muted small">${x.entries} ${esc(t("b_count"))}${x.role === "admin" ? "" : " · " + esc(t(x.link_open ? "b_link_open" : "b_link_used"))}</span>
       ${x.role === "admin" ? "" : `
         <button class="btn ghost sm" data-a="newlink" data-id="${x.id}" data-n="${esc(x.name)}" type="button">${esc(t("b_newlink"))}</button>
         <button class="btn ${x.revoked ? "ghost" : "danger"} sm" data-a="${x.revoked ? "restore" : "revoke"}" data-id="${x.id}" type="button">${esc(t(x.revoked ? "b_restore" : "b_revoke"))}</button>`}

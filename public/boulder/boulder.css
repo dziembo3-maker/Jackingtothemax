@@ -173,3 +173,4 @@ textarea.b-input { min-height: 140px; resize: vertical; line-height: 1.5; }
 .rand-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
 .rand-btns .btn { justify-content: center; font-size: 1.02rem; }
 #grade .chip { font-size: .95rem; padding: .5rem .9rem; }
+.b-head .hello { font-size: .85rem; color: var(--muted); font-weight: 600; }

@@ -44,7 +44,9 @@ window.PAGE_T = {
     b_setters: "Setters", b_newlink: "New link", b_revoke: "Block", b_restore: "Unblock", b_blocked: "blocked",
     b_logout: "Log out",
     // Join
-    b_join_ok: "Welcome, {n}! You can now add entries on this device.", b_join_bad: "This invite link is not valid (anymore).",
+    b_join_ok: "Welcome, {n}! You can now add entries on this device.", b_join_bad: "This invite link is not valid (anymore). Each link works only once – ask Max or Jack for a new one.",
+    b_join_q: "Are you {n}?", b_join_yes: "Yes, that's me", b_join_note: "The link works only once. For another device, ask for a new link.",
+    b_hello: "Hi {n}", b_link_open: "link not used yet", b_link_used: "link used",
     b_to_new: "Add first entry", b_to_list: "Open library"
   },
   de: {
@@ -87,7 +89,9 @@ window.PAGE_T = {
     b_link_for: "Einladungslink für {n} – privat schicken:", b_copy: "Kopieren", b_copied: "Kopiert",
     b_setters: "Setter", b_newlink: "Neuer Link", b_revoke: "Sperren", b_restore: "Entsperren", b_blocked: "gesperrt",
     b_logout: "Abmelden",
-    b_join_ok: "Willkommen, {n}! Du kannst auf diesem Gerät jetzt Einträge anlegen.", b_join_bad: "Dieser Einladungslink ist nicht (mehr) gültig.",
+    b_join_ok: "Willkommen, {n}! Du kannst auf diesem Gerät jetzt Einträge anlegen.", b_join_bad: "Dieser Einladungslink ist nicht (mehr) gültig. Jeder Link funktioniert nur einmal – frag Max oder Jack nach einem neuen.",
+    b_join_q: "Bist du {n}?", b_join_yes: "Ja, das bin ich", b_join_note: "Der Link funktioniert nur einmal. Für ein weiteres Gerät frag nach einem neuen Link.",
+    b_hello: "Hallo {n}", b_link_open: "Link noch offen", b_link_used: "Link eingelöst",
     b_to_new: "Ersten Eintrag anlegen", b_to_list: "Zur Sammlung"
   }
 };
