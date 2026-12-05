@@ -180,12 +180,23 @@ async function api(request, env, url) {
     return json({ user: u ? { id: u.id, name: u.name, role: u.role } : null });
   }
 
-  // Einladungslink einlösen
-  if (p === "/api/join" && method === "POST") {
+  // Einladungslink: erst nur nachsehen, für wen er ist (verbraucht ihn nicht –
+  // so lösen auch Link-Vorschauen in WhatsApp & Co. nichts aus)
+  if (p === "/api/join/check" && method === "POST") {
     const { code } = await body(request);
-    const u = await env.DB.prepare(`SELECT id, name FROM users WHERE invite_hash = ? AND revoked = 0`)
+    const u = await env.DB.prepare(`SELECT name FROM users WHERE invite_hash = ? AND revoked = 0`)
       .bind(await sha256(String(code || ""))).first();
     if (!u) fail(403, "invalid invite");
+    return json({ name: u.name });
+  }
+  // Einladungslink einlösen: gilt nur EIN Mal, danach ist er ungültig
+  if (p === "/api/join" && method === "POST") {
+    const { code } = await body(request);
+    const h = await sha256(String(code || ""));
+    const u = await env.DB.prepare(`SELECT id, name FROM users WHERE invite_hash = ? AND revoked = 0`).bind(h).first();
+    if (!u) fail(403, "invalid invite");
+    const r = await env.DB.prepare(`UPDATE users SET invite_hash = NULL WHERE id = ? AND invite_hash = ?`).bind(u.id, h).run();
+    if (!r.meta || r.meta.changes !== 1) fail(403, "invalid invite"); // zwei Klicks gleichzeitig
     return json({ ok: true, name: u.name }, 200, { "set-cookie": await newSession(env, u.id) });
   }
 
@@ -213,7 +224,7 @@ async function api(request, env, url) {
   if (p === "/api/admin/users" && method === "GET") {
     await requireAdmin(request, env);
     const { results } = await env.DB.prepare(
-      `SELECT u.id, u.name, u.role, u.revoked, u.created_at,
+      `SELECT u.id, u.name, u.role, u.revoked, u.created_at, (u.invite_hash IS NOT NULL) AS link_open,
         (SELECT COUNT(*) FROM entries e WHERE e.author_id = u.id) AS entries
        FROM users u ORDER BY u.created_at`).all();
     return json({ users: results });
@@ -241,11 +252,9 @@ async function api(request, env, url) {
       await env.DB.prepare(`UPDATE users SET revoked = 0 WHERE id = ?`).bind(id).run();
       return json({ ok: true });
     }
+    // Neuer Link (z. B. für ein weiteres Gerät): bisherige Anmeldungen bleiben bestehen
     const code = randomToken(24);
-    await env.DB.batch([
-      env.DB.prepare(`UPDATE users SET invite_hash = ?, revoked = 0 WHERE id = ?`).bind(await sha256(code), id),
-      env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(id)
-    ]);
+    await env.DB.prepare(`UPDATE users SET invite_hash = ?, revoked = 0 WHERE id = ?`).bind(await sha256(code), id).run();
     return json({ code });
   }
 
