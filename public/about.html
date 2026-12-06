@@ -49,8 +49,32 @@
     .numbers b { display: block; font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 1.9rem; line-height: 1; }
     .numbers small { color: rgba(241, 241, 237, .7); font-size: .78rem; }
 
+    .cap-pc { display: none; }
     /* PC: Steckbrief links neben dem Kletterer, Fels dahinter leicht abgedunkelt */
     @media (min-width: 1100px) {
+      /* Überschrift links, Foto rechts – beides direkt auf Fels */
+      .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; padding: 7.5rem var(--pad) 2rem; }
+      .intro .page-head { padding: 0; }
+      .intro .page-head.veil::before { display: none; }
+      .intro .page-head h1 { font-size: clamp(3rem, 5vw, 5.4rem); color: #f4f4f0; text-shadow: 0 2px 16px rgba(16, 18, 20, .45); }
+      .intro .page-head .accent { color: #8fd1ad; }
+      .intro .page-head .eyebrow { color: #8fd1ad; }
+      .intro .page-head p.lead { color: rgba(241, 241, 237, .88); text-shadow: 0 1px 10px rgba(16, 18, 20, .5); }
+      .intro .photo { margin: 0; max-width: none; aspect-ratio: 4 / 3; }
+      /* Kletterbilder etwas kleiner, Abschnitte rücken zusammen */
+      .scene-wrap .scene-band { height: calc(42vw * var(--bg-r)); margin-bottom: 0; }
+      .scene-wrap .bg-photo { left: 58vw; width: 42vw; height: calc(42vw * var(--bg-r)); }
+      .scene-wrap .bg-rock { left: 16vw; width: 75.6vw; height: calc(42vw * var(--bg-r));
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 25%); mask-image: linear-gradient(to right, transparent, #000 25%); }
+      .scene-wrap.max { margin-top: -6vw; }
+      .scene-wrap.jack { margin-top: -9vw; margin-bottom: -5vw; }
+      /* Route klein unter dem Kletterer statt über dem Namen */
+      .cap-pc {
+        display: block; position: absolute; z-index: 2; left: 66vw; bottom: 17%;
+        font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem;
+        color: rgba(241, 241, 237, .8); text-shadow: 0 1px 10px rgba(16, 18, 20, .6);
+      }
+      .scene-wrap .climber .route { display: none; }
       .scene-wrap { position: relative; }
       .scene-wrap .scene-band::after {
         content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -155,6 +179,7 @@
 </head>
 <body data-bg="rock">
 
+  <div class="intro">
   <header class="page-head veil">
     <p class="eyebrow" data-i18n="eyebrow">About us</p>
     <h1 class="display" data-i18n-html="title_html">Two climbers,<br><span class="accent">one account</span></h1>
@@ -162,15 +187,17 @@
   </header>
 
   <div class="photo" role="img" aria-label="Jack and Max sitting on the roof of their van in the Swiss Alps"></div>
+  </div>
 
   <!-- Steckbriefe: auf dem PC links neben dem Kletterbild, auf dem Handy darunter – ohne Kasten, direkt auf Fels -->
-  <div class="scene-wrap">
+  <div class="scene-wrap max">
   <div class="scene-band" style="--bg-r: 592 / 555">
     <div class="scene-inner" aria-hidden="true">
       <div class="bg-rock" style="background-image:url('/about-scene-1-rock.jpg?v=2')"></div>
       <div class="bg-photo" style="background-image:url('/about-scene-1.jpg?v=2')"></div>
     </div>
   </div>
+    <p class="cap-pc">Mesa Verde · 7A · Avalonia</p>
       <article class="climber max">
         <p class="route">Mesa Verde · 7A · Avalonia</p>
         <h2 class="display"><span>Max</span> von Dziembowski</h2>
@@ -196,13 +223,14 @@
   </div>
 
 
-  <div class="scene-wrap">
+  <div class="scene-wrap jack">
   <div class="scene-band" style="--bg-r: 746 / 555">
     <div class="scene-inner" aria-hidden="true">
       <div class="bg-rock" style="background-image:url('/about-scene-2-rock.jpg?v=2')"></div>
       <div class="bg-photo" style="background-image:url('/about-scene-2.jpg')"></div>
     </div>
   </div>
+    <p class="cap-pc">Poison Dwarf Direct · 7C+ · Rocklands</p>
       <article class="climber jack">
         <p class="route">Poison Dwarf Direct · 7C+ · Rocklands</p>
         <h2 class="display"><span>Jack</span> Vermaak</h2>

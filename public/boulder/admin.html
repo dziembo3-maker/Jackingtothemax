@@ -70,11 +70,11 @@ if (!u || u.role !== "admin") {
   function draw() {
     $("#users").innerHTML = users.map(x => `<div class="trow">
       <span class="n">${esc(x.name)}${x.role === "admin" ? " · Admin" : ""}${x.revoked ? ` <span class="err small">(${esc(t("b_blocked"))})</span>` : ""}</span>
-      <span class="muted small">${x.entries} ${esc(t("b_count"))}${x.role === "admin" ? "" : " · " + esc(t(x.link_open ? "b_link_open" : x.can_reopen ? "b_link_used" : "b_link_old"))}${x.invited_by_name ? " · " + esc(t("b_invited_by", { n: x.invited_by_name })) : ""}</span>
+      <span class="muted small">${x.entries} ${esc(t(x.entries === 1 ? "b_count1" : "b_count"))}${x.role === "admin" ? "" : " · " + esc(t(x.link_open ? "b_link_open" : "b_link_used"))}${x.invited_by_name ? " · " + esc(t("b_invited_by", { n: x.invited_by_name })) : ""}</span>
       ${x.role === "admin" ? "" : `
         <label class="chip" style="display:inline-flex;gap:.35rem;align-items:center"><input type="checkbox" data-inv="${x.id}" ${x.can_invite ? "checked" : ""}> ${esc(t("b_can_invite"))}</label>
-        ${x.can_reopen ? `<button class="btn ghost sm" data-a="reopen" data-id="${x.id}" type="button">${esc(t("b_reopen"))}</button>` : ""}
         <button class="btn ghost sm" data-a="newlink" data-id="${x.id}" data-n="${esc(x.name)}" type="button">${esc(t("b_newlink"))}</button>
+        ${x.link_open ? "" : `<button class="btn ghost sm" data-a="reopen" data-id="${x.id}" type="button" ${x.can_reopen ? "" : `disabled title="${esc(t("b_reopen_old"))}" style="opacity:.45"`}>${esc(t("b_reopen"))}</button>`}
         <button class="btn ${x.revoked ? "ghost" : "danger"} sm" data-a="${x.revoked ? "restore" : "revoke"}" data-id="${x.id}" type="button">${esc(t(x.revoked ? "b_restore" : "b_revoke"))}</button>`}
     </div>`).join("");
   }
