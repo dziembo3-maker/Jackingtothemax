@@ -11,7 +11,7 @@ Die Website **jackingtothemax.com** von Jack Vermaak und Max von Dziembowski. Si
   - `404.html` – Fehlerseite („You slipped off“)
   - `boulder/` – die Boulder-Datenbank für Routenbauer (Bibliothek, Zufall, Eintragen, Verwaltung)
   - `ograder/` – O-Grader (Adam Ondras Logbuch nach Sessions). Daten in `ograder/data.js`, gebaut mit `node ograder-data/build.mjs` aus `ograder-data/snapshot.txt` + `additions.txt`. Neue Begehungen per Hand nur in `additions.txt` eintragen, dann bauen.
-  - `frictionforecast/` – Friction Forecast. `score.js`, `openmeteo.js` und die Gebietsliste in `areas.js` sind Jacks Modell, nur gezielt ändern. Wetter kommt direkt im Browser von Open-Meteo.
+  - `frictionforecast/` – Friction Forecast. `score.js`, `openmeteo.js` und die Gebietsliste in `areas.js` sind Jacks Modell, nur gezielt ändern. Wetter kommt direkt im Browser von Open-Meteo. Die Gebietsliste `areas.js` wird aus `tools/ff_areas.py` erzeugt (EN + DE zusammen): Gebiete dort ändern, dann `python3 tools/ff_areas.py`.
   - `assets/site.css`, `assets/site.js` – gemeinsames Menü, Sprachumschaltung EN/DE
 - `src/worker.js` – das Programm hinter `/api/...`: Einträge, Einladungen/Login, Video-Upload über Cloudflare Stream. Daten liegen in der D1-Datenbank `boulder-db`.
 - `src/ograder.js` – neue Ondra-Begehungen von climbing-history.org, unter `/api/ograder/latest` und `/ograder/latest.json` (die alte Adresse fragt Jacks Kopie auf jackvermaak.com noch ab).
