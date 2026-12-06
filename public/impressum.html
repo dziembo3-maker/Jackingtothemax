@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Impressum – Jacking to the Max</title>
+  <meta name="description" content="Legal notice (Impressum) of jackingtothemax.com.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://jackingtothemax.com/impressum">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JTTM">
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    /* Rechtstext-Seite: ein Glaskasten auf Fels */
+    .legal { max-width: 760px; }
+    .legal-box {
+      background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); padding: 1.8rem;
+    }
+    .legal-box h2 { font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 1.5rem; margin: 1.6rem 0 .5rem; }
+    .legal-box h2:first-child { margin-top: 0; }
+    .legal-box p { line-height: 1.6; }
+    .legal-box a { color: var(--accent); }
+    @media (max-width: 700px) { .legal-box { padding: 1.3rem; } }
+  </style>
+  <script>
+    window.PAGE_T = {
+      en: {
+        eyebrow: "Legal notice",
+        lead: "Required information under German law (§ 5 DDG). The legally binding version is the German one.",
+        h_provider: "Information according to § 5 DDG",
+        h_contact: "Contact",
+        h_resp: "Responsible for the content according to § 18 (2) MStV",
+        country: "Germany", email: "Email"
+      },
+      de: {
+        eyebrow: "Impressum",
+        lead: "Pflichtangaben nach deutschem Recht.",
+        h_provider: "Angaben gemäß § 5 DDG",
+        h_contact: "Kontakt",
+        h_resp: "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV",
+        country: "Deutschland", email: "E-Mail"
+      }
+    };
+  </script>
+</head>
+<body data-bg="rock">
+  <header class="page-head veil">
+    <p class="eyebrow" data-i18n="eyebrow">Legal notice</p>
+    <h1 class="display">Impressum</h1>
+    <p class="lead" data-i18n="lead"></p>
+  </header>
+
+  <main class="section legal">
+    <div class="legal-box">
+      <h2 data-i18n="h_provider">Angaben gemäß § 5 DDG</h2>
+      <p>Maximilian von Dziembowski<br>
+        Johannes-Molzahn-Str. 92<br>
+        47259 Duisburg<br>
+        <span data-i18n="country">Deutschland</span></p>
+
+      <h2 data-i18n="h_contact">Kontakt</h2>
+      <p><span data-i18n="email">E-Mail</span>: <a href="mailto:jackingtothemax@gmail.com">jackingtothemax@gmail.com</a></p>
+
+      <h2 data-i18n="h_resp">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+      <p>Maximilian von Dziembowski<br>
+        Johannes-Molzahn-Str. 92<br>
+        47259 Duisburg</p>
+    </div>
+  </main>
+
+  <script src="/assets/site.js"></script>
+</body>
+</html>

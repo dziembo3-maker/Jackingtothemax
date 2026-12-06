@@ -375,6 +375,8 @@ footer.site-foot {
 footer.site-foot nav { display: flex; flex-wrap: wrap; gap: 1.2rem; }
 footer.site-foot a { text-decoration: none; }
 footer.site-foot a:hover { color: var(--chalk); }
+/* Rechtliches (Impressum, Datenschutz): klein, in eigener Zeile */
+footer.site-foot nav.legal-links { width: 100%; gap: 1rem; font-size: .8rem; opacity: .8; }
 
 @media (max-width: 640px) {
   .drawer nav a { font-size: 2rem; }
