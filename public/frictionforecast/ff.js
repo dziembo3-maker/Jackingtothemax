@@ -5,9 +5,9 @@
 // Neu hier: Suche nach beliebigen Orten weltweit (Open-Meteo Geocoding),
 // eigene Orte mit gewählter Gesteinsart, Deutsch/Englisch, Design der Seite.
 // =========================================================
-import { AREAS, COUNTRIES, countryKey, inSeason, AREAS_DE, COUNTRY_DE } from './areas.js';
-import { fetchForecast, PAST_DAYS } from './openmeteo.js';
-import { buildForecast, ROCK, WINDOW_HOURS } from './score.js';
+import { AREAS, COUNTRIES, countryKey, inSeason, AREAS_DE, COUNTRY_DE } from './areas.js?v=2';
+import { fetchForecast, PAST_DAYS } from './openmeteo.js?v=2';
+import { buildForecast, ROCK, WINDOW_HOURS } from './score.js?v=2';
 
 // Unbekanntes Gestein: neutrales Modell (Standardwerte, mittleres Trocknen, kein Nass-Stopp)
 ROCK.unknown = { dryRate: 0.2, soakHours: 6, wetStops: false, profile: {} };
@@ -17,13 +17,13 @@ const PLACES_KEY = 'ff:places';
 const COUNTRY_KEY = 'ff:country';
 const FRESH_MS = 60 * 60 * 1000;      // Vorhersage eine Stunde wiederverwenden
 const STALE_MS = 12 * 60 * 60 * 1000; // ab 12 Stunden als veraltet markieren
-const ROCKS = ['sandstone', 'gneiss', 'granite', 'basalt', 'unknown'];
+const ROCKS = ['sandstone', 'limestone', 'gneiss', 'granite', 'basalt', 'unknown'];
 
 const T = {
   en: {
     rating: { good: 'Good', okay: 'Okay', bad: 'Bad', wet: 'Wet' },
-    rock: { sandstone: 'sandstone', gneiss: 'gneiss', granite: 'granite', basalt: 'basalt', unknown: 'rock unknown' },
-    rockBtn: { sandstone: 'Sandstone', gneiss: 'Gneiss', granite: 'Granite', basalt: 'Basalt', unknown: 'Not sure' },
+    rock: { sandstone: 'sandstone', limestone: 'limestone', gneiss: 'gneiss', granite: 'granite', basalt: 'basalt', unknown: 'rock unknown' },
+    rockBtn: { sandstone: 'Sandstone', limestone: 'Limestone', gneiss: 'Gneiss', granite: 'Granite', basalt: 'Basalt', unknown: 'Not sure' },
     today: 'Today', mine: 'My places', all: 'All',
     updated: (a) => `Updated ${a}`, refresh: 'Refresh', loading: 'Loading the forecast…', refreshing: 'Refreshing…',
     offline: 'Offline: showing the last forecast', stale: 'This forecast is out of date',
@@ -54,8 +54,8 @@ const T = {
   },
   de: {
     rating: { good: 'Top', okay: 'Okay', bad: 'Schlecht', wet: 'Nass' },
-    rock: { sandstone: 'Sandstein', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', unknown: 'Gestein unbekannt' },
-    rockBtn: { sandstone: 'Sandstein', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', unknown: 'Weiß nicht' },
+    rock: { sandstone: 'Sandstein', limestone: 'Kalk', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', unknown: 'Gestein unbekannt' },
+    rockBtn: { sandstone: 'Sandstein', limestone: 'Kalk', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', unknown: 'Weiß nicht' },
     today: 'Heute', mine: 'Meine Orte', all: 'Alle',
     updated: (a) => `Aktualisiert ${a}`, refresh: 'Neu laden', loading: 'Vorhersage wird geladen…', refreshing: 'Wird neu geladen…',
     offline: 'Offline: letzte gespeicherte Vorhersage', stale: 'Diese Vorhersage ist veraltet',

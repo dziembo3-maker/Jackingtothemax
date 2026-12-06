@@ -13,6 +13,12 @@ export const ROCK = {
     profile: { rhGood: 45, rhBad: 90, weights: { temp: 0.45, humidity: 0.35, wind: 0.2 } } },
   basalt: { dryRate: 0.30, soakHours: 0, wetStops: false,
     profile: { rhGood: 45, rhBad: 90, weights: { temp: 0.45, humidity: 0.35, wind: 0.2 } } },
+  // Kalk (ergänzt auf jackingtothemax.com, aus den anderen Werten abgeleitet):
+  // dicht wie Granit, trocknet an der Oberfläche schnell, aber Löcher und Sinter sickern
+  // nach Regen nach -> Trocknen zwischen Gneis und Granit, 3 Stunden Nachtrocknen.
+  // Glatter, oft abgegriffener Kalk reagiert auf Feuchte wie Gneis -> Standardprofil.
+  // Nasser Kalk bricht nicht wie Sandstein, deshalb kein harter Stopp.
+  limestone: { dryRate: 0.25, soakHours: 3, wetStops: false, profile: {} },
 };
 
 export const DEFAULT_PROFILE = {

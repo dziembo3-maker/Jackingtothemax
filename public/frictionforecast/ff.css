@@ -158,3 +158,20 @@
   .ff-day strong { font-size: .66rem; }
   .ff-head { flex-direction: column; }
 }
+
+/* PC: alles mittig statt linksbündig (Fließtext in den Kästen bleibt linksbündig, liest sich besser) */
+@media (min-width: 900px) {
+  body .page-head { text-align: center; }
+  body .page-head p.lead { margin-left: auto; margin-right: auto; }
+  .ff-wrap, .ff-legend { margin-left: auto; margin-right: auto; }
+}
+@media (min-width: 900px) {
+  .ff-legend { text-align: left; }
+  #filters { justify-content: center; }
+  .ff-status { text-align: center; }
+  .ff-group h2, #world h2, #world > .ff-hint { text-align: center; }
+  .ff-sec h2 { text-align: center; }
+  .ff-sec .prose { margin-left: auto; margin-right: auto; }
+  .ff-credit { display: table; margin-left: auto; margin-right: auto; text-align: center; }
+  #detail > p:first-child { text-align: center; }
+}

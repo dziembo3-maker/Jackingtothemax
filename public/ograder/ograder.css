@@ -143,3 +143,20 @@ td.g { font-family: "Anton", Impact, sans-serif; font-size: 1.35rem; line-height
   .og-form { grid-template-columns: 1fr; }
   .og-search, .og-sec, .og-card { padding: 1.2rem; }
 }
+
+/* PC: alles mittig statt linksbündig (Fließtext in den Kästen bleibt linksbündig, liest sich besser) */
+@media (min-width: 900px) {
+  body .page-head { text-align: center; }
+  body .page-head p.lead { margin-left: auto; margin-right: auto; }
+  .og-wrap { margin-left: auto; margin-right: auto; }
+}
+@media (min-width: 900px) {
+  .og-sec h2, .og-sec > p.muted { text-align: center; }
+  .og-sec .prose { margin-left: auto; margin-right: auto; }
+  .og-card { align-items: center; text-align: center; }
+  .og-card .climb { justify-content: center; }
+  .og-card .legend { justify-content: center; }
+  .og-card .split { width: 100%; }
+  .og-search label, .og-count { text-align: center; }
+  .og-note { display: table; margin-left: auto; margin-right: auto; }
+}
