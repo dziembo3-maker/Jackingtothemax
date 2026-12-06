@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /api/
+Disallow: /boulder/admin
+Disallow: /boulder/join
+Disallow: /boulder/new
+
+Sitemap: https://jackingtothemax.com/sitemap.xml
