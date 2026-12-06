@@ -5,9 +5,9 @@
 // Neu hier: Suche nach beliebigen Orten weltweit (Open-Meteo Geocoding),
 // eigene Orte mit gewählter Gesteinsart, Deutsch/Englisch, Design der Seite.
 // =========================================================
-import { AREAS, COUNTRIES, countryKey, inSeason, AREAS_DE, COUNTRY_DE } from './areas.js?v=2';
-import { fetchForecast, PAST_DAYS } from './openmeteo.js?v=2';
-import { buildForecast, ROCK, WINDOW_HOURS } from './score.js?v=4';
+import { AREAS, COUNTRIES, countryKey, inSeason, AREAS_DE, COUNTRY_DE } from './areas.js?v=11';
+import { fetchForecast, PAST_DAYS } from './openmeteo.js?v=11';
+import { buildForecast, ROCK, WINDOW_HOURS } from './score.js?v=11';
 
 // Unbekanntes Gestein: neutrales Modell (Standardwerte, mittleres Trocknen, kein Nass-Stopp)
 ROCK.unknown = { dryRate: 0.2, soakHours: 6, wetStops: false, profile: {} };
@@ -17,13 +17,38 @@ const PLACES_KEY = 'ff:places';
 const COUNTRY_KEY = 'ff:country';
 const FRESH_MS = 60 * 60 * 1000;      // Vorhersage eine Stunde wiederverwenden
 const STALE_MS = 12 * 60 * 60 * 1000; // ab 12 Stunden als veraltet markieren
-const ROCKS = ['sandstone', 'limestone', 'gneiss', 'granite', 'basalt', 'unknown'];
+// Auswahl für eigene Orte (die übrigen Gesteinsarten gibt es nur bei festen Gebieten)
+const ROCKS = ['sandstone', 'limestone', 'gneiss', 'granite', 'basalt', 'conglomerate', 'grit', 'unknown'];
+const DISC_KEY = 'ff:disc';
+// Kleine Symbole (Linien, Farbe vom Text)
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  rain: svg('<path d="M7 15a4 4 0 0 1 .6-8A5.5 5.5 0 0 1 18 8.5a3.5 3.5 0 0 1-.5 6.5"/><path d="M8 18l-1 2M12 17l-1 3M16 18l-1 2"/>'),
+  wet: svg('<path d="M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/><path d="M3 21h18"/>'),
+  dew: svg('<path d="M4 9h16M3 13h18M5 17h14"/>'),
+  hot: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  cold: svg('<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 10v7"/>'),
+  humid: svg('<path d="M8 4c2 3 3.5 4.8 3.5 6.5a3.5 3.5 0 0 1-7 0C4.5 8.8 6 7 8 4z"/><path d="M16 10c2 3 3.5 4.8 3.5 6.5a3.5 3.5 0 0 1-7 0c0-1.7 1.5-3.5 3.5-6.5z"/>'),
+  wind: svg('<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>'),
+  snow: svg('<path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>'),
+  ok: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  moon: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+};
 
 const T = {
   en: {
     rating: { good: 'Good', okay: 'Okay', bad: 'Bad', wet: 'Wet' },
-    rock: { sandstone: 'sandstone', limestone: 'limestone', gneiss: 'gneiss', granite: 'granite', basalt: 'basalt', unknown: 'rock unknown' },
-    rockBtn: { sandstone: 'Sandstone', limestone: 'Limestone', gneiss: 'Gneiss', granite: 'Granite', basalt: 'Basalt', unknown: 'Not sure' },
+    rock: { sandstone: 'sandstone', hardsandstone: 'hard sandstone', grit: 'gritstone', limestone: 'limestone', conglomerate: 'conglomerate',
+      gneiss: 'gneiss', granite: 'granite', basalt: 'basalt', dolerite: 'dolerite', syenite: 'syenite', tuff: 'tuff', unknown: 'rock unknown' },
+    rockBtn: { sandstone: 'Sandstone', limestone: 'Limestone', gneiss: 'Gneiss', granite: 'Granite', basalt: 'Basalt', conglomerate: 'Conglomerate', grit: 'Gritstone', unknown: 'Not sure' },
+    disc: { all: 'All', boulder: 'Bouldering', rope: 'Rope climbing' }, discLabel: 'Climbing',
+    typeShort: { boulder: 'Bouldering', rope: 'Rope', both: 'Bouldering + rope' },
+    reason: { ok: 'Good', rain: 'Rain', wet: 'Wet rock', dew: 'Greasy', hot: 'Too warm', cold: 'Too cold', humid: 'Humid', wind: 'Windy', snow: 'Snow' },
+    feat: { sunny: 'Sunny', shady: 'Shady', mixed: '', exposed: 'Open and windy', sheltered: 'Sheltered, in the forest', dry: 'Stays dry in rain' },
+    darkKey: 'Dark: after sunset or before sunrise. Shown, but not counted in the day rating.',
+    nightNo: 'Please do not climb here in the dark.',
+    nightCheck: 'Whether climbing in the dark is allowed here: please check locally before you go. Rules can change.',
+    snowCell: 'snow',
     today: 'Today', mine: 'My places', all: 'All',
     updated: (a) => `Updated ${a}`, refresh: 'Refresh', loading: 'Loading the forecast…', refreshing: 'Refreshing…',
     offline: 'Offline: showing the last forecast', stale: 'This forecast is out of date',
@@ -58,15 +83,24 @@ const T = {
     weekH: 'This week', weekSub: 'Tap a day to see it hour by hour.',
     hoursH: 'Hour by hour', winKey: 'Best 3-hour window', gustsAbbr: 'gusts',
     hoursAria: (a, b) => `Hourly scores from ${a}:00 to ${b}:00`,
-    customNote: 'Your own place: scored 08:00–20:00 local time. There is no season for it.',
+    customNote: 'Your own place: shown 08:00–22:00 local time, only daylight hours count. There is no season for it.',
     changeRock: 'Rock', remove: 'Remove place',
     next7: (n) => `${n}, next 7 days`,
     locale: 'en-GB',
   },
   de: {
     rating: { good: 'Gut', okay: 'Okay', bad: 'Schlecht', wet: 'Nass' },
-    rock: { sandstone: 'Sandstein', limestone: 'Kalk', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', unknown: 'Gestein unbekannt' },
-    rockBtn: { sandstone: 'Sandstein', limestone: 'Kalk', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', unknown: 'Weiß nicht' },
+    rock: { sandstone: 'Sandstein', hardsandstone: 'harter Sandstein', grit: 'Gritstone', limestone: 'Kalk', conglomerate: 'Konglomerat',
+      gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', dolerite: 'Dolerit', syenite: 'Syenit', tuff: 'Tuff', unknown: 'Gestein unbekannt' },
+    rockBtn: { sandstone: 'Sandstein', limestone: 'Kalk', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', conglomerate: 'Konglomerat', grit: 'Gritstone', unknown: 'Weiß nicht' },
+    disc: { all: 'Alles', boulder: 'Bouldern', rope: 'Seilklettern' }, discLabel: 'Klettern',
+    typeShort: { boulder: 'Bouldern', rope: 'Seil', both: 'Bouldern + Seil' },
+    reason: { ok: 'Gut', rain: 'Regen', wet: 'Fels nass', dew: 'Schmierig', hot: 'Zu warm', cold: 'Zu kalt', humid: 'Feucht', wind: 'Windig', snow: 'Schnee' },
+    feat: { sunny: 'Sonnig', shady: 'Schattig', mixed: '', exposed: 'Frei und windig', sheltered: 'Geschützt, im Wald', dry: 'Bleibt bei Regen trocken' },
+    darkKey: 'Dunkel: nach Sonnenuntergang oder vor Sonnenaufgang. Wird angezeigt, zählt aber nicht für die Tagesbewertung.',
+    nightNo: 'Hier bitte nicht im Dunkeln klettern.',
+    nightCheck: 'Ob Klettern im Dunkeln hier erlaubt ist: bitte vorher vor Ort informieren. Regeln können sich ändern.',
+    snowCell: 'Schnee',
     today: 'Heute', mine: 'Meine Orte', all: 'Alle',
     updated: (a) => `Aktualisiert ${a}`, refresh: 'Neu laden', loading: 'Vorhersage wird geladen…', refreshing: 'Wird neu geladen…',
     offline: 'Offline: letzte gespeicherte Vorhersage', stale: 'Diese Vorhersage ist veraltet',
@@ -101,7 +135,7 @@ const T = {
     weekH: 'Diese Woche', weekSub: 'Tipp auf einen Tag, um ihn Stunde für Stunde zu sehen.',
     hoursH: 'Stunde für Stunde', winKey: 'Bestes 3-Stunden-Fenster', gustsAbbr: 'Böen',
     hoursAria: (a, b) => `Werte pro Stunde von ${a} bis ${b} Uhr`,
-    customNote: 'Dein eigener Ort: bewertet von 8 bis 20 Uhr Ortszeit. Eine Saison gibt es dafür nicht.',
+    customNote: 'Dein eigener Ort: angezeigt von 8 bis 22 Uhr Ortszeit, für die Bewertung zählen nur helle Stunden. Eine Saison gibt es dafür nicht.',
     changeRock: 'Gestein', remove: 'Ort entfernen',
     next7: (n) => `${n}, nächste 7 Tage`,
     locale: 'de-DE',
@@ -138,6 +172,9 @@ function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch
 function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privat oder voll */ } }
 
 let places = (readJSON(PLACES_KEY) || []).filter((p) => p && p.id && ROCKS.includes(p.rock));
+// Alte eigene Orte hatten feste 8–20 Uhr; jetzt gelten die Standardzeiten
+places.forEach((p) => { delete p.hours; });
+let disc = ['all', 'boulder', 'rope'].includes(readJSON(DISC_KEY)) ? readJSON(DISC_KEY) : 'all';
 const savePlaces = () => writeJSON(PLACES_KEY, places);
 const placeCacheKey = (p) => `ff:pc:${p.id}`;
 
@@ -286,8 +323,11 @@ function ratingTag(day, big) {
 function rockLabel(a) { return X().rock[a.rock] || a.rock; }
 function subLine(a) {
   const parts = [areaText(a, 'place'), countryName(a.country)].filter(Boolean);
-  return `${esc(parts.join(', '))} · ${esc(rockLabel(a))}`;
+  const type = a.type ? ` · ${esc(X().typeShort[a.type])}` : '';
+  return `${esc(parts.join(', '))} · ${esc(rockLabel(a))}${type}`;
 }
+// Bouldern / Seil / alles; eigene Orte haben keine Disziplin und erscheinen immer
+const inDisc = (a) => disc === 'all' || !a.type || a.type === 'both' || a.type === disc;
 
 // ---------- Liste ----------
 function matches(a) {
@@ -312,7 +352,7 @@ function inCountry(a) {
 }
 function renderList() {
   const x = X();
-  const shown = allAreas().filter((a) => matches(a) && inCountry(a));
+  const shown = allAreas().filter((a) => matches(a) && inCountry(a) && inDisc(a));
   const fav = shown.filter((a) => favs.has(a.id));
   const rest = shown.filter((a) => !favs.has(a.id));
   const groups = [];
@@ -348,7 +388,12 @@ function renderFilters() {
     </div>
     <p class="ff-sorthint" id="sorthint"></p>`;
   updateSorter();
-  $('#filters').innerHTML = `<span class="ff-label">${esc(x.country)}</span>` + chip('all', x.all, AREAS.length) + COUNTRIES.map((c) => chip(c.key, countryName(c.name), c.count)).join('');
+  // Länder zählen nur, was zur gewählten Disziplin passt; leere Länder fallen weg
+  const n = (c) => AREAS.filter((a) => a.country === c.name && inDisc(a)).length;
+  $('#filters').innerHTML = `<span class="ff-label">${esc(x.country)}</span>` + chip('all', x.all, AREAS.filter(inDisc).length)
+    + COUNTRIES.filter((c) => n(c) || c.key === country).map((c) => chip(c.key, countryName(c.name), n(c))).join('');
+  $('#disc').innerHTML = `<span class="ff-label">${esc(x.discLabel)}</span><div class="ff-seg" role="group" aria-label="${esc(x.discLabel)}">${
+    ['all', 'boulder', 'rope'].map((k) => `<button type="button" class="ff-seg-btn" data-disc="${k}" aria-pressed="${k === disc}">${esc(x.disc[k])}</button>`).join('')}</div>`;
 }
 // Zustand von Knöpfen, Regler und Hinweis setzen, ohne neu zu zeichnen
 function updateSorter() {
@@ -451,7 +496,7 @@ function addPlace(g, rock) {
   const id = `p-${g.latitude.toFixed(3)}_${g.longitude.toFixed(3)}`.replace(/\./g, '-');
   const p = {
     id, custom: true, name: g.name, place: g.admin1 || '', country: g.country || '',
-    lat: +g.latitude.toFixed(4), lon: +g.longitude.toFixed(4), tz: g.timezone, rock, hours: [8, 20],
+    lat: +g.latitude.toFixed(4), lon: +g.longitude.toFixed(4), tz: g.timezone, rock,
   };
   places = places.filter((q) => q.id !== id);
   places.unshift(p);
@@ -502,14 +547,14 @@ function dayDetail(area, i) {
   // Eine Zeile pro Stunde, abwechselnd hinterlegt; das beste Fenster grün markiert
   const rows = hrs.map((h) => {
     const c = cls(h);
-    return `<tr class="${inWin(h) ? 'win' : ''}">
-      <td class="t">${String(h.hour).padStart(2, '0')}:00</td>
+    return `<tr class="${inWin(h) ? 'win' : ''}${h.dark ? ' dark' : ''}">
+      <td class="t">${String(h.hour).padStart(2, '0')}:00${h.dark ? `<span class="moon">${ICON.moon}</span>` : ''}</td>
       <td class="sc"><span class="scw"><span class="bar"><i class="${c}" style="width:${Math.max(h.score, 3)}%"></i></span><b class="${c}">${h.score}</b></span></td>
       <td>${h.temp}<span class="u"> °C</span></td>
       <td class="rk">${h.rockTemp} °C</td>
       <td>${h.humidity}<span class="u"> %</span></td>
       <td>${h.wind}<span class="u"> km/h</span>${h.gusts >= 50 ? `<small class="gust">${esc(x.gustsAbbr)} ${h.gusts}</small>` : ''}</td>
-      <td class="${h.rain ? 'rain' : 'dry'}">${rain(h)}</td>
+      <td class="${h.rain || h.snow ? 'rain' : 'dry'}">${h.snow ? `${esc(x.snowCell)}<small>${dec(h.precip)} mm</small>` : rain(h)}</td>
     </tr>`;
   }).join('');
   const gusty = hrs.some((h) => h.gusts >= 50);
@@ -520,7 +565,14 @@ function dayDetail(area, i) {
         `<th${c ? ` class="${c}"` : ''}><span class="lg">${x.lab[k]}</span><span class="sh">${x.labShort[k]}${u ? ` <i>${u}</i>` : ''}</span></th>`).join('')}</tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
-    ${gusty ? `<p class="ff-hint">${esc(x.gusts)}</p>` : ''}`;
+    ${gusty ? `<p class="ff-hint">${esc(x.gusts)}</p>` : ''}
+    ${hrs.some((h) => h.dark) ? `<p class="ff-darkkey"><span class="moon">${ICON.moon}</span>${esc(x.darkKey)}</p>` : ''}
+    <p class="ff-night${area.night === 'no' ? ' no' : ''}">${esc(area.night === 'no' ? x.nightNo : x.nightCheck)}</p>`;
+}
+function featChips(a) {
+  const f = X().feat;
+  const list = [a.sun && f[a.sun], a.exposure && f[a.exposure], a.dry && f.dry].filter(Boolean);
+  return list.length ? `<p class="ff-feats">${list.map((t) => `<span>${esc(t)}</span>`).join('')}</p>` : '';
 }
 function shortDate(date) {
   return new Date(`${date}T12:00:00Z`).toLocaleDateString(X().locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' });
@@ -542,8 +594,9 @@ function renderDetail(id) {
       ? x.best(esc(longDay(best.d.date, best.i)), best.d.window, best.d.score)
       : a.days.every((d) => d.rating === 'wet') ? esc(x.wetWeek) : esc(x.noWindow);
     const pill = (d, i) => `<button type="button" class="ff-day ${d.rating}${i >= 4 ? ' later' : ''}" data-i="${i}" aria-pressed="${i === detailDay}"
-      aria-label="${esc(longDay(d.date, i))}: ${x.rating[d.rating]}, ${d.score}">
-      <span class="wd">${weekday(d.date, i)}</span><span class="dt">${shortDate(d.date)}</span><span class="n">${d.score}</span><strong>${x.rating[d.rating]}</strong></button>`;
+      aria-label="${esc(longDay(d.date, i))}: ${x.rating[d.rating]}, ${d.score}${d.reason ? `, ${x.reason[d.reason]}` : ''}">
+      <span class="wd">${weekday(d.date, i)}</span><span class="dt">${shortDate(d.date)}</span><span class="n">${d.score}</span><strong>${x.rating[d.rating]}</strong>
+      <span class="why-ic" title="${esc(x.reason[d.reason || 'ok'])}">${ICON[d.reason || 'ok']}${d.reason ? `<em>${esc(x.reason[d.reason])}</em>` : ''}</span></button>`;
     body = `<section class="ff-card">
         <h3 class="ff-h">${esc(x.weekH)}</h3>
         <p class="ff-best">${bestLine}</p>
@@ -565,6 +618,7 @@ function renderDetail(id) {
         <div><h2><button type="button" class="ff-fav" id="fav" aria-pressed="${favs.has(a.id)}" title="${esc(favs.has(a.id) ? x.unstar : x.star)}" aria-label="${esc(favs.has(a.id) ? x.unstar : x.star)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></button>${esc(a.name)}</h2><p class="ff-meta">${subLine(a)} · <span class="ff-clock" data-tz="${esc(a.tz)}">${esc(x.localTime(localTime(a.tz)))}</span></p></div>
         ${badge}
       </div>
+      ${featChips(a)}
       ${a.rock === 'unknown' ? `<p class="ff-warn">${esc(x.unknownHint)}</p>` : ''}
       ${note ? `<p class="ff-hint">${esc(note)}</p>` : ''}
       ${tools}
@@ -627,6 +681,14 @@ async function start(force = false) {
 // ---------- Ereignisse ----------
 $('#q').addEventListener('input', (e) => { query = e.target.value; renderList(); searchWorld(); });
 $('#filters').addEventListener('click', (e) => { const b = e.target.closest('.ff-chip'); if (b) setCountry(b.dataset.country); });
+$('#disc').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-disc]');
+  if (!b) return;
+  disc = b.dataset.disc;
+  writeJSON(DISC_KEY, disc);
+  renderFilters();
+  renderList();
+});
 $('#sorter').addEventListener('click', (e) => { const b = e.target.closest('[data-sort]'); if (b) setSort(b.dataset.sort); });
 $('#sorter').addEventListener('input', (e) => { if (e.target.id === 'weight') setWeight(+e.target.value); });
 $('#status').addEventListener('click', (e) => { if (e.target.id === 'refresh') start(true); });

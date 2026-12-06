@@ -9,6 +9,7 @@ export const HOURLY = [
   'temperature_2m', 'relative_humidity_2m', 'dew_point_2m',
   'wind_speed_10m', 'wind_gusts_10m', 'precipitation',
   'precipitation_probability', 'cloud_cover', 'shortwave_radiation', 'is_day',
+  'snow_depth', // ergänzt Dez. 2026: Schnee auf dem Boden
 ];
 
 // The archive has no rain probability; the scoring treats the missing value as 0.

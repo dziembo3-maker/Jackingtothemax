@@ -274,3 +274,33 @@ body.ff-detail-open .ff-wrap { max-width: 1040px; }
   #detail .ff-tablewrap { margin-left: -.5rem; margin-right: -.5rem; }
   #detail > * + * { margin-top: .6rem; }
 }
+
+/* ---------- Dez. 2026: Disziplin, Gründe, dunkle Stunden ---------- */
+#disc { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; margin-top: .9rem; }
+#disc + #sorter { margin-top: .6rem; }
+/* Grund in der Tageskachel: Symbol und ein Wort */
+.ff-day .why-ic { display: flex; flex-direction: column; align-items: center; gap: .15rem; margin-top: .45rem; padding-top: .45rem;
+  border-top: 1px solid rgba(255, 255, 255, .3); width: 80%; }
+.ff-day .why-ic svg { width: 22px; height: 22px; }
+.ff-day .why-ic em { font-style: normal; font-size: .68rem; font-weight: 600; line-height: 1.15; text-align: center; opacity: .95; }
+/* Dunkle Stunden: leicht ausgegraut, aber gut lesbar */
+.ff-hours tr.dark td { color: var(--muted); }
+.ff-hours tr.dark td.sc b { opacity: .75; }
+.ff-hours tr.dark .bar i { opacity: .55; }
+.ff-hours tbody tr.dark { background: rgba(30, 40, 60, .07); }
+.ff-hours tbody tr.dark:nth-child(even) { background: rgba(30, 40, 60, .1); }
+.ff-hours .moon { display: inline-block; width: 13px; height: 13px; margin-left: .35rem; vertical-align: -1px; color: var(--muted); }
+.ff-hours .moon svg, .ff-darkkey .moon svg { width: 100%; height: 100%; }
+.ff-darkkey { display: flex; gap: .5rem; align-items: flex-start; font-size: .8rem; color: var(--muted); margin-top: .8rem; }
+.ff-darkkey .moon { flex: none; width: 14px; height: 14px; margin-top: .1rem; }
+.ff-night { font-size: .85rem; margin-top: .6rem; padding: .55rem .8rem; border-radius: 10px; background: rgba(0, 0, 0, .05); }
+.ff-night.no { background: rgba(184, 67, 47, .12); border-left: 4px solid var(--ff-bad); font-weight: 600; }
+/* Merkmale eines Gebiets */
+.ff-feats { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .8rem; }
+.ff-feats span { font-size: .75rem; font-weight: 600; border: 1px solid var(--line); background: var(--solid); border-radius: 999px; padding: .2rem .65rem; }
+@media (max-width: 700px) {
+  .ff-day .why-ic { width: 90%; }
+  .ff-day .why-ic svg { width: 18px; height: 18px; }
+  .ff-day .why-ic em { font-size: .55rem; }
+  #disc .ff-seg { width: 100%; justify-content: space-between; }
+}
