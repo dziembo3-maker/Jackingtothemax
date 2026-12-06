@@ -41,7 +41,19 @@
   background: var(--solid); border: 1px solid var(--line); border-radius: 999px; padding: .8rem 1.1rem;
 }
 .ff-search input:focus { outline: none; border-color: var(--muted); }
-#filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+#filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; align-items: center; }
+#sorter { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; margin-top: .9rem; }
+.ff-label { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: .2rem; }
+.ff-seg { display: inline-flex; flex-wrap: wrap; gap: .15rem; padding: .2rem; background: var(--solid); border: 1px solid var(--line); border-radius: 999px; }
+.ff-seg-btn { font: 600 .82rem "Inter", system-ui, sans-serif; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: .4rem .8rem; cursor: pointer; }
+.ff-seg-btn:hover { color: var(--chalk); }
+.ff-seg-btn[aria-pressed="true"] { background: var(--ff-good); color: #fff; }
+.ff-sorthint { width: 100%; color: var(--muted); font-size: .8rem; }
+.ff-star-mini { color: var(--ff-good); margin-right: .35rem; }
+.ff-fav { font-size: inherit; vertical-align: -.02em; margin-right: .3em; width: .72em; height: .72em; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
+.ff-fav svg { width: 100%; height: 100%; fill: transparent; stroke: var(--chalk); stroke-width: 1.6; stroke-linejoin: round; transition: fill .15s, stroke .15s; }
+.ff-fav:hover svg { stroke: var(--ff-good); }
+.ff-fav[aria-pressed="true"] svg { fill: var(--ff-good); stroke: var(--ff-good); }
 .ff-chip {
   font: 600 .82rem "Inter", system-ui, sans-serif; color: var(--chalk); cursor: pointer;
   background: var(--solid); border: 1px solid var(--line); border-radius: 999px; padding: .4rem .75rem;
@@ -167,7 +179,8 @@
 }
 @media (min-width: 900px) {
   .ff-legend { text-align: left; }
-  #filters { justify-content: center; }
+  #filters, #sorter { justify-content: center; }
+  .ff-sorthint { text-align: center; }
   .ff-status { text-align: center; }
   .ff-group h2, #world h2, #world > .ff-hint { text-align: center; }
   .ff-sec h2 { text-align: center; }

@@ -36,7 +36,13 @@ const T = {
     noMatch: 'No area matches your search.',
     back: '← All areas', localTime: (t) => `local time ${t}`,
     inSeason: 'In season', offSeason: 'Off season', usually: (s) => `Usually climbed ${s}`,
-    best: (d, w, r, s) => `Best this week: <strong>${d}</strong>, ${w} (${r}, ${s})`,
+    best: (d, w, s) => `Best this week: <strong>${d}</strong>, ${w} (top score: ${s})`,
+    sortBy: 'Sort by', sort: { default: 'Default', near: 'Closest', best: 'Best conditions', both: 'Close + good' },
+    country: 'Country', favs: 'Favourites', others: 'Other areas', allAreas: 'All areas',
+    bothHint: "Today's score, minus 5 points per 100 km of distance.",
+    locating: 'Finding your location…', noPos: 'Location not available. Allow it in your browser to sort by distance.',
+    km: (d) => (d < 10 ? `${d.toFixed(1)} km` : `${Math.round(d).toLocaleString('en-GB')} km`),
+    star: 'Favourite', unstar: 'Remove from favourites',
     wetWeek: 'Wet all week. Sandstone is weaker when wet.', noWindow: 'No good window this week.',
     dayWet: (d) => `${d}: wet`, dayNone: (d) => `${d}: no window`,
     dayHead: (d, r, w, s) => `${d}: ${r}, best window ${w} (score ${s})`,
@@ -68,7 +74,13 @@ const T = {
     noMatch: 'Kein Gebiet passt zu deiner Suche.',
     back: '← Alle Gebiete', localTime: (t) => `Ortszeit ${t}`,
     inSeason: 'Saison', offSeason: 'Keine Saison', usually: (s) => `Meist geklettert: ${s}`,
-    best: (d, w, r, s) => `Beste Zeit diese Woche: <strong>${d}</strong>, ${w} (${r}, ${s})`,
+    best: (d, w, s) => `Beste Zeit diese Woche: <strong>${d}</strong>, ${w} (Topwert: ${s})`,
+    sortBy: 'Sortieren', sort: { default: 'Standard', near: 'Am nächsten', best: 'Beste Bedingungen', both: 'Nah + gut' },
+    country: 'Land', favs: 'Favoriten', others: 'Weitere Gebiete', allAreas: 'Alle Gebiete',
+    bothHint: 'Wert von heute, minus 5 Punkte pro 100 km Entfernung.',
+    locating: 'Standort wird ermittelt…', noPos: 'Standort nicht verfügbar. Gib ihn im Browser frei, um nach Entfernung zu sortieren.',
+    km: (d) => (d < 10 ? `${d.toFixed(1).replace('.', ',')} km` : `${Math.round(d).toLocaleString('de-DE')} km`),
+    star: 'Als Favorit merken', unstar: 'Aus Favoriten entfernen',
     wetWeek: 'Die ganze Woche nass. Nasser Sandstein ist weicher.', noWindow: 'Diese Woche kein gutes Fenster.',
     dayWet: (d) => `${d}: nass`, dayNone: (d) => `${d}: kein Fenster`,
     dayHead: (d, r, w, s) => `${d}: ${r}, bestes Fenster ${w} (Wert ${s})`,
@@ -155,6 +167,64 @@ let curated = null;      // { forecast, info }
 const own = new Map();   // id -> { area, info }
 let query = '';
 let country = 'all';
+const SORTS = ['default', 'near', 'best', 'both'];
+let sortMode = SORTS.includes(readJSON('ff:sort')) ? readJSON('ff:sort') : 'default';
+let favs = new Set(readJSON('ff:favs') || []);
+let pos = readJSON('ff:pos');      // { lat, lon } zuletzt bekannter Standort, nur auf diesem Gerät
+let posState = '';                 // '', 'locating', 'fail'
+
+// Entfernung Luftlinie in km
+function distKm(a) {
+  if (!pos) return null;
+  const r = Math.PI / 180;
+  const dLat = (a.lat - pos.lat) * r;
+  const dLon = (a.lon - pos.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(pos.lat * r) * Math.cos(a.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+// Wert von heute zum Sortieren: nass ganz hinten, noch nicht geladen dahinter
+function todayValue(a) {
+  const d = a.days && a.days[0];
+  if (!d) return -2;
+  return d.rating === 'wet' ? -1 : d.score;
+}
+function sortRows(rows) {
+  if (sortMode === 'default') return rows;
+  const key = (a) => {
+    const d = distKm(a);
+    if (sortMode === 'near') return d === null ? Infinity : d;
+    if (sortMode === 'best') return -todayValue(a);
+    return -(todayValue(a) - (d === null ? 0 : d / 20)); // Nah + gut: 5 Punkte Abzug pro 100 km
+  };
+  return rows.map((a, i) => [key(a), i, a]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).map((t) => t[2]);
+}
+function locate() {
+  if (!navigator.geolocation) { posState = 'fail'; renderFilters(); return; }
+  posState = 'locating';
+  renderFilters();
+  navigator.geolocation.getCurrentPosition((g) => {
+    pos = { lat: +g.coords.latitude.toFixed(2), lon: +g.coords.longitude.toFixed(2) };
+    writeJSON('ff:pos', pos);
+    posState = '';
+    renderFilters();
+    renderList();
+  }, () => {
+    posState = 'fail';
+    renderFilters();
+    renderList();
+  }, { maximumAge: 15 * 60 * 1000, timeout: 15000 });
+}
+function setSort(m) {
+  sortMode = m;
+  writeJSON('ff:sort', m);
+  if (m === 'near' || m === 'both') locate(); else posState = '';
+  renderFilters();
+  renderList();
+}
+function toggleFav(id) {
+  if (favs.has(id)) favs.delete(id); else favs.add(id);
+  writeJSON('ff:favs', [...favs]);
+}
 
 function allAreas() {
   const list = [];
@@ -183,21 +253,37 @@ function matches(a) {
 }
 function row(a) {
   const today = a.days ? a.days[0] : null;
+  const d = sortMode !== 'default' ? distKm(a) : null;
+  const star = favs.has(a.id) ? '<span class="ff-star-mini" aria-hidden="true">★</span>' : '';
   return `<a class="ff-row" href="#${esc(a.id)}">
-    <span class="ff-name"><b>${esc(a.name)}</b><small>${subLine(a)}</small></span>
+    <span class="ff-name"><b>${star}${esc(a.name)}</b><small>${subLine(a)}${d !== null ? ` · ${esc(X().km(d))}` : ''}</small></span>
     ${ratingTag(today)}
   </a>`;
 }
+// Länderfilter; eigene Orte können den Ländernamen auch auf Deutsch haben
+function inCountry(a) {
+  if (country === 'all' || query) return true;
+  const c = COUNTRIES.find((k) => k.key === country);
+  return !!c && (a.country === c.name || a.country === COUNTRY_DE[c.name]);
+}
 function renderList() {
   const x = X();
-  const mine = allAreas().filter((a) => a.custom && matches(a));
+  const shown = allAreas().filter((a) => matches(a) && inCountry(a));
+  const fav = shown.filter((a) => favs.has(a.id));
+  const rest = shown.filter((a) => !favs.has(a.id));
   const groups = [];
-  if (mine.length) groups.push({ title: x.mine, rows: mine });
-  COUNTRIES.forEach((c) => {
-    if (country !== 'all' && c.key !== country && !query) return;
-    const rows = allAreas().filter((a) => !a.custom && a.country === c.name && matches(a));
-    if (rows.length) groups.push({ title: countryName(c.name), rows });
-  });
+  // Favoriten immer zuerst, die Sortierung gilt erst unter ihnen, dann für den Rest
+  if (fav.length) groups.push({ title: x.favs, rows: sortRows(fav) });
+  if (sortMode !== 'default') {
+    if (rest.length) groups.push({ title: fav.length ? x.others : x.allAreas, rows: sortRows(rest) });
+  } else {
+    const mine = rest.filter((a) => a.custom);
+    if (mine.length) groups.push({ title: x.mine, rows: mine });
+    COUNTRIES.forEach((c) => {
+      const rows = rest.filter((a) => !a.custom && a.country === c.name);
+      if (rows.length) groups.push({ title: countryName(c.name), rows });
+    });
+  }
   $('#list').innerHTML = groups.length
     ? groups.map((g) => `<section class="ff-group"><h2>${esc(g.title)}</h2>${g.rows.map(row).join('')}</section>`).join('')
     : `<p class="ff-empty">${esc(x.noMatch)}</p>`;
@@ -207,7 +293,14 @@ function renderFilters() {
   const x = X();
   const chip = (key, name, n) =>
     `<button type="button" class="ff-chip" data-country="${key}" aria-pressed="${key === country}">${esc(name)}<span>${n}</span></button>`;
-  $('#filters').innerHTML = chip('all', x.all, AREAS.length) + COUNTRIES.map((c) => chip(c.key, countryName(c.name), c.count)).join('');
+  const sortBtn = (m) => `<button type="button" class="ff-seg-btn" data-sort="${m}" aria-pressed="${m === sortMode}">${esc(x.sort[m])}</button>`;
+  let hint = '';
+  if ((sortMode === 'near' || sortMode === 'both') && posState === 'locating') hint = x.locating;
+  else if ((sortMode === 'near' || sortMode === 'both') && posState === 'fail' && !pos) hint = x.noPos;
+  else if (sortMode === 'both') hint = x.bothHint;
+  $('#sorter').innerHTML = `<span class="ff-label">${esc(x.sortBy)}</span><div class="ff-seg" role="group" aria-label="${esc(x.sortBy)}">${SORTS.map(sortBtn).join('')}</div>`
+    + (hint ? `<p class="ff-sorthint">${esc(hint)}</p>` : '');
+  $('#filters').innerHTML = `<span class="ff-label">${esc(x.country)}</span>` + chip('all', x.all, AREAS.length) + COUNTRIES.map((c) => chip(c.key, countryName(c.name), c.count)).join('');
 }
 function initialCountry() {
   const known = (k) => k && COUNTRIES.some((c) => c.key === k);
@@ -359,7 +452,7 @@ function renderDetail(id) {
     if (detailDay >= a.days.length) detailDay = 0;
     const best = bestDay(a);
     const bestLine = best && best.d.score >= 45
-      ? x.best(esc(longDay(best.d.date, best.i)), best.d.window, x.rating[best.d.rating].toLowerCase(), best.d.score)
+      ? x.best(esc(longDay(best.d.date, best.i)), best.d.window, best.d.score)
       : a.days.every((d) => d.rating === 'wet') ? esc(x.wetWeek) : esc(x.noWindow);
     const pill = (d, i) => `<button type="button" class="ff-day ${d.rating}${i >= 4 ? ' later' : ''}" data-i="${i}" aria-pressed="${i === detailDay}"
       aria-label="${esc(longDay(d.date, i))}: ${x.rating[d.rating]}, ${d.score}">
@@ -375,7 +468,7 @@ function renderDetail(id) {
   box.innerHTML = `<p><a class="ff-back" href="#">${esc(x.back)}</a></p>
     <div class="ff-card">
       <div class="ff-head">
-        <div><h2>${esc(a.name)}</h2><p class="ff-meta">${subLine(a)} · ${esc(x.localTime(localTime(a.tz)))}</p></div>
+        <div><h2><button type="button" class="ff-fav" id="fav" aria-pressed="${favs.has(a.id)}" title="${esc(favs.has(a.id) ? x.unstar : x.star)}" aria-label="${esc(favs.has(a.id) ? x.unstar : x.star)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></button>${esc(a.name)}</h2><p class="ff-meta">${subLine(a)} · ${esc(x.localTime(localTime(a.tz)))}</p></div>
         ${badge}
       </div>
       ${a.rock === 'unknown' ? `<p class="ff-warn">${esc(x.unknownHint)}</p>` : ''}
@@ -436,6 +529,7 @@ async function start(force = false) {
 // ---------- Ereignisse ----------
 $('#q').addEventListener('input', (e) => { query = e.target.value; renderList(); searchWorld(); });
 $('#filters').addEventListener('click', (e) => { const b = e.target.closest('.ff-chip'); if (b) setCountry(b.dataset.country); });
+$('#sorter').addEventListener('click', (e) => { const b = e.target.closest('[data-sort]'); if (b) setSort(b.dataset.sort); });
 $('#status').addEventListener('click', (e) => { if (e.target.id === 'refresh') start(true); });
 $('#world').addEventListener('click', (e) => {
   const r = e.target.closest('[data-rock]');
@@ -446,9 +540,15 @@ $('#world').addEventListener('click', (e) => {
 $('#detail').addEventListener('click', (e) => {
   const d = e.target.closest('.ff-day');
   if (d) { detailDay = +d.dataset.i; renderDetail(decodeURIComponent(location.hash.slice(1))); return; }
+  if (e.target.closest('#fav')) {
+    toggleFav(decodeURIComponent(location.hash.slice(1)));
+    renderDetail(decodeURIComponent(location.hash.slice(1)));
+    return;
+  }
   if (e.target.id === 'remove') {
     const id = decodeURIComponent(location.hash.slice(1));
     places = places.filter((p) => p.id !== id);
+    if (favs.has(id)) toggleFav(id);
     own.delete(id);
     try { localStorage.removeItem(`ff:pc:${id}`); } catch { /* egal */ }
     savePlaces();
@@ -474,6 +574,7 @@ window.addEventListener('hashchange', () => { detailDay = 0; route(); });
 document.addEventListener('langchange', rerender);
 
 country = initialCountry();
+if (sortMode === 'near' || sortMode === 'both') locate();
 renderFilters();
 route();
 start();
