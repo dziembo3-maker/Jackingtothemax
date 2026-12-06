@@ -7,7 +7,7 @@
 // =========================================================
 import { AREAS, COUNTRIES, countryKey, inSeason, AREAS_DE, COUNTRY_DE } from './areas.js?v=2';
 import { fetchForecast, PAST_DAYS } from './openmeteo.js?v=2';
-import { buildForecast, ROCK, WINDOW_HOURS } from './score.js?v=2';
+import { buildForecast, ROCK, WINDOW_HOURS } from './score.js?v=4';
 
 // Unbekanntes Gestein: neutrales Modell (Standardwerte, mittleres Trocknen, kein Nass-Stopp)
 ROCK.unknown = { dryRate: 0.2, soakHours: 6, wetStops: false, profile: {} };
@@ -51,7 +51,10 @@ const T = {
     whyWin: (t, rt, h, w) => `In the window: about ${t} °C air (rock ${rt} °C in the sun), ${h} % humidity, wind ${w} km/h.`,
     wetSkip: ' Some hours count as wet; the window skips them.', damp: ' The rock may be damp in some hours, which cuts their score.',
     gusts: 'Gusts of 50 km/h or more in some hours: weigh down your pads.',
-    lab: { score: 'score', rh: 'RH %', rain: 'rain' },
+    lab: { time: 'Time', score: 'Rating', air: 'Air', rock: 'Rock', rh: 'Humidity', wind: 'Wind', rain: 'Rain' },
+    labShort: { time: 'Time', score: 'Score', air: 'Air', rock: 'Rock', rh: 'Hum.', wind: 'Wind', rain: 'Rain' },
+    weekH: 'This week', weekSub: 'Tap a day to see it hour by hour.',
+    hoursH: 'Hour by hour', winKey: 'Best 3-hour window', gustsAbbr: 'gusts',
     hoursAria: (a, b) => `Hourly scores from ${a}:00 to ${b}:00`,
     customNote: 'Your own place: scored 08:00–20:00 local time. There is no season for it.',
     changeRock: 'Rock', remove: 'Remove place',
@@ -59,7 +62,7 @@ const T = {
     locale: 'en-GB',
   },
   de: {
-    rating: { good: 'Top', okay: 'Okay', bad: 'Schlecht', wet: 'Nass' },
+    rating: { good: 'Gut', okay: 'Okay', bad: 'Schlecht', wet: 'Nass' },
     rock: { sandstone: 'Sandstein', limestone: 'Kalk', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', unknown: 'Gestein unbekannt' },
     rockBtn: { sandstone: 'Sandstein', limestone: 'Kalk', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', unknown: 'Weiß nicht' },
     today: 'Heute', mine: 'Meine Orte', all: 'Alle',
@@ -89,7 +92,10 @@ const T = {
     whyWin: (t, rt, h, w) => `Im Fenster: etwa ${t} °C Luft (Fels ${rt} °C in der Sonne), ${h} % Luftfeuchte, Wind ${w} km/h.`,
     wetSkip: ' Einige Stunden gelten als nass, das Fenster lässt sie aus.', damp: ' Der Fels kann in manchen Stunden feucht sein, das senkt ihren Wert.',
     gusts: 'Böen von 50 km/h oder mehr in manchen Stunden: Crashpads beschweren.',
-    lab: { score: 'Wert', rh: 'LF %', rain: 'Regen' },
+    lab: { time: 'Uhrzeit', score: 'Bewertung', air: 'Luft', rock: 'Fels', rh: 'Feuchte', wind: 'Wind', rain: 'Regen' },
+    labShort: { time: 'Zeit', score: 'Wert', air: 'Luft', rock: 'Fels', rh: 'Feuchte', wind: 'Wind', rain: 'Regen' },
+    weekH: 'Diese Woche', weekSub: 'Tipp auf einen Tag, um ihn Stunde für Stunde zu sehen.',
+    hoursH: 'Stunde für Stunde', winKey: 'Bestes 3-Stunden-Fenster', gustsAbbr: 'Böen',
     hoursAria: (a, b) => `Werte pro Stunde von ${a} bis ${b} Uhr`,
     customNote: 'Dein eigener Ort: bewertet von 8 bis 20 Uhr Ortszeit. Eine Saison gibt es dafür nicht.',
     changeRock: 'Gestein', remove: 'Ort entfernen',
@@ -424,19 +430,36 @@ function dayDetail(area, i) {
     if (area.rock === 'sandstone' && hrs.some((h) => h.wet)) why += x.wetSkip;
     else if (hrs.some((h) => h.wet)) why += x.damp;
   }
-  const rowH = (label, f, extra = () => '') =>
-    `<span class="lab">${label}</span>${hrs.map((h) => `<span class="v ${extra(h)}">${f(h)}</span>`).join('')}`;
+  const dec = (n) => (lang() === 'de' ? n.toFixed(1).replace('.', ',') : n.toFixed(1));
+  const rain = (h) => {
+    const mm = `${dec(h.precip)}<span class="u"> mm</span>`;
+    return h.precipProb === null || h.precipProb === undefined ? mm : `${mm}<small>${h.precipProb} %</small>`;
+  };
+  // Eine Zeile pro Stunde, abwechselnd hinterlegt; das beste Fenster grün markiert
+  const rows = hrs.map((h) => {
+    const c = cls(h);
+    return `<tr class="${inWin(h) ? 'win' : ''}">
+      <td class="t">${String(h.hour).padStart(2, '0')}:00</td>
+      <td class="sc"><span class="scw"><span class="bar"><i class="${c}" style="width:${Math.max(h.score, 3)}%"></i></span><b class="${c}">${h.score}</b></span></td>
+      <td>${h.temp}<span class="u"> °C</span></td>
+      <td class="rk">${h.rockTemp} °C</td>
+      <td>${h.humidity}<span class="u"> %</span></td>
+      <td>${h.wind}<span class="u"> km/h</span>${h.gusts >= 50 ? `<small class="gust">${esc(x.gustsAbbr)} ${h.gusts}</small>` : ''}</td>
+      <td class="${h.rain ? 'rain' : 'dry'}">${rain(h)}</td>
+    </tr>`;
+  }).join('');
   const gusty = hrs.some((h) => h.gusts >= 50);
-  return `<h3>${esc(head)}</h3><p class="why">${esc(why)}</p>
-    <div class="hours-wrap"><div class="hours" style="--cols:${hrs.length}" role="img" aria-label="${esc(x.hoursAria(hrs[0].hour, hrs[hrs.length - 1].hour + 1))}">
-      <span class="lab">${x.lab.score}</span>${hrs.map((h) => `<span class="hbar${inWin(h) ? ' win' : ''}" title="${h.hour}:00 · ${h.score}"><i class="${cls(h)}" style="height:${Math.max(h.score, 2)}%"></i></span>`).join('')}
-      ${rowH('', (h) => String(h.hour).padStart(2, '0'), () => 'h')}
-      ${rowH('°C', (h) => h.temp)}
-      ${rowH(x.lab.rh, (h) => h.humidity)}
-      ${rowH('km/h', (h) => h.wind)}
-      ${rowH(x.lab.rain, (h) => (h.rain ? (h.precip >= 0.1 ? h.precip.toFixed(1) : '•') : ''), (h) => (h.rain ? 'rain' : ''))}
-    </div></div>
+  return `<p class="ff-dayhead">${esc(head)}</p><p class="why">${esc(why)}</p>
+    ${winStart >= 0 ? `<p class="ff-winkey"><i></i>${esc(x.winKey)}</p>` : ''}
+    <div class="ff-tablewrap"><table class="ff-hours">
+      <thead><tr>${[['time', ''], ['score', ''], ['air', '°C'], ['rock', '', 'rk'], ['rh', '%'], ['wind', 'km/h'], ['rain', 'mm']].map(([k, u, c]) =>
+        `<th${c ? ` class="${c}"` : ''}><span class="lg">${x.lab[k]}</span><span class="sh">${x.labShort[k]}${u ? ` <i>${u}</i>` : ''}</span></th>`).join('')}</tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
     ${gusty ? `<p class="ff-hint">${esc(x.gusts)}</p>` : ''}`;
+}
+function shortDate(date) {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(X().locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' });
 }
 function renderDetail(id) {
   const x = X();
@@ -447,7 +470,7 @@ function renderDetail(id) {
   const badge = a.custom ? ''
     : `<span class="ff-season${season ? ' on' : ''}" title="${esc(x.usually(areaText(a, 'seasonText')))}">${season ? x.inSeason : x.offSeason}</span>`;
   let body;
-  if (!a.days) body = `<p class="ff-hint">${esc(x.loading)}</p>`;
+  if (!a.days) body = `<div class="ff-card"><p class="ff-hint">${esc(x.loading)}</p></div>`;
   else {
     if (detailDay >= a.days.length) detailDay = 0;
     const best = bestDay(a);
@@ -456,10 +479,17 @@ function renderDetail(id) {
       : a.days.every((d) => d.rating === 'wet') ? esc(x.wetWeek) : esc(x.noWindow);
     const pill = (d, i) => `<button type="button" class="ff-day ${d.rating}${i >= 4 ? ' later' : ''}" data-i="${i}" aria-pressed="${i === detailDay}"
       aria-label="${esc(longDay(d.date, i))}: ${x.rating[d.rating]}, ${d.score}">
-      <span>${weekday(d.date, i)}</span><strong>${x.rating[d.rating]}</strong><span class="n">${d.score}</span></button>`;
-    body = `<p class="ff-best">${bestLine}</p>
-      <div class="ff-strip" role="group" aria-label="${esc(x.next7(a.name))}">${a.days.map(pill).join('')}</div>
-      <div class="ff-daydetail" aria-live="polite">${dayDetail(a, detailDay)}</div>`;
+      <span class="wd">${weekday(d.date, i)}</span><span class="dt">${shortDate(d.date)}</span><span class="n">${d.score}</span><strong>${x.rating[d.rating]}</strong></button>`;
+    body = `<section class="ff-card">
+        <h3 class="ff-h">${esc(x.weekH)}</h3>
+        <p class="ff-best">${bestLine}</p>
+        <div class="ff-strip" role="group" aria-label="${esc(x.next7(a.name))}">${a.days.map(pill).join('')}</div>
+        <p class="ff-hint">${esc(x.weekSub)}</p>
+      </section>
+      <section class="ff-card">
+        <h3 class="ff-h">${esc(x.hoursH)}</h3>
+        <div class="ff-daydetail" aria-live="polite">${dayDetail(a, detailDay)}</div>
+      </section>`;
   }
   const note = a.custom ? x.customNote : areaText(a, 'note');
   const tools = a.custom
@@ -468,15 +498,19 @@ function renderDetail(id) {
   box.innerHTML = `<p><a class="ff-back" href="#">${esc(x.back)}</a></p>
     <div class="ff-card">
       <div class="ff-head">
-        <div><h2><button type="button" class="ff-fav" id="fav" aria-pressed="${favs.has(a.id)}" title="${esc(favs.has(a.id) ? x.unstar : x.star)}" aria-label="${esc(favs.has(a.id) ? x.unstar : x.star)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></button>${esc(a.name)}</h2><p class="ff-meta">${subLine(a)} · ${esc(x.localTime(localTime(a.tz)))}</p></div>
+        <div><h2><button type="button" class="ff-fav" id="fav" aria-pressed="${favs.has(a.id)}" title="${esc(favs.has(a.id) ? x.unstar : x.star)}" aria-label="${esc(favs.has(a.id) ? x.unstar : x.star)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></button>${esc(a.name)}</h2><p class="ff-meta">${subLine(a)} · <span class="ff-clock" data-tz="${esc(a.tz)}">${esc(x.localTime(localTime(a.tz)))}</span></p></div>
         ${badge}
       </div>
       ${a.rock === 'unknown' ? `<p class="ff-warn">${esc(x.unknownHint)}</p>` : ''}
-      ${body}
       ${note ? `<p class="ff-hint">${esc(note)}</p>` : ''}
       ${tools}
-    </div>`;
+    </div>
+    ${body}`;
 }
+// Ortszeit laufend aktualisieren, sonst bleibt sie auf dem Stand beim Öffnen stehen
+setInterval(() => {
+  document.querySelectorAll('.ff-clock').forEach((el) => { el.textContent = X().localTime(localTime(el.dataset.tz)); });
+}, 20000);
 
 // ---------- Ansicht wechseln ----------
 function route() {

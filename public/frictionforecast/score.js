@@ -140,6 +140,8 @@ export function rateDays(h, area, custom = {}) {
       wind: Math.round(num(h.wind_speed_10m[i])),
       gusts: Math.round(num(h.wind_gusts_10m?.[i])),
       precip: num(h.precipitation[i]),
+      // Regenwahrscheinlichkeit nur zur Anzeige (fehlt bei vergangenen Stunden)
+      precipProb: h.precipitation_probability?.[i] ?? null,
     });
   });
   return [...days].map(([date, hrs]) => {
