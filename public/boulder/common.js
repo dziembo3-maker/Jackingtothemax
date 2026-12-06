@@ -110,15 +110,27 @@ export function wireProfile(u) {
     sheet.innerHTML = `<div class="grab"></div>
       <div class="prof"><label class="ava" title="${esc(t("b_avatar"))}" ${a ? `style="background-image:url('${a}')"` : ""}>${a ? "" : ME_ICON(34)}
           <span class="ava-plus"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span><input type="file" accept="image/*" id="p-file" hidden></label>
-        <div><div class="pn">${esc(u.name)}</div><div class="muted small">${u.role === "admin" ? "Admin" : "Routesetter"}</div></div>
+        <div><div class="pn" id="p-name">${esc(u.name)}</div>
+          <div class="muted small">${u.role === "admin" ? "Admin" : "Routesetter"} · <a href="#" class="link" id="p-rename">${esc(t("b_rename"))}</a></div></div>
         <button type="button" class="btn ghost sm pclose" aria-label="close" style="margin-left:auto">✕</button></div>
       <div class="row small" style="margin-top:.6rem;gap:.8rem">
         <label class="link" for="p-file">${esc(t(a ? "b_avatar_change" : "b_avatar"))}</label>
         ${a ? `<a href="#" class="link" id="p-rm">${esc(t("b_avatar_rm"))}</a>` : ""}
         <span class="muted" id="p-msg"></span></div>
+      <div id="p-renamebox" class="row hidden" style="margin-top:.7rem">
+        <input class="b-input" id="p-newname" maxlength="40" value="${esc(u.name)}" style="flex:1">
+        <button type="button" class="btn sm" id="p-savename">${esc(t("b_save"))}</button></div>
+      ${u.can_invite ? `<span class="b-label">${esc(t("b_invite"))}</span>
+        <div class="row"><input class="b-input" id="p-invname" placeholder="${esc(t("b_invite_ph"))}" style="flex:1;min-width:150px">
+        <button type="button" class="btn sm" id="p-invite">${esc(t("b_create"))}</button></div>
+        <div id="p-invlink"></div>` : ""}
       <span class="b-label">${esc(t("b_mine"))}</span>
       <div class="list" id="p-mine"><p class="muted small">…</p></div>
-      <button type="button" class="btn danger" id="p-logout" style="width:100%;justify-content:center;margin-top:1.2rem">${esc(t("b_logout"))}</button>`;
+      <button type="button" class="btn danger" id="p-logout" style="width:100%;justify-content:center;margin-top:1.2rem">${esc(t("b_logout"))}</button>
+      ${u.role === "admin" ? `<p class="small" style="margin-top:1rem;text-align:center"><a class="link" href="/boulder/admin">${esc(t("b_admin"))} →</a></p>`
+        : `<p class="small" style="margin-top:1rem;text-align:center"><a href="#" class="link muted" id="p-adminlink">${esc(t("b_admin_as"))}</a></p>
+        <div id="p-adminbox" class="row hidden"><input class="b-input" type="password" id="p-key" placeholder="${esc(t("b_admin_key"))}" autocomplete="current-password" style="flex:1">
+        <button type="button" class="btn sm" id="p-adminlogin">${esc(t("b_login"))}</button></div>`}`;
     document.body.classList.add("popen");
     sheet.querySelector(".pclose").addEventListener("click", close);
     const setAvatar = at => {
@@ -140,6 +152,41 @@ export function wireProfile(u) {
       await api("/me/avatar", { method: "DELETE" }).catch(() => {});
       setAvatar(0);
     });
+    // Name ändern
+    sheet.querySelector("#p-rename").addEventListener("click", ev => {
+      ev.preventDefault(); sheet.querySelector("#p-renamebox").classList.toggle("hidden"); sheet.querySelector("#p-newname").focus();
+    });
+    sheet.querySelector("#p-savename").addEventListener("click", async () => {
+      try {
+        const r = await api("/me/name", { method: "POST", body: { name: sheet.querySelector("#p-newname").value } });
+        u.name = r.name; location.reload();
+      } catch { sheet.querySelector("#p-msg").textContent = t("b_save_err"); }
+    });
+    // Jemanden einladen (Admin oder mit Einlade-Recht)
+    sheet.querySelector("#p-invite")?.addEventListener("click", async () => {
+      const name = sheet.querySelector("#p-invname").value.trim(); if (!name) return;
+      try {
+        const r = await api("/admin/users", { method: "POST", body: { name } });
+        const link = `${location.origin}/boulder/join#${r.code}`;
+        sheet.querySelector("#p-invlink").innerHTML = `<div class="linkbox"><div class="small muted">${esc(t("b_link_for", { n: r.name }))}</div>
+          <div style="margin:.4rem 0 .6rem"><strong>${esc(link)}</strong></div>
+          <button class="btn sm" type="button" id="p-copy">${esc(t("b_copy"))}</button></div>`;
+        sheet.querySelector("#p-invname").value = "";
+        sheet.querySelector("#p-copy").addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(link); sheet.querySelector("#p-copy").textContent = t("b_copied"); } catch {}
+        });
+      } catch { sheet.querySelector("#p-invlink").innerHTML = `<p class="err small">${esc(t("b_save_err"))}</p>`; }
+    });
+    // Als Admin anmelden
+    sheet.querySelector("#p-adminlink")?.addEventListener("click", ev => {
+      ev.preventDefault(); sheet.querySelector("#p-adminbox").classList.toggle("hidden"); sheet.querySelector("#p-key").focus();
+    });
+    const adminLogin = async () => {
+      try { await api("/admin/login", { method: "POST", body: { key: sheet.querySelector("#p-key").value } }); location.reload(); }
+      catch { sheet.querySelector("#p-key").value = ""; sheet.querySelector("#p-key").placeholder = t("b_wrong"); }
+    };
+    sheet.querySelector("#p-adminlogin")?.addEventListener("click", adminLogin);
+    sheet.querySelector("#p-key")?.addEventListener("keydown", e => { if (e.key === "Enter") adminLogin(); });
     sheet.querySelector("#p-logout").addEventListener("click", async () => {
       await api("/logout", { method: "POST" }).catch(() => {});
       location.href = "/boulder/";

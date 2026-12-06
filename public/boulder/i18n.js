@@ -46,7 +46,8 @@ window.PAGE_T = {
     // Join
     b_join_ok: "Welcome, {n}! You can now add entries on this device.", b_join_bad: "This invite link is not valid (anymore). Each link works only once – ask Max or Jack for a new one.",
     b_join_q: "Are you {n}?", b_join_yes: "Yes, that's me", b_join_note: "The link works only once. For another device, ask for a new link.",
-    b_hello: "Hi {n}", b_mine: "My entries", b_mine_none: "No entries yet.", b_avatar: "Add profile picture", b_avatar_change: "Change picture", b_avatar_rm: "Remove", b_link_open: "link not used yet", b_link_used: "link used",
+    b_hello: "Hi {n}", b_mine: "My entries", b_mine_none: "No entries yet.", b_avatar: "Add profile picture", b_avatar_change: "Change picture", b_avatar_rm: "Remove", b_rename: "change name", b_admin_as: "Log in as admin",
+    b_reopen: "Make link valid again", b_can_invite: "may invite", b_invited_by: "invited by {n}", b_link_old: "link used (old – create a new one)", b_link_open: "link not used yet", b_link_used: "link used",
     b_to_new: "Add first entry", b_to_list: "Open library"
   },
   de: {
@@ -91,7 +92,8 @@ window.PAGE_T = {
     b_logout: "Abmelden",
     b_join_ok: "Willkommen, {n}! Du kannst auf diesem Gerät jetzt Einträge anlegen.", b_join_bad: "Dieser Einladungslink ist nicht (mehr) gültig. Jeder Link funktioniert nur einmal – frag Max oder Jack nach einem neuen.",
     b_join_q: "Bist du {n}?", b_join_yes: "Ja, das bin ich", b_join_note: "Der Link funktioniert nur einmal. Für ein weiteres Gerät frag nach einem neuen Link.",
-    b_hello: "Hallo {n}", b_mine: "Meine Einträge", b_mine_none: "Noch keine Einträge.", b_avatar: "Profilbild hinzufügen", b_avatar_change: "Bild ändern", b_avatar_rm: "Entfernen", b_link_open: "Link noch offen", b_link_used: "Link eingelöst",
+    b_hello: "Hallo {n}", b_mine: "Meine Einträge", b_mine_none: "Noch keine Einträge.", b_avatar: "Profilbild hinzufügen", b_avatar_change: "Bild ändern", b_avatar_rm: "Entfernen", b_rename: "Name ändern", b_admin_as: "Als Admin anmelden",
+    b_reopen: "Link wieder gültig machen", b_can_invite: "darf einladen", b_invited_by: "eingeladen von {n}", b_link_old: "Link eingelöst (alt – neuen erstellen)", b_link_open: "Link noch offen", b_link_used: "Link eingelöst",
     b_to_new: "Ersten Eintrag anlegen", b_to_list: "Zur Sammlung"
   }
 };

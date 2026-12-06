@@ -86,6 +86,11 @@ async function ensureSchema(env) {
   // Profilbild: klein und komprimiert direkt in der Datenbank (als data:-URL), avatar_at = Zeitstempel für den Cache
   try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN avatar TEXT`).run(); } catch (e) {}
   try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN avatar_at INTEGER NOT NULL DEFAULT 0`).run(); } catch (e) {}
+  // Einladungslink: bleibt gespeichert, invite_used = 1 heißt "eingelöst" (Admin kann ihn wieder gültig machen)
+  try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN invite_used INTEGER NOT NULL DEFAULT 0`).run(); } catch (e) {}
+  // Darf andere einladen (ohne Admin zu sein)
+  try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN can_invite INTEGER NOT NULL DEFAULT 0`).run(); } catch (e) {}
+  try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN invited_by TEXT`).run(); } catch (e) {}
   schemaReady = true;
 }
 
@@ -94,7 +99,7 @@ async function currentUser(request, env) {
   const m = (request.headers.get("cookie") || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
   if (!m) return null;
   const row = await env.DB.prepare(
-    `SELECT u.id, u.name, u.role, u.avatar_at FROM sessions s JOIN users u ON u.id = s.user_id
+    `SELECT u.id, u.name, u.role, u.avatar_at, u.can_invite FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND u.revoked = 0`).bind(await sha256(m[1])).first();
   return row || null;
 }
@@ -180,7 +185,16 @@ async function api(request, env, url) {
   // Wer bin ich?
   if (p === "/api/me" && method === "GET") {
     const u = await currentUser(request, env);
-    return json({ user: u ? { id: u.id, name: u.name, role: u.role, avatar_at: u.avatar_at || 0 } : null });
+    return json({ user: u ? { id: u.id, name: u.name, role: u.role, avatar_at: u.avatar_at || 0,
+      can_invite: u.role === "admin" || Boolean(u.can_invite) } : null });
+  }
+
+  // Eigenen Namen ändern
+  if (p === "/api/me/name" && method === "POST") {
+    const u = await requireUser(request, env);
+    const name = String((await body(request)).name || "").trim().slice(0, 40) || fail(400, "name required");
+    await env.DB.prepare(`UPDATE users SET name = ? WHERE id = ?`).bind(name, u.id).run();
+    return json({ name });
   }
 
   // Eigenes Profilbild setzen oder entfernen (das Bild wird im Browser schon auf 256 px verkleinert)
@@ -209,7 +223,7 @@ async function api(request, env, url) {
   // so lösen auch Link-Vorschauen in WhatsApp & Co. nichts aus)
   if (p === "/api/join/check" && method === "POST") {
     const { code } = await body(request);
-    const u = await env.DB.prepare(`SELECT name FROM users WHERE invite_hash = ? AND revoked = 0`)
+    const u = await env.DB.prepare(`SELECT name FROM users WHERE invite_hash = ? AND invite_used = 0 AND revoked = 0`)
       .bind(await sha256(String(code || ""))).first();
     if (!u) fail(403, "invalid invite");
     return json({ name: u.name });
@@ -218,9 +232,9 @@ async function api(request, env, url) {
   if (p === "/api/join" && method === "POST") {
     const { code } = await body(request);
     const h = await sha256(String(code || ""));
-    const u = await env.DB.prepare(`SELECT id, name FROM users WHERE invite_hash = ? AND revoked = 0`).bind(h).first();
+    const u = await env.DB.prepare(`SELECT id, name FROM users WHERE invite_hash = ? AND invite_used = 0 AND revoked = 0`).bind(h).first();
     if (!u) fail(403, "invalid invite");
-    const r = await env.DB.prepare(`UPDATE users SET invite_hash = NULL WHERE id = ? AND invite_hash = ?`).bind(u.id, h).run();
+    const r = await env.DB.prepare(`UPDATE users SET invite_used = 1 WHERE id = ? AND invite_hash = ? AND invite_used = 0`).bind(u.id, h).run();
     if (!r.meta || r.meta.changes !== 1) fail(403, "invalid invite"); // zwei Klicks gleichzeitig
     return json({ ok: true, name: u.name }, 200, { "set-cookie": await newSession(env, u.id) });
   }
@@ -229,6 +243,12 @@ async function api(request, env, url) {
   if (p === "/api/admin/login" && method === "POST") {
     const { key } = await body(request);
     if (!env.ADMIN_KEY || !safeEqual(String(key || ""), env.ADMIN_KEY)) fail(403, "wrong key");
+    // Schon mit eigenem Konto angemeldet (z. B. Max): dieses Konto bekommt Admin-Rechte
+    const cur = await currentUser(request, env);
+    if (cur) {
+      await env.DB.prepare(`UPDATE users SET role = 'admin' WHERE id = ?`).bind(cur.id).run();
+      return json({ ok: true });
+    }
     let admin = await env.DB.prepare(`SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1`).first();
     if (!admin) {
       admin = { id: crypto.randomUUID() };
@@ -249,20 +269,25 @@ async function api(request, env, url) {
   if (p === "/api/admin/users" && method === "GET") {
     await requireAdmin(request, env);
     const { results } = await env.DB.prepare(
-      `SELECT u.id, u.name, u.role, u.revoked, u.created_at, (u.invite_hash IS NOT NULL) AS link_open,
+      `SELECT u.id, u.name, u.role, u.revoked, u.created_at, u.can_invite,
+        (u.invite_hash IS NOT NULL AND u.invite_used = 0) AS link_open,
+        (u.invite_hash IS NOT NULL AND u.invite_used = 1) AS can_reopen,
+        (SELECT b.name FROM users b WHERE b.id = u.invited_by) AS invited_by_name,
         (SELECT COUNT(*) FROM entries e WHERE e.author_id = u.id) AS entries
        FROM users u ORDER BY u.created_at`).all();
     return json({ users: results });
   }
+  // Neuen Setter einladen: Admins und alle mit Einlade-Recht
   if (p === "/api/admin/users" && method === "POST") {
-    await requireAdmin(request, env);
+    const me = await requireUser(request, env);
+    if (me.role !== "admin" && !me.can_invite) fail(403, "not allowed");
     const name = String((await body(request)).name || "").trim().slice(0, 60) || fail(400, "name required");
     const id = crypto.randomUUID(), code = randomToken(24);
-    await env.DB.prepare(`INSERT INTO users (id, name, role, invite_hash, created_at) VALUES (?, ?, 'setter', ?, ?)`)
-      .bind(id, name, await sha256(code), now()).run();
+    await env.DB.prepare(`INSERT INTO users (id, name, role, invite_hash, invited_by, created_at) VALUES (?, ?, 'setter', ?, ?, ?)`)
+      .bind(id, name, await sha256(code), me.id, now()).run();
     return json({ id, name, code });
   }
-  if ((m = p.match(/^\/api\/admin\/users\/([\w-]+)\/(revoke|restore|newlink)$/)) && method === "POST") {
+  if ((m = p.match(/^\/api\/admin\/users\/([\w-]+)\/(revoke|restore|newlink|reopen|invite-on|invite-off)$/)) && method === "POST") {
     const me = await requireAdmin(request, env);
     const [, id, action] = m;
     if (id === me.id && action === "revoke") fail(400, "cannot revoke yourself");
@@ -277,9 +302,20 @@ async function api(request, env, url) {
       await env.DB.prepare(`UPDATE users SET revoked = 0 WHERE id = ?`).bind(id).run();
       return json({ ok: true });
     }
+    // Bisher verschickten Link noch einmal gültig machen (führt zum selben Konto)
+    if (action === "reopen") {
+      const r = await env.DB.prepare(`UPDATE users SET invite_used = 0, revoked = 0 WHERE id = ? AND invite_hash IS NOT NULL`).bind(id).run();
+      if (!r.meta || r.meta.changes !== 1) fail(400, "no old link");
+      return json({ ok: true });
+    }
+    // Einlade-Recht geben / nehmen (keine Admin-Rechte)
+    if (action === "invite-on" || action === "invite-off") {
+      await env.DB.prepare(`UPDATE users SET can_invite = ? WHERE id = ? AND role != 'admin'`).bind(action === "invite-on" ? 1 : 0, id).run();
+      return json({ ok: true });
+    }
     // Neuer Link (z. B. für ein weiteres Gerät): bisherige Anmeldungen bleiben bestehen
     const code = randomToken(24);
-    await env.DB.prepare(`UPDATE users SET invite_hash = ?, revoked = 0 WHERE id = ?`).bind(await sha256(code), id).run();
+    await env.DB.prepare(`UPDATE users SET invite_hash = ?, invite_used = 0, revoked = 0 WHERE id = ?`).bind(await sha256(code), id).run();
     return json({ code });
   }
 

@@ -70,8 +70,10 @@ if (!u || u.role !== "admin") {
   function draw() {
     $("#users").innerHTML = users.map(x => `<div class="trow">
       <span class="n">${esc(x.name)}${x.role === "admin" ? " · Admin" : ""}${x.revoked ? ` <span class="err small">(${esc(t("b_blocked"))})</span>` : ""}</span>
-      <span class="muted small">${x.entries} ${esc(t("b_count"))}${x.role === "admin" ? "" : " · " + esc(t(x.link_open ? "b_link_open" : "b_link_used"))}</span>
+      <span class="muted small">${x.entries} ${esc(t("b_count"))}${x.role === "admin" ? "" : " · " + esc(t(x.link_open ? "b_link_open" : x.can_reopen ? "b_link_used" : "b_link_old"))}${x.invited_by_name ? " · " + esc(t("b_invited_by", { n: x.invited_by_name })) : ""}</span>
       ${x.role === "admin" ? "" : `
+        <label class="chip" style="display:inline-flex;gap:.35rem;align-items:center"><input type="checkbox" data-inv="${x.id}" ${x.can_invite ? "checked" : ""}> ${esc(t("b_can_invite"))}</label>
+        ${x.can_reopen ? `<button class="btn ghost sm" data-a="reopen" data-id="${x.id}" type="button">${esc(t("b_reopen"))}</button>` : ""}
         <button class="btn ghost sm" data-a="newlink" data-id="${x.id}" data-n="${esc(x.name)}" type="button">${esc(t("b_newlink"))}</button>
         <button class="btn ${x.revoked ? "ghost" : "danger"} sm" data-a="${x.revoked ? "restore" : "revoke"}" data-id="${x.id}" type="button">${esc(t(x.revoked ? "b_restore" : "b_revoke"))}</button>`}
     </div>`).join("");
@@ -80,6 +82,11 @@ if (!u || u.role !== "admin") {
     const b = ev.target.closest("[data-a]"); if (!b) return;
     const r = await api(`/admin/users/${b.dataset.id}/${b.dataset.a}`, { method: "POST" });
     if (r.code) showLink(b.dataset.n, r.code);
+    load();
+  });
+  $("#users").addEventListener("change", async ev => {
+    const cb = ev.target.closest("[data-inv]"); if (!cb) return;
+    await api(`/admin/users/${cb.dataset.inv}/${cb.checked ? "invite-on" : "invite-off"}`, { method: "POST" });
     load();
   });
   $("#create").addEventListener("click", async () => {
