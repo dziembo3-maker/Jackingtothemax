@@ -1,27 +1,28 @@
 // =========================================================
 // Boulder-Datenbank – gemeinsame Bausteine für alle Seiten
 // =========================================================
-import { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, tagLabel, groupLabel, angleLabel, ALIASES, IMPLIES } from "./taxonomy.js";
-export { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, tagLabel, groupLabel, angleLabel };
+import { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, gradeInRange, gradeIn, tagLabel, groupLabel, angleLabel, ALIASES, IMPLIES } from "./taxonomy.js";
+export { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, gradeInRange, gradeIn, tagLabel, groupLabel, angleLabel };
 
 // Wandneigungen eines Eintrags (mehrere möglich, gespeichert als "platte,senkrecht")
 export const anglesOf = e => (e.angle ? String(e.angle).split(",").filter(Boolean) : []);
 
 // ---------- Gradsystem (Fb oder MS), wird pro Gerät gemerkt ----------
 let gradeSys = "fb";
-try { gradeSys = localStorage.getItem("gradeSys") === "ms" ? "ms" : "fb"; } catch {}
+const SYS = ["fb", "ms", "v"];
+try { const s = localStorage.getItem("gradeSys"); if (SYS.includes(s)) gradeSys = s; } catch {}
 const sysListeners = new Set();
 export const getGradeSys = () => gradeSys;
 export function setGradeSys(s) {
-  gradeSys = s === "ms" ? "ms" : "fb";
+  gradeSys = SYS.includes(s) ? s : "fb";
   try { localStorage.setItem("gradeSys", gradeSys); } catch {}
   sysListeners.forEach(fn => fn(gradeSys));
 }
 export const onGradeSys = fn => sysListeners.add(fn);
-// Umschalter "Fb | MS"
+// Umschalter "Fb | MS | V"
 export function gradeSysToggle(root) {
   const draw = () => {
-    root.innerHTML = `<div class="chips sys">${[["fb", "Fb"], ["ms", "MS"]].map(([k, l]) =>
+    root.innerHTML = `<div class="chips sys">${[["fb", "Fb"], ["ms", "MS"], ["v", "V"]].map(([k, l]) =>
       `<button type="button" class="chip" data-sys="${k}" aria-pressed="${gradeSys === k}">${l}</button>`).join("")}</div>`;
   };
   root.addEventListener("click", ev => { const b = ev.target.closest("[data-sys]"); if (b) setGradeSys(b.dataset.sys); });
@@ -240,6 +241,26 @@ export function wordHits(h, w) {
   const max = w.length >= 7 ? 2 : 1;
   return h.words.some(x => x.length >= 3 && (lev(w, x, max) <= max || (x.length > w.length && lev(w, x.slice(0, w.length), max) <= max)));
 }
+// Erkennt Grade im Suchtext. Gibt den Grad im internen Format zurück oder null.
+export function gradeToken(w) {
+  const s = String(w).trim().toUpperCase().replace(/\s+/g, "");
+  if (/^MS[1-9]$/.test(s)) return s;
+  if (/^V(B|[0-9]|1[0-5])$/.test(s)) return s;
+  if (GRADE_SYSTEMS.fb.includes(s) && /[A-C]/.test(s)) return s; // reine Zahlen ("5") bleiben Text
+  return null;
+}
+// Zerlegt eine Suche in Grade und restlichen Text ("ms 9" wird zu MS9)
+export function splitGradeQuery(query) {
+  const words = String(query).trim().split(/\s+/).filter(Boolean);
+  const grades = [], rest = [];
+  for (let i = 0; i < words.length; i++) {
+    const pair = /^ms$/i.test(words[i]) && words[i + 1] ? gradeToken("MS" + words[i + 1]) : null;
+    if (pair) { grades.push(pair); i++; continue; }
+    const g = gradeToken(words[i]);
+    if (g) grades.push(g); else rest.push(words[i]);
+  }
+  return { grades, text: rest.join(" ") };
+}
 export function queryHits(h, query) {
   return norm(query).split(" ").filter(Boolean).every(w => wordHits(h, w));
 }
@@ -342,8 +363,17 @@ export function entryTitle(e) {
   const l = lang();
   return (e.tags || []).slice(0, 3).map(x => tagLabel(x, l)).join(" · ") || t("b_untitled");
 }
+// Platte zählt bei der Umrechnung von MS etwas leichter
+export const isSlab = e => anglesOf(e).includes("platte");
+// Passt der Grad eines Eintrags zu einem Bereich, auch über Gradsysteme hinweg
+export const entryGradeIn = (e, min, max) => gradeInRange(e.grade, min, max, isSlab(e));
+// Grad mit ungefährer Entsprechung im gerade gewählten System, z. B. "MS 8 (≈ 6C–7A+)"
+export function gradeText(e) {
+  const alt = gradeIn(e.grade, gradeSys, isSlab(e));
+  return gradeLabel(e.grade) + (alt ? ` (≈ ${alt})` : "");
+}
 export function entryMeta(e) {
-  return [gradeLabel(e.grade), anglesOf(e).map(a => angleLabel(a, lang())).join(" / ")].filter(Boolean).join(" · ");
+  return [gradeText(e), anglesOf(e).map(a => angleLabel(a, lang())).join(" / ")].filter(Boolean).join(" · ");
 }
 export function itemHTML(e) {
   const l = lang();

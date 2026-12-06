@@ -92,16 +92,89 @@ export const ANGLES = [
   ["dach", "Dach", "Roof"]
 ];
 
-// Zwei Gradsysteme: Fontainebleau (Fb) und die Hallengrade vom Monkeyspot (MS 1–9).
-// MS-Grade werden intern als "MS1" … "MS9" gespeichert.
+// Drei Gradsysteme: Fontainebleau (Fb), die Hallengrade vom Monkeyspot (MS 1–9) und V-Grade.
+// MS-Grade werden intern als "MS1" … "MS9" gespeichert, V-Grade als "VB", "V0" … "V15".
 export const GRADE_SYSTEMS = {
   fb: ["3", "4", "5", "5+", "6A", "6A+", "6B", "6B+", "6C", "6C+",
        "7A", "7A+", "7B", "7B+", "7C", "7C+", "8A", "8A+", "8B", "8B+", "8C"],
-  ms: ["MS1", "MS2", "MS3", "MS4", "MS5", "MS6", "MS7", "MS8", "MS9"]
+  ms: ["MS1", "MS2", "MS3", "MS4", "MS5", "MS6", "MS7", "MS8", "MS9"],
+  v: ["VB", "V0", "V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12", "V13", "V14", "V15"]
 };
-export const GRADES = [...GRADE_SYSTEMS.fb, ...GRADE_SYSTEMS.ms];
-export const gradeSystem = g => (String(g).startsWith("MS") ? "ms" : "fb");
+export const GRADES = [...GRADE_SYSTEMS.fb, ...GRADE_SYSTEMS.ms, ...GRADE_SYSTEMS.v];
+export const gradeSystem = g => (String(g).startsWith("MS") ? "ms" : /^V[B0-9]/.test(String(g)) ? "v" : "fb");
 export const gradeLabel = g => (String(g).startsWith("MS") ? "MS " + g.slice(2) : g || "");
+
+// ---------- Umrechnung ----------
+// Jeder Grad wird auf einen Bereich der Fb-Skala abgebildet. Zwei Grade "passen zueinander",
+// wenn sich ihre Bereiche überschneiden.
+// MS nach Max: jede Stufe reicht von ihrem Startgrad bis einschließlich zum Startgrad der nächsten.
+// 1 und 2 sind Leitern und landen unten bei 3.
+const FB = GRADE_SYSTEMS.fb;
+const fi = g => FB.indexOf(g);
+const MS_RANGE = {
+  MS1: ["3", "3"], MS2: ["3", "3"], MS3: ["3", "4"], MS4: ["4", "5"], MS5: ["5", "6A"],
+  MS6: ["6A", "6B"], MS7: ["6B", "6C"], MS8: ["6C", "7A+"], MS9: ["7A+", "8C"]
+};
+// V-Skala nach der üblichen Umrechnungstabelle
+const V_RANGE = {
+  VB: ["3", "3"], V0: ["4", "4"], V1: ["5", "5"], V2: ["5+", "5+"], V3: ["6A", "6A+"], V4: ["6B", "6B+"],
+  V5: ["6C", "6C+"], V6: ["7A", "7A"], V7: ["7A+", "7A+"], V8: ["7B", "7B+"], V9: ["7C", "7C"],
+  V10: ["7C+", "7C+"], V11: ["8A", "8A"], V12: ["8A+", "8A+"], V13: ["8B", "8B"], V14: ["8B+", "8B+"], V15: ["8C", "8C"]
+};
+// Bereich als [von, bis] (Positionen in der Fb-Liste). slab = Platte: Hallen-Platten sind
+// draußen oft leichter, deshalb reicht eine MS-Platte bis zum Bereich der Stufe darunter (MS 8 Platte ab 6B).
+export function fbRange(g, slab = false) {
+  if (FB.includes(g)) return [fi(g), fi(g)];
+  if (V_RANGE[g]) return V_RANGE[g].map(fi);
+  if (MS_RANGE[g]) {
+    const r = MS_RANGE[g].map(fi);
+    const n = Number(g.slice(2));
+    if (slab && n > 3) r[0] = fi(MS_RANGE["MS" + (n - 1)][0]);
+    return r;
+  }
+  return null;
+}
+// Passt ein Eintrag zu einem gewählten Bereich (von–bis, beide im selben System; leer = offen)?
+// Gleiches System: genau nach der Liste. Anderes System: über die Fb-Bereiche.
+export function gradeInRange(entryGrade, min, max, slab = false) {
+  const sys = gradeSystem(min || max);
+  if (gradeSystem(entryGrade) === sys) {
+    const list = GRADE_SYSTEMS[sys], i = list.indexOf(entryGrade);
+    if (i < 0) return false;
+    return (!min || i >= list.indexOf(min)) && (!max || i <= list.indexOf(max));
+  }
+  const e = fbRange(entryGrade, slab);
+  if (!e) return false;
+  const lo = min ? fbRange(min)[0] : 0;
+  const hi = max ? fbRange(max)[1] : FB.length - 1;
+  return e[0] <= hi && e[1] >= lo;
+}
+// MS-Stufe zu einer Fb-Position: die höchste Stufe, die dort oder darunter beginnt
+function msLevelAt(i) {
+  let n = 3;
+  for (let k = 3; k <= 9; k++) if (fi(MS_RANGE["MS" + k][0]) <= i) n = k;
+  return n;
+}
+// MS-Stufe eines beliebigen Grads (für den Zufallsgenerator)
+export function msLevel(g) {
+  if (gradeSystem(g) === "ms") return Number(g.slice(2));
+  const r = fbRange(g);
+  return r ? msLevelAt(r[0]) : 6;
+}
+// Ungefähre Entsprechung in einem anderen System, z. B. MS 8 in Fb: "6C–7A+"
+export function gradeIn(g, sys, slab = false) {
+  if (!g || gradeSystem(g) === sys) return "";
+  const r = fbRange(g, slab);
+  if (!r) return "";
+  const hits = GRADE_SYSTEMS[sys].filter(x => { const q = fbRange(x); return q[0] <= r[1] && q[1] >= r[0]; });
+  if (!hits.length) return "";
+  // MS-Bereiche überlappen am Rand; für die Anzeige zählt die Stufe, in der der Grad beginnt
+  const show = sys === "ms" ? ["MS" + msLevelAt(r[0]), "MS" + msLevelAt(r[1])] : hits;
+  const a = gradeLabel(show[0]), b = gradeLabel(show[show.length - 1]);
+  // nach oben offen (MS 9): "≥ 7A+" statt "7A+–8C"
+  if (r[1] === FB.length - 1 && a !== b) return "≥ " + a;
+  return a === b ? a : a + "–" + b;
+}
 
 // Alle Style-Schlüssel als "gruppe.tag", z. B. "dyno.pogo"
 export const ALL_TAGS = STYLE_GROUPS.flatMap(g => g.tags.map(t => g.key + "." + t[0]));

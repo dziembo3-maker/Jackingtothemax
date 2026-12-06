@@ -11,7 +11,7 @@
 //   strict   – nie als Challenge unter dem min (z. B. Mikroleisten im Dach)
 // Ein Style darf als "Challenge" auch 1 Stufe unter seinem min auftauchen (selten).
 // =========================================================
-import { STYLE_GROUPS } from "./taxonomy.js";
+import { STYLE_GROUPS, msLevel } from "./taxonomy.js";
 
 const OVER = ["leicht", "stark", "dach"];
 const steep = a => OVER.includes(a);
@@ -92,11 +92,8 @@ export const RULES = {
 const LOW_OVERHANG = ["charakter.straight", "griff.jug", "charakter.3d", "griff.volumen", "charakter.abenteuer"];
 
 // Fb grob auf Hallenstufen umrechnen (Annahme – bitte bei Bedarf anpassen)
-export const FB_TO_LEVEL = {
-  "3": 1, "4": 2, "5": 3, "5+": 4, "6A": 5, "6A+": 5, "6B": 6, "6B+": 6, "6C": 7, "6C+": 7,
-  "7A": 8, "7A+": 8, "7B": 9, "7B+": 9, "7C": 9, "7C+": 9, "8A": 9, "8A+": 9, "8B": 9, "8B+": 9, "8C": 9
-};
-export const levelOf = g => (String(g).startsWith("MS") ? Number(g.slice(2)) : FB_TO_LEVEL[g] || 6);
+// Stufe eines Grads: MS direkt, Fb und V über die gemeinsame Umrechnung (Tabelle von Max, Dez. 2026)
+export const levelOf = g => msLevel(g);
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const val = (x, wall, dflt) => x == null ? dflt : typeof x === "number" ? x : (x[wall] ?? x._ ?? dflt);

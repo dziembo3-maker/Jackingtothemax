@@ -50,7 +50,7 @@
   <script src="/assets/site.js"></script>
   <script type="module">
 import { api, t, esc, $, lang, onLang, renderHead, stylePicker, chipSelect, angleItems, gradeItems,
-         GRADE_SYSTEMS, gradeLabel, getGradeSys, onGradeSys, gradeSysToggle, ANGLES, STYLE_GROUPS, angleLabel, tagMatches, filterLabel, itemHTML, anglesOf } from "/boulder/common.js";
+         GRADE_SYSTEMS, gradeLabel, getGradeSys, onGradeSys, gradeSysToggle, entryGradeIn, ANGLES, STYLE_GROUPS, angleLabel, tagMatches, filterLabel, itemHTML, anglesOf } from "/boulder/common.js";
 import { rollStyles, rollWall, levelOf } from "/boulder/rules.js";
 
 await renderHead("random");
@@ -88,7 +88,9 @@ function roll() {
   };
   const sys = getGradeSys(), list = GRADE_SYSTEMS[sys];
   // Stufe 1 (komplette Leiter) wird nie gewürfelt
-  const pool = sys === "ms" ? list.slice(1) : list.slice(list.indexOf("4"), list.indexOf("7C") + 1);
+  const pool = sys === "ms" ? list.slice(1)
+    : sys === "v" ? list.slice(list.indexOf("V0"), list.indexOf("V9") + 1)
+    : list.slice(list.indexOf("4"), list.indexOf("7C") + 1);
   const grade = fixed.grade || pick(pool);
   const level = levelOf(grade);
   if (level <= 1) { task = { ladder: true, grade, fixed }; matchInfo = null; return; }
@@ -104,7 +106,7 @@ function roll() {
 function findMatch(exclude, inspMode = false) {
   const f = task.fixed;
   const checks = [];
-  if (f.grade) checks.push({ label: () => gradeLabel(f.grade), ok: e => e.grade === f.grade });
+  if (f.grade) checks.push({ label: () => gradeLabel(f.grade), ok: e => entryGradeIn(e, f.grade, f.grade) });
   if (f.angles.length) checks.push({ label: () => f.angles.map(a => angleLabel(a, lang())).join(" / "),
     ok: e => anglesOf(e).some(a => f.angles.includes(a)) });
   for (const s of f.styles) checks.push({ label: () => filterLabel(s), ok: e => tagMatches(e.tags, s) });

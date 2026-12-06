@@ -59,7 +59,7 @@
   <script type="module">
 import { api, t, esc, $, lang, onLang, me, navHTML, meButtonHTML, wireProfile, stylePicker, chipSelect, angleItems,
          GRADE_SYSTEMS, gradeLabel, getGradeSys, onGradeSys, gradeSysToggle,
-         tagMatches, haystack, queryHits, itemHTML, anglesOf } from "/boulder/common.js";
+         tagMatches, haystack, queryHits, splitGradeQuery, entryGradeIn, itemHTML, anglesOf } from "/boulder/common.js";
 
 // ---------- Bild-Kopf: Überschrift, Begrüßung, Profil, Reiter ----------
 const u = await me();
@@ -191,14 +191,12 @@ $("#reset").addEventListener("click", () => {
 
 function matches(e) {
   if (state.insp && !e.inspiration) return false;
-  if (state.q && !queryHits(e._h ||= haystack(e), state.q)) return false;
+  // Grade im Suchtext ("7c", "V5", "MS 9") gelten als Gradsuche mit Umrechnung
+  const sq = splitGradeQuery(state.q);
+  if (sq.text && !queryHits(e._h ||= haystack(e), sq.text)) return false;
+  if (sq.grades.length && !sq.grades.some(g => entryGradeIn(e, g, g))) return false;
   if (state.angles.length && !anglesOf(e).some(a => state.angles.includes(a))) return false;
-  if (state.gmin || state.gmax) {
-    const list = GRADE_SYSTEMS[getGradeSys()], i = list.indexOf(e.grade);
-    if (i < 0) return false;
-    if (state.gmin && i < list.indexOf(state.gmin)) return false;
-    if (state.gmax && i > list.indexOf(state.gmax)) return false;
-  }
+  if ((state.gmin || state.gmax) && !entryGradeIn(e, state.gmin, state.gmax)) return false;
   return state.styles.every(f => tagMatches(e.tags, f));
 }
 
