@@ -5,9 +5,9 @@
 // Neu hier: Suche nach beliebigen Orten weltweit (Open-Meteo Geocoding),
 // eigene Orte mit gewählter Gesteinsart, Deutsch/Englisch, Design der Seite.
 // =========================================================
-import { AREAS, COUNTRIES, countryKey, inSeason, AREAS_DE, COUNTRY_DE } from './areas.js?v=11';
-import { fetchForecast, PAST_DAYS } from './openmeteo.js?v=11';
-import { buildForecast, ROCK, WINDOW_HOURS } from './score.js?v=11';
+import { AREAS, COUNTRIES, countryKey, inSeason, AREAS_DE, COUNTRY_DE } from './areas.js?v=12';
+import { fetchForecast, PAST_DAYS } from './openmeteo.js?v=12';
+import { buildForecast, ROCK, WINDOW_HOURS } from './score.js?v=12';
 
 // Unbekanntes Gestein: neutrales Modell (Standardwerte, mittleres Trocknen, kein Nass-Stopp)
 ROCK.unknown = { dryRate: 0.2, soakHours: 6, wetStops: false, profile: {} };
@@ -30,7 +30,11 @@ const ICON = {
   cold: svg('<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 10v7"/>'),
   humid: svg('<path d="M8 4c2 3 3.5 4.8 3.5 6.5a3.5 3.5 0 0 1-7 0C4.5 8.8 6 7 8 4z"/><path d="M16 10c2 3 3.5 4.8 3.5 6.5a3.5 3.5 0 0 1-7 0c0-1.7 1.5-3.5 3.5-6.5z"/>'),
   wind: svg('<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>'),
-  snow: svg('<path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>'),
+  // Schneeflocke: drei Achsen, an jedem Armende eine kleine Gabel
+  snow: svg('<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/>'
+    + '<path d="M9.6 3.6L12 6l2.4-2.4M9.6 20.4L12 18l2.4 2.4"/>'
+    + '<path d="M3.9 10.1l3.3-.9-.9-3.3M20.1 13.9l-3.3.9.9 3.3"/>'
+    + '<path d="M6.3 17.6l.9-3.2-3.3-.9M17.7 6.4l-.9 3.2 3.3.9"/>'),
   ok: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   moon: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
 };
@@ -47,7 +51,7 @@ const T = {
     feat: { sunny: 'Sunny', shady: 'Shady', mixed: '', exposed: 'Open and windy', sheltered: 'Sheltered, in the forest', dry: 'Stays dry in rain' },
     darkKey: 'Dark: after sunset or before sunrise. Shown, but not counted in the day rating.',
     nightNo: 'Please do not climb here in the dark.',
-    nightCheck: 'Whether climbing in the dark is allowed here: please check locally before you go. Rules can change.',
+    nightCheck: 'Please check locally beforehand whether climbing in the dark is allowed in this area. Rules can change!',
     snowCell: 'snow',
     today: 'Today', mine: 'My places', all: 'All',
     updated: (a) => `Updated ${a}`, refresh: 'Refresh', loading: 'Loading the forecast…', refreshing: 'Refreshing…',
@@ -99,7 +103,7 @@ const T = {
     feat: { sunny: 'Sonnig', shady: 'Schattig', mixed: '', exposed: 'Frei und windig', sheltered: 'Geschützt, im Wald', dry: 'Bleibt bei Regen trocken' },
     darkKey: 'Dunkel: nach Sonnenuntergang oder vor Sonnenaufgang. Wird angezeigt, zählt aber nicht für die Tagesbewertung.',
     nightNo: 'Hier bitte nicht im Dunkeln klettern.',
-    nightCheck: 'Ob Klettern im Dunkeln hier erlaubt ist: bitte vorher vor Ort informieren. Regeln können sich ändern.',
+    nightCheck: 'Bitte vorher vor Ort informieren, ob Klettern in diesem Gebiet im Dunkeln erlaubt ist. Regeln können sich ändern!',
     snowCell: 'Schnee',
     today: 'Heute', mine: 'Meine Orte', all: 'Alle',
     updated: (a) => `Aktualisiert ${a}`, refresh: 'Neu laden', loading: 'Vorhersage wird geladen…', refreshing: 'Wird neu geladen…',
@@ -566,7 +570,7 @@ function dayDetail(area, i) {
       <tbody>${rows}</tbody>
     </table></div>
     ${gusty ? `<p class="ff-hint">${esc(x.gusts)}</p>` : ''}
-    ${hrs.some((h) => h.dark) ? `<p class="ff-darkkey"><span class="moon">${ICON.moon}</span>${esc(x.darkKey)}</p>` : ''}
+    ${areaText(area, 'access') ? `<p class="ff-night no">${esc(areaText(area, 'access'))}</p>` : ''}
     <p class="ff-night${area.night === 'no' ? ' no' : ''}">${esc(area.night === 'no' ? x.nightNo : x.nightCheck)}</p>`;
 }
 function featChips(a) {

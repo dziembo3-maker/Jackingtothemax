@@ -26,6 +26,8 @@ def add(id, name, place, country, lat, lon, tz, rock, type, season, st, **kw):
     de = dict(place=place[1], seasonText=st[1])
     if 'note' in kw:
         n = kw.pop('note'); e['note'] = n[0]; de['note'] = n[1]
+    if 'access' in kw:
+        n = kw.pop('access'); e['access'] = n[0]; de['access'] = n[1]
     e.update(kw)
     A.append((e, de))
 
@@ -43,9 +45,9 @@ add('avalonia', 'Avalonia', ('Herdecke, Ruhr', 'Herdecke, Ruhrgebiet'), G, 51.40
     note=('Sandstone with siltstone and claystone, so it gets the sandstone wet stop.',
           'Sandstein mit Schluff- und Tonstein, deshalb gilt der Nass-Stopp für Sandstein.'))
 add('glees', 'Glees', ('Eifel', 'Eifel'), G, 50.4433, 7.2656, BER, 'basalt', 'boulder',
-    ALL, ('year-round, best when cool', 'ganzjährig, am besten wenn es kühl ist'), hours=[9, 19], night='no', sun='mixed',
-    note=('Scored 09:00–19:00: the hunting rule limits access to those hours.',
-          'Bewertet 9–19 Uhr: Wegen der Jagd ist der Zugang nur in diesen Stunden erlaubt.'))
+    ALL, ('year-round, best when cool', 'ganzjährig, am besten wenn es kühl ist'), sun='mixed',
+    access=('Only stay in the area between 09:00 and 19:00 at the latest: regular hunting takes place outside these hours.',
+            'Nur zwischen 9 und spätestens 19 Uhr im Gebiet aufhalten: Außerhalb dieser Zeiten wird regelmäßig gejagt.'))
 add('goettinger-wald', 'Göttinger Wald', ('Wiesental, Thalwenden', 'Wiesental, Thalwenden'), G, 51.364, 9.995, BER,
     'sandstone', 'boulder', AUT_SPR, T_AS, sun='mixed', exposure='sheltered',
     note=('Bouldering is only allowed in some zones; the point sits at the Wiesental boulders.',
@@ -249,9 +251,10 @@ add('leonidio', 'Leonidio', ('Arcadia, Peloponnese', 'Arkadien, Peloponnes'), GR
 # ---------------- Südafrika ----------------
 ZA = 'South Africa'
 add('rocklands', 'Rocklands', ('The Pass, Cederberg', 'The Pass, Cederberg'), ZA, -32.1497, 19.0295, JNB, 'sandstone',
-    'boulder', M(3, 4, 5, 6, 7, 8, 9, 10, 11), T_AS, hours=[10, 17], sun='sunny', exposure='exposed',
-    note=('Scored 10:00–17:00, the CapeNature sign-in hours on The Pass.',
-          'Bewertet 10–17 Uhr, die Anmeldezeiten von CapeNature am Pass.'))
+    'boulder', M(3, 4, 5, 6, 7, 8, 9, 10, 11), T_AS, sun='sunny', exposure='exposed',
+    note=('A Rocklands permit is required for all bouldering areas.', 'Für alle Bouldergebiete in Rocklands braucht man eine Genehmigung (Permit).'),
+    access=('On CapeNature land (e.g. The Pass) climbing is only allowed 10:00–17:00, and you must be out by 18:00. Private land like de Pakhuys or Travellers Rest has its own rules.',
+            'Auf CapeNature-Gelände (z. B. The Pass) ist Klettern nur von 10 bis 17 Uhr erlaubt, um 18 Uhr muss man draußen sein. Privatgelände wie de Pakhuys oder Travellers Rest hat eigene Regeln.'))
 add('topside', 'Topside', ('Kalk Bay mountains, Cape Town', 'Berge über Kalk Bay, Kapstadt'), ZA, -34.1073, 18.4394, JNB,
     'sandstone', 'boulder', M(3, 4, 5, 9, 10, 11),
     ('autumn and spring, between the winter rain and the summer heat', 'Herbst und Frühling, zwischen Winterregen und Sommerhitze'),
@@ -269,9 +272,11 @@ add('happy-boulders', 'Bishop', ('Happy and Sad Boulders, California', 'Happy un
 add('joshua-tree', 'Joshua Tree', ('Hidden Valley, California', 'Hidden Valley, Kalifornien'), US, 34.02, -116.16, LA,
     'granite', 'both', M(10, 11, 12, 1, 2, 3, 4), T_WIN, sun='sunny', exposure='exposed')
 add('hueco', 'Hueco Tanks', ('El Paso, Texas', 'El Paso, Texas'), US, 31.92, -106.04, DEN, 'syenite', 'boulder',
-    M(11, 12, 1, 2, 3), T_WIN, hours=[8, 18], night='no', sun='sunny',
-    note=('A state park with reservations, guided tours for some areas and fixed opening hours (usually 08:00–18:00). It also closes for climbing after rain.',
-          'Ein State Park mit Reservierung, für manche Bereiche nur mit Führung, und festen Öffnungszeiten (meist 8–18 Uhr). Nach Regen wird das Klettern gesperrt.'))
+    M(11, 12, 1, 2, 3), T_WIN, sun='sunny',
+    note=('A state park with reservations and guided tours for some areas. It closes for climbing after rain.',
+          'Ein State Park mit Reservierung, für manche Bereiche nur mit Führung. Nach Regen wird das Klettern gesperrt.'),
+    access=('Fixed park opening hours: October to April 08:00–18:00, in summer partly 07:00–19:00.',
+            'Feste Öffnungszeiten des Parks: Oktober bis April 8–18 Uhr, im Sommer teils 7–19 Uhr.'))
 add('red-rocks', 'Red Rocks', ('Las Vegas, Nevada', 'Las Vegas, Nevada'), US, 36.14, -115.43, LA, 'sandstone', 'both',
     M(10, 11, 12, 1, 2, 3, 4), T_WIN, night='no', sun='mixed',
     note=('The sandstone is easily damaged when wet. The Scenic Drive is day use only; a late exit pass is meant for multi-pitch routes.',
@@ -313,7 +318,7 @@ add('squamish', 'Squamish', ('British Columbia', 'British Columbia'), CA, 49.68,
 ids = [e['id'] for e, _ in A]
 assert len(ids) == len(set(ids)), 'doppelte id'
 order = ['id', 'name', 'place', 'country', 'lat', 'lon', 'tz', 'rock', 'type', 'hours', 'sun', 'exposure', 'dry', 'night',
-         'season', 'seasonText', 'note']
+         'season', 'seasonText', 'note', 'access']
 def js(v):
     return json.dumps(v, ensure_ascii=False)
 lines = []
@@ -330,7 +335,7 @@ out = '''// Gebiete des Friction Forecast. Erzeugt aus einer Tabelle (EN + DE zu
 // Felder:
 //   rock: sandstone | hardsandstone | grit | limestone | conglomerate | gneiss | granite | basalt | dolerite | syenite | tuff
 //   type: boulder | rope | both (Bouldern, Seilklettern, beides)
-//   hours: nur wo der Zugang zeitlich begrenzt ist, sonst 8–22 Uhr
+//   hours: wird nicht mehr gesetzt (überall 8–22 Uhr); zeitliche Zugangsregeln stehen in access (roter Hinweis)
 //   sun: sunny | mixed | shady   exposure: exposed | sheltered   dry: steiler Fels bleibt bei Regen trocken
 //   night: 'no' wo Klettern im Dunkeln ausdrücklich nicht erwünscht oder nicht möglich ist
 //   season: Monate (1–12), in denen das Gebiet meist beklettert wird

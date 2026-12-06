@@ -304,3 +304,20 @@ body.ff-detail-open .ff-wrap { max-width: 1040px; }
   .ff-day .why-ic em { font-size: .55rem; }
   #disc .ff-seg { width: 100%; justify-content: space-between; }
 }
+
+/* PC: Filterzeilen mit Beschriftung links, alle gleich ausgerichtet */
+@media (min-width: 900px) {
+  #disc, #sorter, #filters { position: relative; justify-content: flex-start; padding-left: 7rem; min-height: 2.3rem; }
+  #disc .ff-label, #sorter .ff-label, #filters .ff-label { position: absolute; left: 0; top: .7rem; margin: 0; }
+  #sorter .ff-sorthint { text-align: left; }
+}
+/* PC: "Alle Gebiete" bleibt beim Scrollen sichtbar (klebt oben, über dem Inhalt) */
+@media (min-width: 900px) {
+  body.ff-detail-open #detail > p:first-child { position: sticky; top: 84px; z-index: 40; text-align: left; height: 0; margin: 0 0 3.2rem; }
+  body.ff-detail-open .ff-back { box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
+}
+/* Breite Bildschirme: links unter dem Logo, in der Felsfläche neben dem Inhalt */
+@media (min-width: 1560px) {
+  body.ff-detail-open #detail > p:first-child { margin-bottom: 0; }
+  body.ff-detail-open .ff-back { position: fixed; top: 84px; left: var(--pad); }
+}
