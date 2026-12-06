@@ -97,7 +97,8 @@ if (!u || u.role !== "admin") {
     </div>`;
   };
   function draw() {
-    const team = users.filter(x => x.role !== "member"), members = users.filter(x => x.role === "member");
+    // Gesperrte Konten stehen bei den Mitgliedern (beim Entsperren kommen sie mit ihrer Rolle zurück)
+    const team = users.filter(x => x.role !== "member" && !x.revoked), members = users.filter(x => x.role === "member" || x.revoked);
     $("#users").innerHTML = team.map(rowHTML).join("") +
       `<span class="b-label">${esc(t("b_members"))} (${members.length})</span>` +
       (members.length ? members.map(rowHTML).join("") : `<p class="muted small">–</p>`);
