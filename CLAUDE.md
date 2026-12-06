@@ -14,6 +14,8 @@ Die Website **jackingtothemax.com** von Jack Vermaak und Max von Dziembowski. Si
   - `frictionforecast/` – Friction Forecast. `score.js`, `openmeteo.js` und die Gebietsliste in `areas.js` sind Jacks Modell, nur gezielt ändern. Wetter kommt direkt im Browser von Open-Meteo. Die Gebietsliste `areas.js` wird aus `tools/ff_areas.py` erzeugt (EN + DE zusammen): Gebiete dort ändern, dann `python3 tools/ff_areas.py`.
   - `assets/site.css`, `assets/site.js` – gemeinsames Menü, Sprachumschaltung EN/DE
 - `src/worker.js` – das Programm hinter `/api/...`: Einträge, Einladungen/Login, Video-Upload über Cloudflare Stream. Daten liegen in der D1-Datenbank `boulder-db`.
+- `src/accounts.js` – Konten für die ganze Seite: Registrieren/Anmelden mit Benutzername + Passwort (keine E-Mail), Rollen `member`/`setter`/`admin`, Passwort-Reset nur per Admin-Link, Konto löschen (Einträge bleiben ohne Namen). Einladungslinks für Setter funktionieren weiter.
+- `src/push.js` – Push-Nachrichten des Friction Forecast. Läuft stündlich über den Cron in `wrangler.jsonc` (`triggers`). Der VAPID-Schlüssel liegt in der Tabelle `kv` – **nicht löschen**, sonst funktionieren alle bestehenden Abos nicht mehr. Im Browser: `public/assets/account.js` (Profil-Fenster oben rechts) und `public/sw.js`.
 - `src/ograder.js` – neue Ondra-Begehungen von climbing-history.org, unter `/api/ograder/latest` und `/ograder/latest.json` (die alte Adresse fragt Jacks Kopie auf jackvermaak.com noch ab).
 - `wrangler.jsonc` – sagt Cloudflare, wie das alles ausgeliefert wird.
 

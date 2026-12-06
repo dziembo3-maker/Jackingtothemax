@@ -34,6 +34,7 @@
       </label>
       <div class="progress hidden" id="prog"><i></i></div>
       <p class="small" id="upstatus"></p>
+      <p class="muted small" data-i18n="b_keep_note"></p>
       <p class="muted small" style="margin:.8rem 0 .4rem" data-i18n="b_or_link">or paste a link</p>
       <input class="b-input" id="link" type="url" inputmode="url" data-i18n-placeholder="b_link_ph">
       <div id="editvideo" class="hidden small muted" style="margin-top:.6rem">
@@ -78,7 +79,7 @@ import { api, t, esc, $, onLang, renderHead, stylePicker, chipSelect, angleItems
 
 const u = await renderHead("new");
 const editId = new URLSearchParams(location.search).get("id");
-if (!u) { $("#nologin").classList.remove("hidden"); throw new Error("not logged in"); }
+if (!u || (u.role !== "setter" && u.role !== "admin")) { $("#nologin").classList.remove("hidden"); throw new Error("not logged in"); }
 $("#form").classList.remove("hidden");
 
 const styles = stylePicker($("#styles"), { mode: "pick" });

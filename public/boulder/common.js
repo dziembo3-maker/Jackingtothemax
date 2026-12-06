@@ -62,10 +62,14 @@ export function navHTML(u, active) {
   return `<a href="/boulder/"${active === "list" ? ' aria-current="page"' : ""}>${esc(t("b_list"))}</a>
     <a href="/boulder/random"${active === "random" ? ' aria-current="page"' : ""}>${esc(t("b_random"))}</a>
     ${u && u.role === "admin" ? `<a href="/boulder/admin"${active === "admin" ? ' aria-current="page"' : ""}>${esc(t("b_admin"))}</a>` : ""}
-    ${u ? `<a class="new" href="/boulder/new">${esc(t("b_new"))}</a>` : ""}`;
+    ${isSetter(u) ? `<a class="new" href="/boulder/new">${esc(t("b_new"))}</a>` : ""}`;
 }
+// Eintragen dürfen nur Routesetter und Admins (normale Konten nicht)
+export const isSetter = u => Boolean(u && (u.role === "setter" || u.role === "admin"));
 export const avatarURL = u => (u && u.avatar_at ? `/api/avatar/${u.id}?v=${u.avatar_at}` : "");
+// Profil sitzt seit Dez. 2026 oben rechts in der Leiste (für die ganze Seite), hier kein eigener Knopf mehr
 export function meButtonHTML(u, size = 46) {
+  return "";
   if (!u) return "";
   const a = avatarURL(u);
   return `<button type="button" class="me-btn" data-profile data-size="${size}" style="width:${size}px;height:${size}px${a ? `;background-image:url('${a}')` : ""}" aria-label="Profil">${a ? "" : ME_ICON(Math.round(size * .52))}</button>`;
@@ -99,6 +103,10 @@ export async function renderHead(active) {
 // ---------- Profil (Tipp aufs Personen-Icon) ----------
 let profileWired = false;
 export function wireProfile(u) {
+  // Ersetzt durch das Konto-Fenster der ganzen Seite: [data-profile] öffnet jetzt dieses
+  if (!profileWired) document.addEventListener("click", ev => { if (ev.target.closest("[data-profile]")) window.JTTMAccount?.open(); });
+  profileWired = true;
+  return;
   if (!u || profileWired) return;
   profileWired = true;
   const back = document.createElement("div"); back.className = "pback";

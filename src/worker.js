@@ -9,6 +9,8 @@
 // =========================================================
 import { ALL_TAGS, ANGLE_KEYS, GRADES } from "../public/boulder/taxonomy.js";
 import { ograderLatest } from "./ograder.js";
+import { ensureAccountSchema, accountApi } from "./accounts.js";
+import { pushApi, runDaily } from "./push.js";
 
 // Holt ein YouTube-Vorschaubild und speichert es im Cloudflare-Cache (ein Tag)
 async function youtubeThumb(id, ctx) {
@@ -59,6 +61,11 @@ export default {
       console.error(e);
       return json({ error: "server error" }, 500);
     }
+  },
+  // Stündlich (Cron in wrangler.jsonc): tägliche Push-Zusammenfassung zur eingestellten Uhrzeit
+  async scheduled(event, env, ctx) {
+    await ensureSchema(env);
+    ctx.waitUntil(runDaily(env).catch((e) => console.error("daily push", e)));
   }
 };
 
@@ -116,6 +123,8 @@ async function ensureSchema(env) {
   // Darf andere einladen (ohne Admin zu sein)
   try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN can_invite INTEGER NOT NULL DEFAULT 0`).run(); } catch (e) {}
   try { await env.DB.prepare(`ALTER TABLE users ADD COLUMN invited_by TEXT`).run(); } catch (e) {}
+  // Konten mit Benutzername/Passwort und Push (Dez. 2026)
+  await ensureAccountSchema(env);
   schemaReady = true;
 }
 
@@ -124,7 +133,7 @@ async function currentUser(request, env) {
   const m = (request.headers.get("cookie") || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
   if (!m) return null;
   const row = await env.DB.prepare(
-    `SELECT u.id, u.name, u.role, u.avatar_at, u.can_invite FROM sessions s JOIN users u ON u.id = s.user_id
+    `SELECT u.id, u.name, u.role, u.avatar_at, u.can_invite, u.username, (u.pass IS NOT NULL) AS has_pass FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND u.revoked = 0`).bind(await sha256(m[1])).first();
   return row || null;
 }
@@ -134,6 +143,12 @@ async function requireUser(request, env) {
 async function requireAdmin(request, env) {
   const u = await requireUser(request, env);
   if (u.role !== "admin") fail(403, "admin only");
+  return u;
+}
+// Eintragen und Videos hochladen dürfen nur Routesetter und Admins
+async function requireSetter(request, env) {
+  const u = await requireUser(request, env);
+  if (u.role !== "admin" && u.role !== "setter") fail(403, "setters only");
   return u;
 }
 async function newSession(env, userId) {
@@ -211,7 +226,7 @@ async function api(request, env, url) {
   if (p === "/api/me" && method === "GET") {
     const u = await currentUser(request, env);
     return json({ user: u ? { id: u.id, name: u.name, role: u.role, avatar_at: u.avatar_at || 0,
-      can_invite: u.role === "admin" || Boolean(u.can_invite) } : null });
+      can_invite: u.role === "admin" || Boolean(u.can_invite), username: u.username || null, has_pass: Boolean(u.has_pass) } : null });
   }
 
   // Eigenen Namen ändern
@@ -294,7 +309,8 @@ async function api(request, env, url) {
   if (p === "/api/admin/users" && method === "GET") {
     await requireAdmin(request, env);
     const { results } = await env.DB.prepare(
-      `SELECT u.id, u.name, u.role, u.revoked, u.created_at, u.can_invite,
+      `SELECT u.id, u.name, u.role, u.revoked, u.created_at, u.can_invite, u.username, (u.pass IS NOT NULL) AS has_pass,
+        (u.reset_hash IS NOT NULL AND u.reset_until > ${now()}) AS reset_open,
         (u.invite_hash IS NOT NULL AND u.invite_used = 0) AS link_open,
         (u.invite_hash IS NOT NULL AND u.invite_used = 1) AS can_reopen,
         (SELECT b.name FROM users b WHERE b.id = u.invited_by) AS invited_by_name,
@@ -346,7 +362,7 @@ async function api(request, env, url) {
 
   // Video-Upload vorbereiten: liefert eine einmalige Upload-Adresse bei Cloudflare Stream
   if (p === "/api/upload" && method === "POST") {
-    const u = await requireUser(request, env);
+    const u = await requireSetter(request, env);
     const r = await streamApi(env, "/direct_upload", {
       method: "POST",
       body: JSON.stringify({ maxDurationSeconds: 600, meta: { uploader: u.name } })
@@ -365,7 +381,7 @@ async function api(request, env, url) {
     return json({ entries: results });
   }
   if (p === "/api/entries" && method === "POST") {
-    const u = await requireUser(request, env);
+    const u = await requireSetter(request, env);
     const e = await cleanEntry(env, await body(request));
     const id = randomToken(8), t = now();
     await env.DB.prepare(
@@ -412,6 +428,11 @@ async function api(request, env, url) {
     await env.DB.prepare(`UPDATE entries SET featured = ? WHERE id = ?`).bind(featured ? 1 : 0, m[1]).run();
     return json({ ok: true });
   }
+
+  // Konten (Registrieren, Login, Passwort, Löschen …) und Push
+  const H = { json, fail, body, now, sha256, randomToken, cookieHeader, currentUser, requireUser, requireAdmin, newSession };
+  const res = (await accountApi(request, env, url, H)) || (await pushApi(request, env, url, H));
+  if (res) return res;
 
   fail(404, "not found");
 }

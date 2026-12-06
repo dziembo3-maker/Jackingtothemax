@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reset password – Jacking to the Max</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JTTM">
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    .reset { max-width: 520px; }
+    .reset-box { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); padding: 1.6rem; display: grid; gap: .7rem; }
+    .reset-box label { display: grid; gap: .25rem; font-weight: 600; font-size: .88rem; }
+    .reset-box input { font: 400 1rem "Inter", system-ui, sans-serif; padding: .65rem .8rem; border-radius: 12px; border: 1px solid var(--line); background: var(--solid); color: var(--chalk); }
+    .reset-box .hint { color: var(--muted); font-size: .85rem; }
+    .reset-box .err { color: #b3261e; font-size: .9rem; }
+  </style>
+  <script>
+    // Seite zum Zurücksetzen des Passworts (Link vom Admin, funktioniert einmal)
+    window.PAGE_T = {
+      en: { eyebrow: "Account", title: "New password", lead: "Set a new password for your account.",
+        for: "Account: {n}", username: "Username", password: "New password", password2: "Repeat password",
+        hint: "Username: 3–24 characters (letters, numbers, . _ -). Password: at least 8 characters.",
+        save: "Save and log in", bad: "This link is not valid (anymore). Ask Max or Jack for a new one.",
+        match: "Passwords don't match.", taken: "This username is taken.", short: "Password needs at least 8 characters.",
+        user: "Username: 3–24 characters, letters, numbers, . _ -", ok: "Done – you are logged in.", any: "That didn't work. Please try again." },
+      de: { eyebrow: "Konto", title: "Neues Passwort", lead: "Leg ein neues Passwort für dein Konto fest.",
+        for: "Konto: {n}", username: "Benutzername", password: "Neues Passwort", password2: "Passwort wiederholen",
+        hint: "Benutzername: 3–24 Zeichen (Buchstaben, Zahlen, . _ -). Passwort: mindestens 8 Zeichen.",
+        save: "Speichern und anmelden", bad: "Dieser Link ist nicht (mehr) gültig. Frag Max oder Jack nach einem neuen.",
+        match: "Die Passwörter stimmen nicht überein.", taken: "Dieser Benutzername ist schon vergeben.", short: "Das Passwort braucht mindestens 8 Zeichen.",
+        user: "Benutzername: 3–24 Zeichen, Buchstaben, Zahlen, . _ -", ok: "Fertig – du bist angemeldet.", any: "Hat nicht geklappt. Bitte nochmal versuchen." }
+    };
+  </script>
+</head>
+<body data-bg="rock">
+  <header class="page-head veil">
+    <p class="eyebrow" data-i18n="eyebrow">Account</p>
+    <h1 class="display" data-i18n="title">New password</h1>
+    <p class="lead" data-i18n="lead"></p>
+  </header>
+  <main class="section reset">
+    <div class="reset-box" id="box"><p class="hint">…</p></div>
+  </main>
+  <script src="/assets/site.js"></script>
+  <script>
+  (async () => {
+    const code = location.hash.slice(1);
+    history.replaceState(null, "", location.pathname); // Code nicht im Verlauf lassen
+    const t = (k, v) => { let s = window.JTTM.t(k); if (v) for (const [a, b] of Object.entries(v)) s = s.replace("{" + a + "}", b); return s; };
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const box = document.getElementById("box");
+    const post = async (path, body) => {
+      const r = await fetch("/api" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" });
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || r.status); return d;
+    };
+    let info = null;
+    try { info = await post("/reset/check", { code }); } catch {}
+    const draw = (msg = "") => {
+      if (!info) { box.innerHTML = `<p class="err">${esc(t("bad"))}</p>`; return; }
+      box.innerHTML = `<p><strong>${esc(t("for", { n: info.name }))}</strong></p>
+        <form id="f" style="display:grid;gap:.7rem">
+          <label>${esc(t("username"))}<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="24" value="${esc(info.username)}"></label>
+          <label>${esc(t("password"))}<input name="password" type="password" autocomplete="new-password" required></label>
+          <label>${esc(t("password2"))}<input name="password2" type="password" autocomplete="new-password" required></label>
+          <p class="hint">${esc(t("hint"))}</p>
+          ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
+          <button class="btn" type="submit">${esc(t("save"))}</button></form>`;
+      document.getElementById("f").addEventListener("submit", async e => {
+        e.preventDefault();
+        const f = Object.fromEntries(new FormData(e.target));
+        if (f.password !== f.password2) return draw(t("match"));
+        try {
+          await post("/reset", { code, username: f.username, password: f.password });
+          box.innerHTML = `<p><strong>${esc(t("ok"))}</strong></p><p><a class="btn" href="/">→</a></p>`;
+        } catch (err) {
+          draw(t({ "username taken": "taken", "password too short": "short", "bad username": "user" }[err.message] || (err.message === "invalid link" ? "bad" : "any")));
+        }
+      });
+    };
+    draw();
+    document.addEventListener("langchange", () => draw());
+  })();
+  </script>
+</body>
+</html>

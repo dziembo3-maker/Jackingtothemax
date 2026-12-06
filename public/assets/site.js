@@ -64,9 +64,12 @@
         </button>
         <a class="brand" href="/"><span>Jack</span>ing to the <span>Max</span></a>
       </div>
-      <div class="lang" role="group" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="true">EN</button>
-        <button type="button" data-lang="de" aria-pressed="false">DE</button>
+      <div class="topbar-right">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="de" aria-pressed="false">DE</button>
+        </div>
+        <button class="acct-btn" type="button" data-account aria-label="Account"></button>
       </div>
     </header>`);
 
@@ -226,4 +229,9 @@
   let saved = null;
   try { saved = localStorage.getItem("lang"); } catch (e) {}
   setLang(saved || "en");
+
+  // Konto (Profil-Knopf oben rechts) – eigenes Modul, wird hier für alle Seiten geladen
+  const acc = document.createElement("script");
+  acc.type = "module"; acc.src = "/assets/account.js?v=1";
+  document.head.appendChild(acc);
 })();

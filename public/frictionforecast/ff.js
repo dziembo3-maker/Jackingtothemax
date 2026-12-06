@@ -309,7 +309,29 @@ function setWeight(w) {
 function toggleFav(id) {
   if (favs.has(id)) favs.delete(id); else favs.add(id);
   writeJSON('ff:favs', [...favs]);
+  if (acct) acct.api('/me/favs', { method: 'PUT', body: { favs: [...favs] } }).catch(() => {});
 }
+
+// Mit Konto: Favoriten werden im Konto gespeichert und auf allen Geräten gleich.
+// Beim ersten Anmelden auf einem Gerät werden die Favoriten dieses Geräts dazugenommen.
+let acct = null;
+(window.JTTMAccount ? Promise.resolve(window.JTTMAccount)
+  : new Promise((r) => document.addEventListener('accountready', () => r(window.JTTMAccount), { once: true })))
+  .then(async (A) => {
+    const u = await A.me();
+    if (!u) return;
+    const srv = (await A.api('/me/favs')).favs;
+    let next = new Set(srv);
+    if (readJSON('ff:favsSynced') !== u.id) {
+      next = new Set([...srv, ...favs]);
+      if (next.size !== srv.length) await A.api('/me/favs', { method: 'PUT', body: { favs: [...next] } });
+      writeJSON('ff:favsSynced', u.id);
+    }
+    acct = A;
+    favs = next;
+    writeJSON('ff:favs', [...favs]);
+    rerender();
+  }).catch(() => {});
 
 function allAreas() {
   const list = [];

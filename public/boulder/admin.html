@@ -33,7 +33,7 @@
       <div class="row"><input class="b-input" id="name" data-i18n-placeholder="b_invite_ph" style="flex:1;min-width:180px">
       <button class="btn" id="create" type="button" data-i18n="b_create">Create link</button></div>
       <div id="newlink"></div>
-      <span class="b-label" data-i18n="b_setters">Setters</span>
+      <span class="b-label" data-i18n="b_team">Route setters</span>
       <div class="table" id="users"></div>
       <div class="actions"><button class="btn ghost sm" id="logout" type="button" data-i18n="b_logout">Log out</button></div>
     </section>
@@ -64,22 +64,46 @@ if (!u || u.role !== "admin") {
       try { await navigator.clipboard.writeText(linkFor(code)); $("#copy").textContent = t("b_copied"); } catch {}
     });
   }
+  // Link zum Zurücksetzen: der Admin sieht nie ein Passwort, nur diesen einmaligen Link
+  function showReset(name, code) {
+    const link = `${location.origin}/reset#${code}`;
+    $("#newlink").innerHTML = `<div class="linkbox"><div class="small muted">${esc(t("b_reset_for", { n: name }))}</div>
+      <div style="margin:.4rem 0 .6rem"><strong>${esc(link)}</strong></div>
+      <button class="btn sm" id="copy" type="button">${esc(t("b_copy"))}</button></div>`;
+    $("#copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(link); $("#copy").textContent = t("b_copied"); } catch {}
+    });
+    $("#newlink").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
   async function load() { users = (await api("/admin/users")).users; draw(); }
-  function draw() {
-    $("#users").innerHTML = users.map(x => `<div class="trow">
-      <span class="n">${esc(x.name)}${x.role === "admin" ? " · Admin" : ""}${x.revoked ? ` <span class="err small">(${esc(t("b_blocked"))})</span>` : ""}</span>
-      <span class="muted small">${x.entries} ${esc(t(x.entries === 1 ? "b_count1" : "b_count"))}${x.role === "admin" ? "" : " · " + esc(t(x.link_open ? "b_link_open" : "b_link_used"))}${x.invited_by_name ? " · " + esc(t("b_invited_by", { n: x.invited_by_name })) : ""}</span>
-      ${x.role === "admin" ? "" : `
-        <label class="chip" style="display:inline-flex;gap:.35rem;align-items:center"><input type="checkbox" data-inv="${x.id}" ${x.can_invite ? "checked" : ""}> ${esc(t("b_can_invite"))}</label>
+  // Liste: erst Routesetter/Admins, dann normale Konten (Mitglieder)
+  const rowHTML = x => {
+    const setter = x.role === "setter", admin = x.role === "admin";
+    const roleTxt = admin ? "Admin" : setter ? "Routesetter" : t("b_member");
+    const login = x.username ? "@" + x.username + (x.has_pass ? "" : "") : t("b_only_link");
+    return `<div class="trow">
+      <span class="n">${esc(x.name)} <span class="muted small">${esc(login)}</span> · <span class="small">${esc(roleTxt)}</span>${x.revoked ? ` <span class="err small">(${esc(t("b_blocked"))})</span>` : ""}</span>
+      <span class="muted small">${x.entries} ${esc(t(x.entries === 1 ? "b_count1" : "b_count"))}${setter && (x.link_open || x.can_reopen) ? " · " + esc(t(x.link_open ? "b_link_open" : "b_link_used")) : ""}${x.invited_by_name ? " · " + esc(t("b_invited_by", { n: x.invited_by_name })) : ""}${x.reset_open ? " · " + esc(t("b_reset_open")) : ""}</span>
+      ${admin ? "" : `
+        <button class="btn ${setter ? "ghost" : ""} sm" data-a="${setter ? "make-member" : "make-setter"}" data-id="${x.id}" type="button">${esc(t(setter ? "b_unmake_setter" : "b_make_setter"))}</button>
+        ${setter ? `<label class="chip" style="display:inline-flex;gap:.35rem;align-items:center"><input type="checkbox" data-inv="${x.id}" ${x.can_invite ? "checked" : ""}> ${esc(t("b_can_invite"))}</label>
         <button class="btn ghost sm" data-a="newlink" data-id="${x.id}" data-n="${esc(x.name)}" type="button">${esc(t("b_newlink"))}</button>
-        ${x.link_open ? "" : `<button class="btn ghost sm" data-a="reopen" data-id="${x.id}" type="button" ${x.can_reopen ? "" : `disabled title="${esc(t("b_reopen_old"))}" style="opacity:.45"`}>${esc(t("b_reopen"))}</button>`}
+        ${x.link_open || !x.can_reopen ? "" : `<button class="btn ghost sm" data-a="reopen" data-id="${x.id}" type="button">${esc(t("b_reopen"))}</button>`}` : ""}
+        <button class="btn ghost sm" data-a="resetlink" data-id="${x.id}" data-n="${esc(x.name)}" type="button">${esc(t("b_resetlink"))}</button>
         <button class="btn ${x.revoked ? "ghost" : "danger"} sm" data-a="${x.revoked ? "restore" : "revoke"}" data-id="${x.id}" type="button">${esc(t(x.revoked ? "b_restore" : "b_revoke"))}</button>`}
-    </div>`).join("");
+    </div>`;
+  };
+  function draw() {
+    const team = users.filter(x => x.role !== "member"), members = users.filter(x => x.role === "member");
+    $("#users").innerHTML = team.map(rowHTML).join("") +
+      `<span class="b-label">${esc(t("b_members"))} (${members.length})</span>` +
+      (members.length ? members.map(rowHTML).join("") : `<p class="muted small">–</p>`);
   }
   $("#users").addEventListener("click", async ev => {
     const b = ev.target.closest("[data-a]"); if (!b) return;
     const r = await api(`/admin/users/${b.dataset.id}/${b.dataset.a}`, { method: "POST" });
-    if (r.code) showLink(b.dataset.n, r.code);
+    if (r.code && b.dataset.a === "resetlink") showReset(b.dataset.n, r.code);
+    else if (r.code) showLink(b.dataset.n, r.code);
     load();
   });
   $("#users").addEventListener("change", async ev => {

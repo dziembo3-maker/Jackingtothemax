@@ -44,6 +44,7 @@ try {
     try {
       const r = await api("/join", { method: "POST", body: { code } });
       $("#res").innerHTML = `<p style="font-size:1.1rem">${esc(t("b_join_ok", { n: r.name }))}</p>
+        <p class="muted small">${esc(t("b_join_tip"))}</p>
         <div class="actions"><a class="btn" href="/boulder/new">${esc(t("b_to_new"))}</a>
         <a class="btn ghost" href="/boulder">${esc(t("b_to_list"))}</a></div>`;
     } catch { bad(); }

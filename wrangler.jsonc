@@ -34,5 +34,9 @@
   // nicht hier. /ograder und /robots.txt gehören seit Dez. 2026 zu diesem Repo.
   // Jacks alter Worker "ograder" darf keine Routen für jackingtothemax.com mehr haben,
   // sonst gewinnt seine (genauere) Route und unsere Seiten sind unsichtbar.
-  "workers_dev": true
+  "workers_dev": true,
+
+  // Jede Stunde um :05 – verschickt die tägliche Push-Zusammenfassung an alle,
+  // bei denen gerade die eingestellte Uhrzeit ist
+  "triggers": { "crons": ["5 * * * *"] }
 }
