@@ -66,7 +66,7 @@
       .scene-wrap .bg-photo { left: 58vw; width: 42vw; height: calc(42vw * var(--bg-r)); }
       .scene-wrap .bg-rock { left: 16vw; width: 75.6vw; height: calc(42vw * var(--bg-r));
         -webkit-mask-image: linear-gradient(to right, transparent, #000 25%); mask-image: linear-gradient(to right, transparent, #000 25%); }
-      .scene-wrap.max { margin-top: -6vw; }
+      .scene-wrap.max { margin-top: 2vw; }
       .scene-wrap.jack { margin-top: -9vw; margin-bottom: -5vw; }
       /* Route klein unter dem Kletterer statt über dem Namen */
       .cap-pc {
@@ -86,6 +86,8 @@
       }
     }
 
+    /* Überschrift "Together" hell auf dem Fels, wie die Steckbriefe */
+    .section-title[data-i18n="together"] { color: #f4f4f0; text-shadow: 0 2px 14px rgba(16, 18, 20, .45); }
     .together {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -122,11 +124,11 @@
         lead: "Jack grew up climbing on Cape Town sandstone, Max started in Duisburg. Somewhere between Avalonia, Fontainebleau and not enough trips to Magic Wood, Jacking to the Max was born.",
         from: "From", age: "Age", based: "Based in", climbing: "Climbing", hardest: "Hardest", also: "Also",
         jack_from: "Cape Town, South Africa",
-        jack_based: "Kamp-Lintfort, Germany (studying)",
+        jack_based: "Krefeld, Germany",
         jack_climbing: "10+ years",
         jack_hardest_html: "<strong>8A</strong> · e.g. The Midnight Barber, Opium, Unendliche Geschichte 2",
         max_from: "Duisburg, Germany",
-        max_based: "Duisburg (studying)",
+        max_based: "Duisburg, Germany",
         max_hardest_html: "<strong>8A+</strong> · Unendliche Geschichte 1 (Never Ending Story Part 1), Magic Wood",
         max_also: "Routesetter at Monkeyspot",
         years: "years",
@@ -151,11 +153,11 @@
         lead: "Jack ist am Sandstein von Kapstadt groß geworden, Max hat in Duisburg angefangen. Irgendwo zwischen Avalonia, Fontainebleau und nicht genug Trips nach Magic Wood ist Jacking to the Max entstanden.",
         from: "Aus", age: "Alter", based: "Wohnt in", climbing: "Klettert", hardest: "Härtestes", also: "Außerdem",
         jack_from: "Kapstadt, Südafrika",
-        jack_based: "Kamp-Lintfort (Studium)",
+        jack_based: "Krefeld, Deutschland",
         jack_climbing: "seit über 10 Jahren",
         jack_hardest_html: "<strong>8A</strong> · z. B. The Midnight Barber, Opium, Unendliche Geschichte 2",
         max_from: "Duisburg, Deutschland",
-        max_based: "Duisburg (Studium)",
+        max_based: "Duisburg, Deutschland",
         max_hardest_html: "<strong>8A+</strong> · Unendliche Geschichte 1 (Never Ending Story Part 1), Magic Wood",
         max_also: "Routenbauer im Monkeyspot",
         years: "Jahre",
