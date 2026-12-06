@@ -37,9 +37,11 @@ const T = {
     back: '← All areas', localTime: (t) => `local time ${t}`,
     inSeason: 'In season', offSeason: 'Off season', usually: (s) => `Usually climbed ${s}`,
     best: (d, w, s) => `Best this week: <strong>${d}</strong>, ${w} (top score: ${s})`,
-    sortBy: 'Sort by', sort: { default: 'Default', near: 'Closest', best: 'Best conditions', both: 'Close + good' },
+    sortBy: 'Sort by', sort: { default: 'Default', near: 'Closest', best: 'Best conditions' },
+    weightAria: 'Balance between distance and conditions',
+    onlyNear: 'Only distance counts.', onlyBest: 'Only conditions count.',
+    worth: (km) => `10 points better conditions are worth about ${km} km more driving to you.`,
     country: 'Country', favs: 'Favourites', others: 'Other areas', allAreas: 'All areas',
-    bothHint: "Today's score, minus 5 points per 100 km of distance.",
     locating: 'Finding your location…', noPos: 'Location not available. Allow it in your browser to sort by distance.',
     km: (d) => (d < 10 ? `${d.toFixed(1)} km` : `${Math.round(d).toLocaleString('en-GB')} km`),
     star: 'Favourite', unstar: 'Remove from favourites',
@@ -78,9 +80,11 @@ const T = {
     back: '← Alle Gebiete', localTime: (t) => `Ortszeit ${t}`,
     inSeason: 'Saison', offSeason: 'Keine Saison', usually: (s) => `Meist geklettert: ${s}`,
     best: (d, w, s) => `Beste Zeit diese Woche: <strong>${d}</strong>, ${w} (Topwert: ${s})`,
-    sortBy: 'Sortieren', sort: { default: 'Standard', near: 'Am nächsten', best: 'Beste Bedingungen', both: 'Nah + gut' },
+    sortBy: 'Sortieren', sort: { default: 'Standard', near: 'Am nächsten', best: 'Beste Bedingungen' },
+    weightAria: 'Gewichtung zwischen Entfernung und Bedingungen',
+    onlyNear: 'Nur die Entfernung zählt.', onlyBest: 'Nur die Bedingungen zählen.',
+    worth: (km) => `10 Punkte bessere Bedingungen sind dir etwa ${km} km mehr Weg wert.`,
     country: 'Land', favs: 'Favoriten', others: 'Weitere Gebiete', allAreas: 'Alle Gebiete',
-    bothHint: 'Wert von heute, minus 5 Punkte pro 100 km Entfernung.',
     locating: 'Standort wird ermittelt…', noPos: 'Standort nicht verfügbar. Gib ihn im Browser frei, um nach Entfernung zu sortieren.',
     km: (d) => (d < 10 ? `${d.toFixed(1).replace('.', ',')} km` : `${Math.round(d).toLocaleString('de-DE')} km`),
     star: 'Als Favorit merken', unstar: 'Aus Favoriten entfernen',
@@ -173,8 +177,30 @@ let curated = null;      // { forecast, info }
 const own = new Map();   // id -> { area, info }
 let query = '';
 let country = 'all';
-const SORTS = ['default', 'near', 'best', 'both'];
-let sortMode = SORTS.includes(readJSON('ff:sort')) ? readJSON('ff:sort') : 'default';
+// Sortierung: 'default' (Jacks Reihenfolge) oder 'mix' mit Regler
+// weight 0 = nur Entfernung, 100 = nur Bedingungen, dazwischen gewichtet
+let sortMode = 'default';
+let weight = 50;
+{
+  const old = readJSON('ff:sort');
+  const w = readJSON('ff:weight');
+  if (old === 'mix' && typeof w === 'number') { sortMode = 'mix'; weight = Math.max(0, Math.min(100, w)); }
+  else if (old === 'near') { sortMode = 'mix'; weight = 0; }          // alte Einstellungen übernehmen
+  else if (old === 'best') { sortMode = 'mix'; weight = 100; }
+  else if (old === 'both') { sortMode = 'mix'; weight = 50; }
+}
+const needsPos = () => sortMode === 'mix' && weight < 100;
+// Punkte Abzug pro 100 km: links riesig (Nähe entscheidet), rechts null (nur Bedingungen).
+// Logarithmisch, damit der Regler in der Mitte fein genug ist: 25 % ≈ 177, 50 % ≈ 31, 75 % ≈ 5,6
+const penalty = (w) => 1000 * 10 ** (-3 * w / 100) - 1;
+// "10 Punkte sind dir X km wert" für die Anzeige unter dem Regler
+function worthKm(w) {
+  const km = 1000 / penalty(w);
+  if (km < 10) return Math.max(1, Math.round(km));
+  if (km < 100) return Math.round(km / 5) * 5;
+  if (km < 1000) return Math.round(km / 25) * 25;
+  return Math.round(km / 250) * 250;
+}
 let favs = new Set(readJSON('ff:favs') || []);
 let pos = readJSON('ff:pos');      // { lat, lon } zuletzt bekannter Standort, nur auf diesem Gerät
 let posState = '';                 // '', 'locating', 'fail'
@@ -198,9 +224,9 @@ function sortRows(rows) {
   if (sortMode === 'default') return rows;
   const key = (a) => {
     const d = distKm(a);
-    if (sortMode === 'near') return d === null ? Infinity : d;
-    if (sortMode === 'best') return -todayValue(a);
-    return -(todayValue(a) - (d === null ? 0 : d / 20)); // Nah + gut: 5 Punkte Abzug pro 100 km
+    if (weight >= 100 || d === null) return -todayValue(a);
+    if (weight <= 0) return d;
+    return -(todayValue(a) - penalty(weight) * d / 100);
   };
   return rows.map((a, i) => [key(a), i, a]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).map((t) => t[2]);
 }
@@ -220,11 +246,23 @@ function locate() {
     renderList();
   }, { maximumAge: 15 * 60 * 1000, timeout: 15000 });
 }
+function saveSort() { writeJSON('ff:sort', sortMode); writeJSON('ff:weight', weight); }
 function setSort(m) {
-  sortMode = m;
-  writeJSON('ff:sort', m);
-  if (m === 'near' || m === 'both') locate(); else posState = '';
+  if (m === 'default') sortMode = 'default';
+  else { sortMode = 'mix'; weight = m === 'near' ? 0 : 100; }
+  saveSort();
+  if (needsPos() && !pos) locate(); else if (!needsPos()) posState = '';
   renderFilters();
+  renderList();
+}
+// Regler bewegt: nur Hinweis, Knöpfe und Liste neu, der Regler selbst bleibt (sonst bricht das Ziehen ab)
+function setWeight(w) {
+  const wasPos = needsPos();
+  sortMode = 'mix';
+  weight = w;
+  saveSort();
+  if (needsPos() && !pos && !wasPos && posState !== 'locating') locate();
+  updateSorter();
   renderList();
 }
 function toggleFav(id) {
@@ -259,7 +297,7 @@ function matches(a) {
 }
 function row(a) {
   const today = a.days ? a.days[0] : null;
-  const d = sortMode !== 'default' ? distKm(a) : null;
+  const d = needsPos() ? distKm(a) : null;
   const star = favs.has(a.id) ? '<span class="ff-star-mini" aria-hidden="true">★</span>' : '';
   return `<a class="ff-row" href="#${esc(a.id)}">
     <span class="ff-name"><b>${star}${esc(a.name)}</b><small>${subLine(a)}${d !== null ? ` · ${esc(X().km(d))}` : ''}</small></span>
@@ -299,14 +337,40 @@ function renderFilters() {
   const x = X();
   const chip = (key, name, n) =>
     `<button type="button" class="ff-chip" data-country="${key}" aria-pressed="${key === country}">${esc(name)}<span>${n}</span></button>`;
-  const sortBtn = (m) => `<button type="button" class="ff-seg-btn" data-sort="${m}" aria-pressed="${m === sortMode}">${esc(x.sort[m])}</button>`;
-  let hint = '';
-  if ((sortMode === 'near' || sortMode === 'both') && posState === 'locating') hint = x.locating;
-  else if ((sortMode === 'near' || sortMode === 'both') && posState === 'fail' && !pos) hint = x.noPos;
-  else if (sortMode === 'both') hint = x.bothHint;
-  $('#sorter').innerHTML = `<span class="ff-label">${esc(x.sortBy)}</span><div class="ff-seg" role="group" aria-label="${esc(x.sortBy)}">${SORTS.map(sortBtn).join('')}</div>`
-    + (hint ? `<p class="ff-sorthint">${esc(hint)}</p>` : '');
+  $('#sorter').innerHTML = `<span class="ff-label">${esc(x.sortBy)}</span>
+    <div class="ff-seg ff-mix" role="group" aria-label="${esc(x.sortBy)}">
+      <button type="button" class="ff-seg-btn" data-sort="default">${esc(x.sort.default)}</button>
+      <span class="ff-mixbox">
+        <button type="button" class="ff-seg-btn" data-sort="near">${esc(x.sort.near)}</button>
+        <input type="range" id="weight" min="0" max="100" step="1" aria-label="${esc(x.weightAria)}">
+        <button type="button" class="ff-seg-btn" data-sort="best">${esc(x.sort.best)}</button>
+      </span>
+    </div>
+    <p class="ff-sorthint" id="sorthint"></p>`;
+  updateSorter();
   $('#filters').innerHTML = `<span class="ff-label">${esc(x.country)}</span>` + chip('all', x.all, AREAS.length) + COUNTRIES.map((c) => chip(c.key, countryName(c.name), c.count)).join('');
+}
+// Zustand von Knöpfen, Regler und Hinweis setzen, ohne neu zu zeichnen
+function updateSorter() {
+  const x = X();
+  const set = (k, on) => { const b = document.querySelector(`[data-sort="${k}"]`); if (b) b.setAttribute('aria-pressed', on); };
+  set('default', sortMode === 'default');
+  set('near', sortMode === 'mix' && weight <= 0);
+  set('best', sortMode === 'mix' && weight >= 100);
+  const r = $('#weight');
+  if (r) {
+    if (+r.value !== weight) r.value = weight;
+    r.classList.toggle('off', sortMode === 'default');
+    r.style.setProperty('--w', `${weight}%`);
+  }
+  let hint = '';
+  if (sortMode === 'mix') {
+    if (needsPos() && posState === 'locating') hint = x.locating;
+    else if (needsPos() && !pos && posState === 'fail') hint = x.noPos;
+    else hint = weight <= 0 ? x.onlyNear : weight >= 100 ? x.onlyBest : x.worth(worthKm(weight).toLocaleString(x.locale));
+  }
+  const h = $('#sorthint');
+  if (h) { h.textContent = hint; h.hidden = !hint; }
 }
 function initialCountry() {
   const known = (k) => k && COUNTRIES.some((c) => c.key === k);
@@ -564,6 +628,7 @@ async function start(force = false) {
 $('#q').addEventListener('input', (e) => { query = e.target.value; renderList(); searchWorld(); });
 $('#filters').addEventListener('click', (e) => { const b = e.target.closest('.ff-chip'); if (b) setCountry(b.dataset.country); });
 $('#sorter').addEventListener('click', (e) => { const b = e.target.closest('[data-sort]'); if (b) setSort(b.dataset.sort); });
+$('#sorter').addEventListener('input', (e) => { if (e.target.id === 'weight') setWeight(+e.target.value); });
 $('#status').addEventListener('click', (e) => { if (e.target.id === 'refresh') start(true); });
 $('#world').addEventListener('click', (e) => {
   const r = e.target.closest('[data-rock]');
@@ -608,7 +673,7 @@ window.addEventListener('hashchange', () => { detailDay = 0; route(); });
 document.addEventListener('langchange', rerender);
 
 country = initialCountry();
-if (sortMode === 'near' || sortMode === 'both') locate();
+if (needsPos()) locate();
 renderFilters();
 route();
 start();

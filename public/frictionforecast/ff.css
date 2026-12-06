@@ -49,6 +49,33 @@
 .ff-seg-btn:hover { color: var(--chalk); }
 .ff-seg-btn[aria-pressed="true"] { background: var(--ff-good); color: #fff; }
 .ff-sorthint { width: 100%; color: var(--muted); font-size: .8rem; }
+.ff-sorthint[hidden] { display: none; }
+/* Regler zwischen "Am nächsten" und "Beste Bedingungen" */
+.ff-mixbox { display: inline-flex; align-items: center; gap: .3rem; }
+#weight {
+  -webkit-appearance: none; appearance: none; width: 9rem; height: 22px; margin: 0 .3rem; padding: 0;
+  background: transparent; border: 0; cursor: pointer;
+}
+#weight::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--ff-good) 0 var(--w, 50%), rgba(0, 0, 0, .14) var(--w, 50%) 100%);
+}
+#weight::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .14); }
+#weight::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--ff-good); }
+#weight.off::-webkit-slider-runnable-track { background: rgba(0, 0, 0, .14); }
+#weight.off::-moz-range-progress { background: transparent; }
+#weight::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--ff-good); box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+}
+#weight::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--ff-good); }
+#weight.off::-webkit-slider-thumb { border-color: var(--muted); }
+#weight.off::-moz-range-thumb { border-color: var(--muted); }
+@media (max-width: 700px) {
+  .ff-mix { border-radius: 18px; }
+  .ff-mixbox { flex-wrap: wrap; width: 100%; justify-content: space-between; }
+  #weight { order: 3; width: 100%; margin: .5rem .4rem .4rem; }
+}
 .ff-star-mini { color: var(--ff-good); margin-right: .35rem; }
 .ff-fav { font-size: inherit; vertical-align: -.02em; margin-right: .3em; width: .72em; height: .72em; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
 .ff-fav svg { width: 100%; height: 100%; fill: transparent; stroke: var(--chalk); stroke-width: 1.6; stroke-linejoin: round; transition: fill .15s, stroke .15s; }
