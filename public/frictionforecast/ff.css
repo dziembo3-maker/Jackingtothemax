@@ -233,3 +233,17 @@ body.ff-detail-open .ff-wrap { max-width: 1040px; }
   .ff-credit { display: table; margin-left: auto; margin-right: auto; text-align: center; }
   #detail > p:first-child { text-align: center; }
 }
+
+/* Handy: Kästen der Detailansicht über die volle Bildschirmbreite, kein Fels an den Seiten */
+@media (max-width: 700px) {
+  #detail .ff-card {
+    margin-left: calc(-1 * var(--pad));
+    margin-right: calc(-1 * var(--pad));
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    padding: 1.3rem 1rem;
+  }
+  #detail .ff-tablewrap { margin-left: -.5rem; margin-right: -.5rem; }
+  #detail > * + * { margin-top: .6rem; }
+}
