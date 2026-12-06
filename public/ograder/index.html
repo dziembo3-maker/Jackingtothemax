@@ -3,8 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>O-Grader – Jacking to the Max</title>
-  <meta name="description" content="O-Grader: every climb Adam Ondra has logged, graded by how much trouble it gave him.">
+  <title>O-Grader: Adam Ondra's Climbs, Graded by Sessions – Jacking to the Max</title>
+  <meta name="description" content="Every climb Adam Ondra has logged, graded by how much trouble it gave him. O0 means he did it first try. O60 means Silence.">
+  <link rel="canonical" href="https://jackingtothemax.com/ograder/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jackingtothemax.com/ograder/">
+  <meta property="og:title" content="O-Grader: Adam Ondra's climbs, graded by sessions">
+  <meta property="og:description" content="Every climb Adam Ondra has logged, graded by how much trouble it gave him.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -16,34 +21,91 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/ograder/ograder.css?v=1">
   <script>
     window.PAGE_T = {
       en: {
-        eyebrow: "Moving in",
-        title_html: "O-<span class='accent'>Grader</span>",
-        lead: "The O-Grader is moving into the new site design right now. Back in a moment.",
-        back: "← Back home"
+        eyebrow: "Adam Ondra's logbook",
+        tab_log: "Logbook", tab_est: "Estimator", tab_about: "About",
+        lead: "Every climb Adam Ondra has logged, graded by how much trouble it gave him. O0 means he did it first try. O60 means Silence.",
+        q_label: "Plug in a climb he has done",
+        q_ph: "Try Action Directe, Biographie, Dreamtime…",
+        rand: "Random climb",
+        top_h: "Hardest for him",
+        top_p: "Climbs with a known session count, highest first.",
+        th_o: "O-grade", th_climb: "Climb", th_grade: "Grade", th_basis: "Basis",
+        what_h: "What is an O-grade?",
+        what_1: "An O-grade rates a rock climb by how hard it is for Adam Ondra. The Wide Boyz invented the scale and Ondra extended it: O0 is a climb he flashes, O1 takes him one session, O2 takes two, and Silence, the world's first 9c, is O60. Warm-ups get minus grades.",
+        what_2: "The O-Grader covers every sport route and boulder in his logbook. For a climb he hasn't done, <a href=\"estimate\">estimate its O-grade from its grade</a>, or read <a href=\"about\">how the O-grade scale works</a>.",
+        disclaimer: "Unofficial. Not affiliated with Adam Ondra. Built by Jack Vermaak."
       },
       de: {
-        eyebrow: "Zieht um",
-        title_html: "O-<span class='accent'>Grader</span>",
-        lead: "Der O-Grader zieht gerade ins neue Design der Seite um. Gleich wieder da.",
-        back: "← Zur Startseite"
+        eyebrow: "Adam Ondras Logbuch",
+        tab_log: "Logbuch", tab_est: "Schätzer", tab_about: "Erklärung",
+        lead: "Jede Route und jeder Boulder, den Adam Ondra eingetragen hat, bewertet danach, wie viel Mühe er ihm gemacht hat. O0 heißt: im ersten Versuch. O60 heißt: Silence.",
+        q_label: "Such dir eine Route oder einen Boulder von ihm aus",
+        q_ph: "Zum Beispiel Action Directe, Biographie, Dreamtime…",
+        rand: "Zufällig",
+        top_h: "Am härtesten für ihn",
+        top_p: "Begehungen mit bekannter Zahl an Sessions, die meisten zuerst.",
+        th_o: "O-Grad", th_climb: "Route", th_grade: "Grad", th_basis: "Grundlage",
+        what_h: "Was ist ein O-Grad?",
+        what_1: "Ein O-Grad bewertet eine Route danach, wie schwer sie für Adam Ondra ist. Die Wide Boyz haben die Skala erfunden, Ondra hat sie erweitert: O0 ist eine Route, die er flasht, O1 braucht eine Session, O2 zwei, und Silence, die erste 9c der Welt, ist O60. Aufwärmrouten bekommen Minus-Grade.",
+        what_2: "Der O-Grader kennt jede Sportroute und jeden Boulder aus seinem Logbuch. Für Routen, die er noch nicht geklettert ist, kannst du den <a href=\"estimate\">O-Grad aus dem Schwierigkeitsgrad schätzen</a> oder nachlesen, <a href=\"about\">wie die Skala funktioniert</a>.",
+        disclaimer: "Inoffiziell. Keine Verbindung zu Adam Ondra. Gebaut von Jack Vermaak."
       }
     };
   </script>
 </head>
-<body>
+<body data-bg="rock">
   <header class="page-head veil">
-    <p class="eyebrow" data-i18n="eyebrow">Coming soon</p>
-    <h1 class="display" data-i18n-html="title_html">O-<span class="accent">Grader</span></h1>
+    <p class="eyebrow" data-i18n="eyebrow">Adam Ondra's logbook</p>
+    <h1 class="display">O-<span class="accent">Grader</span></h1>
     <p class="lead" data-i18n="lead"></p>
+    <nav class="og-tabs glass" aria-label="O-Grader">
+      <a href="./" aria-current="page" data-i18n="tab_log">Logbook</a>
+      <a href="estimate" data-i18n="tab_est">Estimator</a>
+      <a href="about" data-i18n="tab_about">About</a>
+    </nav>
   </header>
 
-  <section class="section">
-    <p><a class="btn ghost" href="/" data-i18n="back">← Back home</a></p>
-  </section>
+  <main class="section og-wrap">
+    <div class="og-search glass">
+      <label for="q" data-i18n="q_label">Plug in a climb he has done</label>
+      <div class="og-row">
+        <div class="og-field">
+          <input type="text" id="q" autocomplete="off" spellcheck="false" data-i18n-placeholder="q_ph" placeholder="Try Action Directe, Biographie, Dreamtime…" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
+          <ul id="sug" class="sug" role="listbox" hidden></ul>
+        </div>
+        <button type="button" id="rand" class="og-btn" data-i18n="rand">Random climb</button>
+      </div>
+      <p class="og-count" id="count"></p>
+    </div>
 
+    <div id="result" aria-live="polite"></div>
+
+    <section class="og-sec glass" aria-labelledby="h-top">
+      <h2 id="h-top" data-i18n="top_h">Hardest for him</h2>
+      <p class="muted" data-i18n="top_p"></p>
+      <div class="tablewrap"><table>
+        <thead><tr><th data-i18n="th_o">O-grade</th><th data-i18n="th_climb">Climb</th><th data-i18n="th_grade">Grade</th><th data-i18n="th_basis">Basis</th></tr></thead>
+        <tbody id="top"></tbody>
+      </table></div>
+    </section>
+
+    <section class="og-sec glass" aria-labelledby="h-what">
+      <h2 id="h-what" data-i18n="what_h">What is an O-grade?</h2>
+      <div class="prose">
+        <p data-i18n="what_1"></p>
+        <p data-i18n-html="what_2"></p>
+      </div>
+    </section>
+
+    <p class="og-note" data-i18n="disclaimer"></p>
+  </main>
+
+  <script src="/ograder/data.js"></script>
   <script src="/assets/site.js"></script>
+  <script src="/ograder/ograder.js?v=1"></script>
 </body>
 </html>

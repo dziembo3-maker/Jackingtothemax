@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Friction Forecast: Bouldering Conditions for the Week – Jacking to the Max</title>
+  <meta name="description" content="How good the friction will be at your boulder area this week: a 0–100 score from rock temperature, humidity, wind and rain, for curated areas or any place worldwide.">
+  <link rel="canonical" href="https://jackingtothemax.com/frictionforecast/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jackingtothemax.com/frictionforecast/">
+  <meta property="og:title" content="Friction Forecast">
+  <meta property="og:description" content="How good the friction will be at your boulder area this week.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JTTM">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/frictionforecast/ff.css?v=1">
+  <script>
+    window.PAGE_T = {
+      en: {
+        eyebrow: "Conditions for bouldering",
+        lead: "Not just the weather: how good the friction will be. Every area gets a score from 0 to 100 for each day, from rock temperature, humidity, wind and rain.",
+        z_bad: "Bad", z_okay: "Okay", z_good: "Good", z_wet: "Wet",
+        wet_key: "sandstone after rain: don't climb",
+        how_link: "How is this calculated?",
+        q_ph: "Search an area or any place…",
+        credit_html: "Weather data by <a href=\"https://open-meteo.com/\" rel=\"noopener\">Open-Meteo.com</a> (CC BY 4.0). Model by Jack Vermaak. Ratings are guidance, not a promise."
+      },
+      de: {
+        eyebrow: "Bedingungen zum Bouldern",
+        lead: "Nicht nur das Wetter, sondern wie gut die Reibung wird. Jedes Gebiet bekommt pro Tag einen Wert von 0 bis 100, aus Felstemperatur, Luftfeuchte, Wind und Regen.",
+        z_bad: "Schlecht", z_okay: "Okay", z_good: "Top", z_wet: "Nass",
+        wet_key: "Sandstein nach Regen: nicht klettern",
+        how_link: "Wie wird das berechnet?",
+        q_ph: "Gebiet oder beliebigen Ort suchen…",
+        credit_html: "Wetterdaten von <a href=\"https://open-meteo.com/\" rel=\"noopener\">Open-Meteo.com</a> (CC BY 4.0). Modell von Jack Vermaak. Die Bewertung ist eine Hilfe, kein Versprechen."
+      }
+    };
+  </script>
+</head>
+<body data-bg="rock">
+  <header class="page-head veil">
+    <p class="eyebrow" data-i18n="eyebrow">Conditions for bouldering</p>
+    <h1 class="display">Friction <span class="accent">Forecast</span></h1>
+    <p class="lead" data-i18n="lead"></p>
+      <div class="ff-legend glass">
+        <div class="ff-scale" aria-hidden="true"><i style="left:45%"></i><i style="left:70%"></i></div>
+        <div class="ff-ticks" aria-hidden="true"><span style="left:0">0</span><span style="left:45%">45</span><span style="left:70%">70</span><span style="left:100%">100</span></div>
+        <div class="ff-zones"><span data-i18n="z_bad">Bad</span><span data-i18n="z_okay">Okay</span><span data-i18n="z_good">Good</span></div>
+        <div class="ff-legend-foot">
+          <span class="ff-wetkey"><b data-i18n="z_wet">Wet</b><span data-i18n="wet_key">sandstone after rain: don't climb</span></span>
+          <a href="how" data-i18n="how_link">How is this calculated?</a>
+        </div>
+      </div>
+  </header>
+
+  <main class="section ff-wrap">
+    <div id="overview">
+      <div class="ff-search glass">
+        <input type="search" id="q" autocomplete="off" spellcheck="false" data-i18n-placeholder="q_ph" placeholder="Search an area or any place…" aria-label="Search">
+        <div id="filters"></div>
+        <p class="ff-status" id="status" aria-live="polite"></p>
+      </div>
+      <div id="list" class="glass"></div>
+      <div id="world" class="glass" hidden></div>
+    </div>
+    <div id="detail" hidden></div>
+    <p class="ff-credit" style="margin-top:2rem" data-i18n-html="credit_html"></p>
+  </main>
+
+  <script src="/assets/site.js"></script>
+  <script type="module" src="/frictionforecast/ff.js?v=1"></script>
+</body>
+</html>

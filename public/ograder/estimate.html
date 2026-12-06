@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O-Grade Estimator for Any Climb – O-Grader</title>
+  <meta name="description" content="Estimate the O-grade of any sport route, boulder or trad climb from its grade, based on Adam Ondra's real first-try rates and session counts.">
+  <link rel="canonical" href="https://jackingtothemax.com/ograder/estimate">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jackingtothemax.com/ograder/estimate">
+  <meta property="og:title" content="O-Grade Estimator for any climb">
+  <meta property="og:description" content="Estimate the O-grade of any sport route, boulder or trad climb from its grade, based on Adam Ondra's real first-try rates and session counts.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JTTM">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/ograder/ograder.css?v=1">
+  <script>
+    window.PAGE_T = {
+      en: {
+        eyebrow: "O-Grader",
+        tab_log: "Logbook", tab_est: "Estimator", tab_about: "About",
+        title_html: "The <span class='accent'>Estimator</span>",
+        lead: "For climbs he hasn't done. Pick a grade and see what it would probably be for him.",
+        est_h: "Estimate a climb",
+        l_type: "Discipline", l_grade: "Grade", l_style: "Terrain",
+        o_S: "Sport route", o_B: "Boulder", o_T: "Trad (E-grade)",
+        o_0: "Neutral", o_m1: "His style (steep, kneebars, limestone)", o_2: "Anti-style (slab, grit, odd rock)", o_5: "Offwidth",
+        how: "How the estimate works",
+        rate_h: "Where O0 runs out",
+        rate_p: "His logged sport sends by grade, and the share he climbed first try (onsight or flash). This is what the sport estimate is built on.",
+        th_grade: "Grade", th_sends: "Sends", th_os: "Onsight", th_fl: "Flash", th_rp: "Redpoint", th_ft: "First try", th_typ: "Typical O-grade",
+        disclaimer: "Unofficial. Not affiliated with Adam Ondra. Built by Jack Vermaak."
+      },
+      de: {
+        eyebrow: "O-Grader",
+        tab_log: "Logbuch", tab_est: "Schätzer", tab_about: "Erklärung",
+        title_html: "Der <span class='accent'>Schätzer</span>",
+        lead: "Für Routen, die er noch nicht geklettert ist. Wähl einen Grad und sieh, was das für ihn wohl wäre.",
+        est_h: "Eine Route schätzen",
+        l_type: "Disziplin", l_grade: "Grad", l_style: "Gelände",
+        o_S: "Sportroute", o_B: "Boulder", o_T: "Trad (E-Grad)",
+        o_0: "Neutral", o_m1: "Sein Stil (steil, Kniklemmer, Kalk)", o_2: "Gegenteil seines Stils (Platte, Grit, ungewohnter Fels)", o_5: "Offwidth",
+        how: "So funktioniert die Schätzung",
+        rate_h: "Wo O0 aufhört",
+        rate_p: "Seine eingetragenen Sportrouten nach Grad und der Anteil, den er im ersten Versuch geschafft hat (Onsight oder Flash). Darauf baut die Schätzung für Sportrouten auf.",
+        th_grade: "Grad", th_sends: "Durchstiege", th_os: "Onsight", th_fl: "Flash", th_rp: "Rotpunkt", th_ft: "Erster Versuch", th_typ: "Typischer O-Grad",
+        disclaimer: "Inoffiziell. Keine Verbindung zu Adam Ondra. Gebaut von Jack Vermaak."
+      }
+    };
+  </script>
+</head>
+<body data-bg="rock">
+  <header class="page-head veil">
+    <p class="eyebrow" data-i18n="eyebrow">O-Grader</p>
+    <h1 class="display" data-i18n-html="title_html">The <span class="accent">Estimator</span></h1>
+    <p class="lead" data-i18n="lead"></p>
+    <nav class="og-tabs glass" aria-label="O-Grader">
+      <a href="./" data-i18n="tab_log">Logbook</a>
+      <a href="estimate" aria-current="page" data-i18n="tab_est">Estimator</a>
+      <a href="about" data-i18n="tab_about">About</a>
+    </nav>
+  </header>
+
+  <main class="section og-wrap">
+    <section class="og-sec glass" aria-labelledby="h-est">
+      <h2 id="h-est" data-i18n="est_h">Estimate a climb</h2>
+      <div class="og-form">
+        <label for="e-type"><span data-i18n="l_type">Discipline</span>
+          <select id="e-type"><option value="S" data-i18n="o_S">Sport route</option><option value="B" data-i18n="o_B">Boulder</option><option value="T" data-i18n="o_T">Trad (E-grade)</option></select>
+        </label>
+        <label for="e-grade"><span data-i18n="l_grade">Grade</span>
+          <select id="e-grade"></select>
+        </label>
+        <label for="e-style"><span data-i18n="l_style">Terrain</span>
+          <select id="e-style">
+            <option value="0" data-i18n="o_0">Neutral</option>
+            <option value="-1" data-i18n="o_m1">His style (steep, kneebars, limestone)</option>
+            <option value="2" data-i18n="o_2">Anti-style (slab, grit, odd rock)</option>
+            <option value="5" data-i18n="o_5">Offwidth</option>
+          </select>
+        </label>
+      </div>
+      <div id="est"></div>
+      <p class="small" style="margin-top:1rem"><a href="about" data-i18n="how">How the estimate works</a></p>
+    </section>
+
+    <section class="og-sec glass" aria-labelledby="h-rate">
+      <h2 id="h-rate" data-i18n="rate_h">Where O0 runs out</h2>
+      <p class="muted" data-i18n="rate_p"></p>
+      <div class="tablewrap"><table>
+        <thead><tr><th data-i18n="th_grade">Grade</th><th class="r" data-i18n="th_sends">Sends</th><th class="r" data-i18n="th_os">Onsight</th><th class="r" data-i18n="th_fl">Flash</th><th class="r" data-i18n="th_rp">Redpoint</th><th class="r" data-i18n="th_ft">First try</th><th data-i18n="th_typ">Typical O-grade</th></tr></thead>
+        <tbody id="rate"></tbody>
+      </table></div>
+    </section>
+
+    <p class="og-note" data-i18n="disclaimer"></p>
+  </main>
+
+  <script src="/ograder/data.js"></script>
+  <script src="/assets/site.js"></script>
+  <script src="/ograder/ograder.js?v=1"></script>
+</body>
+</html>

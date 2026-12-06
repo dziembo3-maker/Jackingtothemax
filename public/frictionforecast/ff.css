@@ -1,0 +1,160 @@
+/* =========================================================
+   Friction Forecast – Aussehen im Design der Seite
+   ========================================================= */
+:root {
+  --ff-good: #2b5642;
+  --ff-okay: #a8730f;
+  --ff-bad: #b8432f;
+  --ff-wet: #3b6a86;
+}
+.ff-wrap { max-width: 860px; }
+.glass {
+  background: var(--bg-2);
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* Legende 0–100 */
+.ff-legend { padding: 1.2rem 1.4rem 1rem; margin-top: 1.8rem; max-width: 40rem; }
+.ff-scale { position: relative; height: 14px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--ff-bad) 0%, #bf5a34 32%, var(--ff-okay) 45%, #b08418 60%, #5f8040 70%, var(--ff-good) 100%); }
+.ff-scale i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--chalk); border-radius: 2px; }
+.ff-ticks { position: relative; height: 1.1rem; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: .25rem; }
+.ff-ticks span { position: absolute; transform: translateX(-50%); }
+.ff-ticks span:first-child { transform: none; }
+.ff-ticks span:last-child { transform: translateX(-100%); }
+.ff-zones { display: grid; grid-template-columns: 45fr 25fr 30fr; font-weight: 700; font-size: .9rem; margin-top: .1rem; }
+.ff-zones span:nth-child(1) { color: var(--ff-bad); }
+.ff-zones span:nth-child(2) { color: var(--ff-okay); text-align: center; }
+.ff-zones span:nth-child(3) { color: var(--ff-good); text-align: right; }
+.ff-legend-foot { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: .9rem; font-size: .85rem; color: var(--muted); }
+.ff-legend-foot a { color: var(--accent); font-weight: 700; }
+.ff-wetkey { display: inline-flex; align-items: center; gap: .4rem; }
+.ff-wetkey b { color: #fff; background: var(--ff-wet); border-radius: 999px; padding: .05rem .55rem; font-size: .78rem; }
+
+/* Suche und Filter */
+.ff-search { padding: 1.2rem 1.4rem; }
+.ff-search input {
+  width: 100%; font: 500 1.05rem "Inter", system-ui, sans-serif; color: var(--chalk);
+  background: var(--solid); border: 1px solid var(--line); border-radius: 999px; padding: .8rem 1.1rem;
+}
+.ff-search input:focus { outline: none; border-color: var(--muted); }
+#filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+.ff-chip {
+  font: 600 .82rem "Inter", system-ui, sans-serif; color: var(--chalk); cursor: pointer;
+  background: var(--solid); border: 1px solid var(--line); border-radius: 999px; padding: .4rem .75rem;
+  display: inline-flex; gap: .35rem; align-items: center;
+}
+.ff-chip span { color: var(--muted); font-weight: 500; font-size: .75rem; }
+.ff-chip[aria-pressed="true"] { background: var(--chalk); color: #eeeeea; border-color: var(--chalk); }
+.ff-chip[aria-pressed="true"] span { color: inherit; opacity: .7; }
+.ff-chip:hover { border-color: var(--muted); }
+.ff-status { color: var(--muted); font-size: .82rem; margin-top: .8rem; }
+.ff-status .warn { color: var(--ff-okay); font-weight: 700; }
+.ff-status button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+
+/* Liste */
+#overview > * + * { margin-top: 1.4rem; }
+.ff-group, #world { padding: .5rem 1.4rem 1rem; }
+.ff-group h2, #world h2 {
+  font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase;
+  font-size: 1.35rem; letter-spacing: .02em; padding: .8rem 0 .3rem;
+}
+.ff-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  width: 100%; text-align: left; font: inherit; color: inherit; text-decoration: none;
+  background: none; border: 0; border-top: 1px solid var(--line); padding: .8rem 0; cursor: pointer;
+}
+.ff-group h2 + .ff-row { border-top: 0; }
+.ff-row:hover b { color: var(--accent); }
+.ff-name { display: flex; flex-direction: column; min-width: 0; }
+.ff-name b { font-size: 1.05rem; }
+.ff-name small { color: var(--muted); font-size: .82rem; }
+.ff-plus { font: 400 1.6rem/1 "Anton", Impact, sans-serif; color: var(--accent); }
+
+/* Bewertung als farbige Marke */
+.ff-tag {
+  flex: none; display: inline-flex; align-items: baseline; gap: .45rem;
+  border-radius: 999px; padding: .35rem .8rem; color: #fff; font-size: .85rem; min-width: 5.6rem; justify-content: space-between;
+}
+.ff-tag b { font-weight: 700; }
+.ff-tag span { font-variant-numeric: tabular-nums; opacity: .85; }
+.ff-tag.good { background: var(--ff-good); } .ff-tag.okay { background: var(--ff-okay); }
+.ff-tag.bad { background: var(--ff-bad); } .ff-tag.wet { background: var(--ff-wet); }
+.ff-tag.loading { background: var(--line); color: var(--muted); justify-content: center; }
+
+.ff-hint { color: var(--muted); font-size: .85rem; margin: .3rem 0 .6rem; }
+.ff-empty { padding: 1.2rem 1.4rem; color: var(--muted); }
+.ff-geo.open { background: rgba(43, 86, 66, .06); border-radius: 12px; }
+.ff-rocks { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding: 0 .6rem .9rem; }
+.ff-rocks p { width: 100%; font-weight: 700; font-size: .88rem; margin-bottom: .2rem; }
+
+/* Detail */
+.ff-back { display: inline-block; color: var(--chalk); font-weight: 700; text-decoration: none; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: .45rem .95rem; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ff-back:hover { border-color: var(--muted); }
+#detail > * + * { margin-top: 1rem; }
+.ff-card {
+  background: var(--bg-2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 1.6rem;
+}
+.ff-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.ff-head h2 { font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(2rem, 6vw, 3rem); line-height: 1; }
+.ff-meta { color: var(--muted); font-size: .9rem; margin-top: .4rem; }
+.ff-season { flex: none; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  border: 1.5px solid var(--line); color: var(--muted); border-radius: 999px; padding: .3rem .7rem; white-space: nowrap; }
+.ff-season.on { color: var(--ff-good); border-color: currentColor; }
+.ff-warn { margin-top: 1rem; background: rgba(168, 115, 15, .12); border-left: 4px solid var(--ff-okay); padding: .6rem .9rem; border-radius: 8px; font-size: .9rem; }
+.ff-best { margin-top: 1.1rem; }
+.ff-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; margin-top: .9rem; }
+.ff-day {
+  font: inherit; color: #fff; border: 0; border-radius: 12px; padding: .5rem .1rem .45rem; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: .05rem; min-width: 0;
+}
+.ff-day span { font-size: .72rem; opacity: .85; }
+.ff-day strong { font-size: .8rem; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ff-day .n { font-variant-numeric: tabular-nums; }
+.ff-day.good { background: var(--ff-good); } .ff-day.okay { background: var(--ff-okay); }
+.ff-day.bad { background: var(--ff-bad); } .ff-day.wet { background: var(--ff-wet); }
+.ff-day.later { opacity: .75; }
+.ff-day[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 4px var(--chalk); opacity: 1; }
+.ff-daydetail { margin-top: 1.2rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.ff-daydetail h3 { font-size: 1rem; }
+.ff-daydetail .why { color: var(--muted); font-size: .92rem; margin-top: .3rem; }
+.hours-wrap { overflow-x: auto; }
+.hours { --cols: 12; display: grid; grid-template-columns: 2.6rem repeat(var(--cols), minmax(1.5rem, 1fr)); gap: 2px 3px; margin-top: 1rem; align-items: end; }
+.hours .lab { font-size: .68rem; color: var(--muted); text-align: right; padding-right: .3rem; }
+.hours .v { font-size: .72rem; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hours .h { color: var(--muted); }
+.hbar { height: 76px; display: flex; align-items: flex-end; border-bottom: 1px solid var(--line); }
+.hbar i { display: block; width: 100%; border-radius: 3px 3px 0 0; min-height: 2px; }
+.hbar i.good { background: var(--ff-good); } .hbar i.okay { background: var(--ff-okay); }
+.hbar i.bad { background: var(--ff-bad); } .hbar i.wet { background: var(--ff-wet); }
+.hbar.win i { box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 3px var(--chalk); }
+.hours .rain { color: var(--ff-wet); font-weight: 700; }
+.ff-tools { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .9rem; font-weight: 700; }
+.ff-tools select { font: inherit; font-weight: 500; margin-left: .4rem; padding: .35rem .6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--solid); color: var(--chalk); }
+
+.ff-credit { color: var(--muted); font-size: .8rem; background: var(--bg-2); display: inline-block; padding: .35rem .8rem; border-radius: 999px; }
+.ff-credit a { color: inherit; }
+
+/* Erklärseite */
+.ff-sec { padding: 1.6rem; }
+.ff-sec + .ff-sec { margin-top: 1.4rem; }
+.ff-sec h2 { font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.05; margin-bottom: .8rem; }
+.prose { display: flex; flex-direction: column; gap: .8rem; max-width: 68ch; }
+.prose ul { padding-left: 1.2rem; display: flex; flex-direction: column; gap: .45rem; }
+.prose a { color: var(--accent); }
+.tablewrap { overflow-x: auto; margin-top: .4rem; }
+.tablewrap table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.tablewrap th, .tablewrap td { text-align: left; padding: .55rem .7rem .55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tablewrap th { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+@media (max-width: 700px) {
+  .ff-card, .ff-sec { padding: 1.2rem; }
+  .ff-group, #world { padding: .4rem 1.1rem .8rem; }
+  .ff-strip { gap: .2rem; }
+  .ff-day strong { font-size: .66rem; }
+  .ff-head { flex-direction: column; }
+}

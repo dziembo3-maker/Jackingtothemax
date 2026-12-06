@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Is an O-Grade? About the O-Grader</title>
+  <meta name="description" content="What Adam Ondra's O-grades are, how the Wide Boyz scale works, how the O-Grader works out each climb, and where the data comes from.">
+  <link rel="canonical" href="https://jackingtothemax.com/ograder/about">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jackingtothemax.com/ograder/about">
+  <meta property="og:title" content="What is an O-grade?">
+  <meta property="og:description" content="What Adam Ondra's O-grades are, how the Wide Boyz scale works, how the O-Grader works out each climb, and where the data comes from.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JTTM">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/ograder/ograder.css?v=1">
+  <script>
+    window.PAGE_T = {
+      en: {
+        eyebrow: "O-Grader",
+        tab_log: "Logbook", tab_est: "Estimator", tab_about: "About",
+        title_html: "What is an <span class='accent'>O-grade</span>?",
+        lead: "Where the scale comes from, how this site grades each climb, and where the data comes from.",
+        what_h: "What an O-grade is",
+        what_1: "The O stands for Ondra. Tom Randall and Pete Whittaker of the Wide Boyz came up with it as a joke when Adam Ondra visited their training cellar: stop asking how hard a climb is, and ask how hard it is for him. Anything he flashes is O0. Anything he does in one session is O1. Two sessions is O2, and so on.",
+        what_2: "Ondra liked it but thought O0 covered too much, from approach scrambles to limit onsights. So he extended the scale downward with minus grades for warm-ups, and added a plus or minus suffix for whether the ascent was a fight or casual. He then graded a few of his own climbs, which are the examples in the table.",
+        what_3: "The suffix is not a range. O-1+ reads as \"O minus one, plus\": a regular warm-up at the hard end of that step. O-1- would be the easy end.",
+        th_o: "O-grade", th_means: "What it means for him", th_ex: "His examples",
+        how_h: "How this site grades a climb",
+        how_1: "The <a href=\"./\">logbook page</a> covers climbs he has done (<span id=\"stat\"></span>). Each result carries a badge saying how solid it is:",
+        how_l1: "<b>Ondra-stated.</b> He gave this O-grade himself.",
+        how_l2: "<b>Recorded.</b> The style, try count or session count is documented. An onsight or flash is O0 or lower, with the exact step taken from his own scale for that grade. A second-go send is O1-. A known session count is that number.",
+        how_l3: "<b>Logbook comment.</b> A day count parsed from his own comment on the ascent, so occasionally wrong.",
+        how_l4: "<b>Estimated.</b> He redpointed it, but nobody wrote down how many sessions it took. The site uses his typical session count for a redpoint at that grade.",
+        how_2: "The <a href=\"estimate\">estimator</a> is for climbs he hasn't done. It takes a grade and combines his first-try rate at that grade with his typical redpoint session count. Terrain shifts the grade before the lookup: his style counts as one grade easier, anti-style as two grades harder, and offwidth as five grades harder. Boulder and trad estimates are rougher, because his logged boulders lean toward his own first ascents and he has only nine recorded trad ascents.",
+        data_h: "Where the data comes from",
+        data_l1: "<b>Routes, boulders and ascent style:</b> his 8a.nu logbook, cross-checked against the list of routes he publishes at <a href=\"https://www.adamondra.com/list-of-routes\" rel=\"noopener\">adamondra.com</a>.",
+        data_l2: "<b>Session counts and trad ascents:</b> <a href=\"https://climbing-history.org/climber/467/adam-ondra\" rel=\"noopener\">climbing-history.org</a> and his own logbook comments.",
+        data_l3: "<b>First-try rates by grade:</b> his 8a.nu scorecard statistics.",
+        data_l4: "<b>Stated O-grades:</b> his own post about the scale, plus the Wide Boyz' original definition.",
+        data_1: "The main snapshot was collected on 12 and 13 November 2026. Newer ascents listed on climbing-history.org are added automatically, usually within a day, and are marked as new.",
+        lim_h: "Limits",
+        lim_l1: "8a.nu records style, not sessions. Session counts exist mostly for hard or notable ascents, so the model leans on a small sample at 9b and above.",
+        lim_l2: "A one-session send gets O1 whether it took two tries or twenty.",
+        lim_l3: "Ascents from his childhood are graded on the same scale. An 8a he redpointed at ten probably took longer than O1 suggests.",
+        lim_l4: "This is a joke taken seriously, not a ranking of anyone's climbing. The site is unofficial and not affiliated with Adam Ondra, the Wide Boyz, 8a.nu or climbing-history.org.",
+        disclaimer: "Unofficial. Not affiliated with Adam Ondra. Built by Jack Vermaak."
+      },
+      de: {
+        eyebrow: "O-Grader",
+        tab_log: "Logbuch", tab_est: "Schätzer", tab_about: "Erklärung",
+        title_html: "Was ist ein <span class='accent'>O-Grad</span>?",
+        lead: "Woher die Skala kommt, wie diese Seite jede Route bewertet und woher die Daten stammen.",
+        what_h: "Was ein O-Grad ist",
+        what_1: "Das O steht für Ondra. Tom Randall und Pete Whittaker von den Wide Boyz haben sich das als Witz ausgedacht, als Adam Ondra ihren Trainingskeller besucht hat: Frag nicht, wie schwer eine Route ist, sondern wie schwer sie für ihn ist. Alles, was er flasht, ist O0. Alles, was er in einer Session schafft, ist O1. Zwei Sessions sind O2 und so weiter.",
+        what_2: "Ondra fand das gut, aber O0 war ihm zu breit: vom Zustiegsgekraxel bis zum Onsight am Limit. Also hat er die Skala nach unten erweitert, mit Minus-Graden fürs Aufwärmen, und ein Plus oder Minus dahinter ergänzt, je nachdem ob die Begehung ein Kampf war oder locker. Danach hat er ein paar seiner eigenen Routen bewertet. Das sind die Beispiele in der Tabelle.",
+        what_3: "Der Zusatz ist keine Spanne. O-1+ liest man als „O minus eins, plus“: normales Aufwärmen am oberen Ende dieser Stufe. O-1- wäre das untere Ende.",
+        th_o: "O-Grad", th_means: "Was das für ihn heißt", th_ex: "Seine Beispiele",
+        how_h: "Wie diese Seite eine Route bewertet",
+        how_1: "Die <a href=\"./\">Logbuch-Seite</a> zeigt Routen, die er geklettert ist (<span id=\"stat\"></span>). Jedes Ergebnis trägt ein Etikett, wie belastbar es ist:",
+        how_l1: "<b>Von Ondra selbst.</b> Diesen O-Grad hat er selbst vergeben.",
+        how_l2: "<b>Belegt.</b> Stil, Zahl der Versuche oder Zahl der Sessions ist dokumentiert. Ein Onsight oder Flash ist O0 oder darunter, die genaue Stufe kommt aus seiner eigenen Skala für diesen Grad. Ein Durchstieg im zweiten Versuch ist O1-. Eine bekannte Zahl an Sessions ist genau diese Zahl.",
+        how_l3: "<b>Logbuch-Kommentar.</b> Eine Zahl an Tagen aus seinem eigenen Kommentar zur Begehung herausgelesen, daher gelegentlich falsch.",
+        how_l4: "<b>Geschätzt.</b> Er hat sie rotpunkt geklettert, aber niemand hat aufgeschrieben, wie viele Sessions es waren. Dann nimmt die Seite seine typische Zahl an Sessions für einen Rotpunkt in diesem Grad.",
+        how_2: "Der <a href=\"estimate\">Schätzer</a> ist für Routen, die er noch nicht geklettert ist. Er nimmt einen Grad und verbindet seine Quote im ersten Versuch in diesem Grad mit seiner typischen Zahl an Sessions für einen Rotpunkt. Das Gelände verschiebt den Grad vorher: Sein Stil zählt einen Grad leichter, das Gegenteil seines Stils zwei Grade schwerer und Offwidth fünf Grade schwerer. Bei Bouldern und Trad ist die Schätzung gröber, weil seine eingetragenen Boulder vor allem eigene Erstbegehungen sind und er nur neun Trad-Begehungen belegt hat.",
+        data_h: "Woher die Daten kommen",
+        data_l1: "<b>Routen, Boulder und Begehungsstil:</b> sein 8a.nu-Logbuch, abgeglichen mit der Routenliste, die er auf <a href=\"https://www.adamondra.com/list-of-routes\" rel=\"noopener\">adamondra.com</a> veröffentlicht.",
+        data_l2: "<b>Zahl der Sessions und Trad-Begehungen:</b> <a href=\"https://climbing-history.org/climber/467/adam-ondra\" rel=\"noopener\">climbing-history.org</a> und seine eigenen Kommentare im Logbuch.",
+        data_l3: "<b>Quote im ersten Versuch nach Grad:</b> seine Statistik auf 8a.nu.",
+        data_l4: "<b>Selbst vergebene O-Grade:</b> sein eigener Beitrag über die Skala und die ursprüngliche Definition der Wide Boyz.",
+        data_1: "Der Grundstock wurde am 12. und 13. November 2026 gesammelt. Neuere Begehungen von climbing-history.org kommen automatisch dazu, meist innerhalb eines Tages, und sind als neu markiert.",
+        lim_h: "Grenzen",
+        lim_l1: "8a.nu speichert den Stil, nicht die Sessions. Zahlen zu Sessions gibt es vor allem für schwere oder bekannte Begehungen, ab 9b stützt sich das Modell also auf wenige Fälle.",
+        lim_l2: "Ein Durchstieg in einer Session bekommt O1, egal ob es zwei Versuche waren oder zwanzig.",
+        lim_l3: "Begehungen aus seiner Kindheit werden auf derselben Skala bewertet. Eine 8a, die er mit zehn rotpunkt geklettert ist, hat wahrscheinlich länger gedauert, als O1 vermuten lässt.",
+        lim_l4: "Das ist ein ernst genommener Witz, keine Rangliste über irgendwessen Klettern. Die Seite ist inoffiziell und hat keine Verbindung zu Adam Ondra, den Wide Boyz, 8a.nu oder climbing-history.org.",
+        disclaimer: "Inoffiziell. Keine Verbindung zu Adam Ondra. Gebaut von Jack Vermaak."
+      }
+    };
+  </script>
+</head>
+<body data-bg="rock">
+  <header class="page-head veil">
+    <p class="eyebrow" data-i18n="eyebrow">O-Grader</p>
+    <h1 class="display" data-i18n-html="title_html">What is an <span class="accent">O-grade</span>?</h1>
+    <p class="lead" data-i18n="lead"></p>
+    <nav class="og-tabs glass" aria-label="O-Grader">
+      <a href="./" data-i18n="tab_log">Logbook</a>
+      <a href="estimate" data-i18n="tab_est">Estimator</a>
+      <a href="about" aria-current="page" data-i18n="tab_about">About</a>
+    </nav>
+  </header>
+
+  <main class="section og-wrap">
+    <section class="og-sec glass" aria-labelledby="h-what">
+      <h2 id="h-what" data-i18n="what_h">What an O-grade is</h2>
+      <div class="prose">
+        <p data-i18n="what_1"></p>
+        <p data-i18n="what_2"></p>
+        <p data-i18n="what_3"></p>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th data-i18n="th_o">O-grade</th><th data-i18n="th_means">What it means for him</th><th data-i18n="th_ex">His examples</th></tr></thead>
+        <tbody id="scale"></tbody>
+      </table></div>
+    </section>
+
+    <section class="og-sec glass" aria-labelledby="h-how">
+      <h2 id="h-how" data-i18n="how_h">How this site grades a climb</h2>
+      <div class="prose">
+        <p data-i18n-html="how_1"></p>
+        <ul>
+          <li data-i18n-html="how_l1"></li>
+          <li data-i18n-html="how_l2"></li>
+          <li data-i18n-html="how_l3"></li>
+          <li data-i18n-html="how_l4"></li>
+        </ul>
+        <p data-i18n-html="how_2"></p>
+      </div>
+    </section>
+
+    <section class="og-sec glass" aria-labelledby="h-data">
+      <h2 id="h-data" data-i18n="data_h">Where the data comes from</h2>
+      <div class="prose">
+        <ul>
+          <li data-i18n-html="data_l1"></li>
+          <li data-i18n-html="data_l2"></li>
+          <li data-i18n-html="data_l3"></li>
+          <li data-i18n-html="data_l4"></li>
+        </ul>
+        <p data-i18n="data_1"></p>
+      </div>
+    </section>
+
+    <section class="og-sec glass" aria-labelledby="h-limits">
+      <h2 id="h-limits" data-i18n="lim_h">Limits</h2>
+      <div class="prose">
+        <ul>
+          <li data-i18n="lim_l1"></li>
+          <li data-i18n="lim_l2"></li>
+          <li data-i18n="lim_l3"></li>
+          <li data-i18n="lim_l4"></li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="og-note" data-i18n="disclaimer"></p>
+  </main>
+
+  <script src="/ograder/data.js"></script>
+  <script src="/assets/site.js"></script>
+  <script src="/ograder/ograder.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,479 @@
+// =========================================================
+// Friction Forecast – Seite mit Liste, Suche und Detailansicht.
+// Rechenmodell (score.js), Gebiete (areas.js) und Wetterabfrage (openmeteo.js)
+// stammen aus Jacks Friction Forecast und sind unverändert.
+// Neu hier: Suche nach beliebigen Orten weltweit (Open-Meteo Geocoding),
+// eigene Orte mit gewählter Gesteinsart, Deutsch/Englisch, Design der Seite.
+// =========================================================
+import { AREAS, COUNTRIES, countryKey, inSeason, AREAS_DE, COUNTRY_DE } from './areas.js';
+import { fetchForecast, PAST_DAYS } from './openmeteo.js';
+import { buildForecast, ROCK, WINDOW_HOURS } from './score.js';
+
+// Unbekanntes Gestein: neutrales Modell (Standardwerte, mittleres Trocknen, kein Nass-Stopp)
+ROCK.unknown = { dryRate: 0.2, soakHours: 6, wetStops: false, profile: {} };
+
+const CACHE_KEY = 'ff:v1';
+const PLACES_KEY = 'ff:places';
+const COUNTRY_KEY = 'ff:country';
+const FRESH_MS = 60 * 60 * 1000;      // Vorhersage eine Stunde wiederverwenden
+const STALE_MS = 12 * 60 * 60 * 1000; // ab 12 Stunden als veraltet markieren
+const ROCKS = ['sandstone', 'gneiss', 'granite', 'basalt', 'unknown'];
+
+const T = {
+  en: {
+    rating: { good: 'Good', okay: 'Okay', bad: 'Bad', wet: 'Wet' },
+    rock: { sandstone: 'sandstone', gneiss: 'gneiss', granite: 'granite', basalt: 'basalt', unknown: 'rock unknown' },
+    rockBtn: { sandstone: 'Sandstone', gneiss: 'Gneiss', granite: 'Granite', basalt: 'Basalt', unknown: 'Not sure' },
+    today: 'Today', mine: 'My places', all: 'All',
+    updated: (a) => `Updated ${a}`, refresh: 'Refresh', loading: 'Loading the forecast…', refreshing: 'Refreshing…',
+    offline: 'Offline: showing the last forecast', stale: 'This forecast is out of date',
+    none: 'No forecast available.',
+    noneLong: 'Could not reach the weather service, and there is no saved forecast on this device yet. Try again with signal.',
+    ago: (m) => (m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`),
+    world: 'Anywhere else', worldHint: 'Not in the list? Pick any place and tell us the rock.',
+    searching: 'Searching…', noHits: 'No place found with that name.', geoFail: 'The place search is not reachable right now.',
+    whichRock: 'Which rock is it?', unknownHint: 'Rock type unknown: this uses a neutral model, so the forecast is less accurate.',
+    noMatch: 'No area matches your search.',
+    back: '← All areas', localTime: (t) => `local time ${t}`,
+    inSeason: 'In season', offSeason: 'Off season', usually: (s) => `Usually climbed ${s}`,
+    best: (d, w, r, s) => `Best this week: <strong>${d}</strong>, ${w} (${r}, ${s})`,
+    wetWeek: 'Wet all week. Sandstone is weaker when wet.', noWindow: 'No good window this week.',
+    dayWet: (d) => `${d}: wet`, dayNone: (d) => `${d}: no window`,
+    dayHead: (d, r, w, s) => `${d}: ${r}, best window ${w} (score ${s})`,
+    whyWet: 'Sandstone is weaker when wet. Give it time to dry: rain soaks in and the rock stays fragile for about a day after the surface looks dry.',
+    whyRain: 'Rain through the scored hours.', whyZero: 'Nothing scores above zero.',
+    whyWin: (t, rt, h, w) => `In the window: about ${t} °C air (rock ${rt} °C in the sun), ${h} % humidity, wind ${w} km/h.`,
+    wetSkip: ' Some hours count as wet; the window skips them.', damp: ' The rock may be damp in some hours, which cuts their score.',
+    gusts: 'Gusts of 50 km/h or more in some hours: weigh down your pads.',
+    lab: { score: 'score', rh: 'RH %', rain: 'rain' },
+    hoursAria: (a, b) => `Hourly scores from ${a}:00 to ${b}:00`,
+    customNote: 'Your own place: scored 08:00–20:00 local time. There is no season for it.',
+    changeRock: 'Rock', remove: 'Remove place',
+    next7: (n) => `${n}, next 7 days`,
+    locale: 'en-GB',
+  },
+  de: {
+    rating: { good: 'Top', okay: 'Okay', bad: 'Schlecht', wet: 'Nass' },
+    rock: { sandstone: 'Sandstein', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', unknown: 'Gestein unbekannt' },
+    rockBtn: { sandstone: 'Sandstein', gneiss: 'Gneis', granite: 'Granit', basalt: 'Basalt', unknown: 'Weiß nicht' },
+    today: 'Heute', mine: 'Meine Orte', all: 'Alle',
+    updated: (a) => `Aktualisiert ${a}`, refresh: 'Neu laden', loading: 'Vorhersage wird geladen…', refreshing: 'Wird neu geladen…',
+    offline: 'Offline: letzte gespeicherte Vorhersage', stale: 'Diese Vorhersage ist veraltet',
+    none: 'Keine Vorhersage verfügbar.',
+    noneLong: 'Der Wetterdienst ist nicht erreichbar, und auf diesem Gerät ist noch keine Vorhersage gespeichert. Versuch es mit Empfang nochmal.',
+    ago: (m) => (m < 1 ? 'gerade eben' : m < 60 ? `vor ${m} Min.` : m < 2880 ? `vor ${Math.round(m / 60)} Std.` : `vor ${Math.round(m / 1440)} Tagen`),
+    world: 'Woanders', worldHint: 'Nicht in der Liste? Wähl irgendeinen Ort und sag uns, welches Gestein es ist.',
+    searching: 'Suche läuft…', noHits: 'Kein Ort mit diesem Namen gefunden.', geoFail: 'Die Ortssuche ist gerade nicht erreichbar.',
+    whichRock: 'Welches Gestein ist es?', unknownHint: 'Gestein unbekannt: Hier rechnet ein neutrales Modell, die Vorhersage ist also ungenauer.',
+    noMatch: 'Kein Gebiet passt zu deiner Suche.',
+    back: '← Alle Gebiete', localTime: (t) => `Ortszeit ${t}`,
+    inSeason: 'Saison', offSeason: 'Keine Saison', usually: (s) => `Meist geklettert: ${s}`,
+    best: (d, w, r, s) => `Beste Zeit diese Woche: <strong>${d}</strong>, ${w} (${r}, ${s})`,
+    wetWeek: 'Die ganze Woche nass. Nasser Sandstein ist weicher.', noWindow: 'Diese Woche kein gutes Fenster.',
+    dayWet: (d) => `${d}: nass`, dayNone: (d) => `${d}: kein Fenster`,
+    dayHead: (d, r, w, s) => `${d}: ${r}, bestes Fenster ${w} (Wert ${s})`,
+    whyWet: 'Nasser Sandstein ist weicher. Gib ihm Zeit zum Trocknen: Regen zieht ein, und der Fels bleibt noch etwa einen Tag brüchig, nachdem die Oberfläche trocken aussieht.',
+    whyRain: 'Regen in den bewerteten Stunden.', whyZero: 'Keine Stunde kommt über null.',
+    whyWin: (t, rt, h, w) => `Im Fenster: etwa ${t} °C Luft (Fels ${rt} °C in der Sonne), ${h} % Luftfeuchte, Wind ${w} km/h.`,
+    wetSkip: ' Einige Stunden gelten als nass, das Fenster lässt sie aus.', damp: ' Der Fels kann in manchen Stunden feucht sein, das senkt ihren Wert.',
+    gusts: 'Böen von 50 km/h oder mehr in manchen Stunden: Crashpads beschweren.',
+    lab: { score: 'Wert', rh: 'LF %', rain: 'Regen' },
+    hoursAria: (a, b) => `Werte pro Stunde von ${a} bis ${b} Uhr`,
+    customNote: 'Dein eigener Ort: bewertet von 8 bis 20 Uhr Ortszeit. Eine Saison gibt es dafür nicht.',
+    changeRock: 'Gestein', remove: 'Ort entfernen',
+    next7: (n) => `${n}, nächste 7 Tage`,
+    locale: 'de-DE',
+  },
+};
+const lang = () => (window.JTTM && T[window.JTTM.lang] ? window.JTTM.lang : 'en');
+const X = () => T[lang()];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+// ---------- Texte je Sprache ----------
+const countryName = (c) => (lang() === 'de' ? COUNTRY_DE[c] || c : c);
+function areaText(a, k) {
+  if (lang() === 'de' && AREAS_DE[a.id] && AREAS_DE[a.id][k] !== undefined) return AREAS_DE[a.id][k];
+  return a[k];
+}
+function weekday(date, i) {
+  if (i === 0) return X().today;
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(X().locale, { weekday: 'short', timeZone: 'UTC' });
+}
+function longDay(date, i) {
+  const d = new Date(`${date}T12:00:00Z`).toLocaleDateString(X().locale, { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return i === 0 ? `${X().today}, ${d}` : d;
+}
+function localTime(tz) {
+  try { return new Date().toLocaleTimeString(X().locale, { timeZone: tz, hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
+}
+const hasWindow = (day) => day.rating !== 'wet' && day.score > 0;
+
+// ---------- Speicher ----------
+function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privat oder voll */ } }
+
+let places = (readJSON(PLACES_KEY) || []).filter((p) => p && p.id && ROCKS.includes(p.rock));
+const savePlaces = () => writeJSON(PLACES_KEY, places);
+const placeCacheKey = (p) => `ff:pc:${p.id}`;
+
+// Gebiete aus Jacks Liste: ein Abruf für alle, eine Stunde gültig
+async function loadCurated(force) {
+  const c = readJSON(CACHE_KEY);
+  const cached = c && Array.isArray(c.raw) && c.raw.length === AREAS.length ? c : null;
+  if (!force && cached && Date.now() - cached.fetchedAt < FRESH_MS) return { ...cached, offline: false };
+  try {
+    const raw = await fetchForecast(AREAS);
+    const fresh = { raw, fetchedAt: Date.now() };
+    writeJSON(CACHE_KEY, fresh);
+    return { ...fresh, offline: false };
+  } catch (err) {
+    console.warn('Forecast fetch failed', err);
+    return cached ? { ...cached, offline: true } : null;
+  }
+}
+// Eigene Orte: je Ort ein Abruf, ebenfalls eine Stunde gültig
+async function loadPlace(p, force) {
+  const c = readJSON(placeCacheKey(p));
+  const cached = c && Array.isArray(c.raw) && c.raw.length === 1 ? c : null;
+  if (!force && cached && Date.now() - cached.fetchedAt < FRESH_MS) return { ...cached, offline: false };
+  try {
+    const raw = await fetchForecast([p]);
+    const fresh = { raw, fetchedAt: Date.now() };
+    writeJSON(placeCacheKey(p), fresh);
+    return { ...fresh, offline: false };
+  } catch (err) {
+    console.warn('Forecast fetch failed', err);
+    return cached ? { ...cached, offline: true } : null;
+  }
+}
+
+// ---------- Zustand ----------
+let curated = null;      // { forecast, info }
+const own = new Map();   // id -> { area, info }
+let query = '';
+let country = 'all';
+
+function allAreas() {
+  const list = [];
+  places.forEach((p) => { const o = own.get(p.id); list.push(o ? o.area : { ...p, days: null }); });
+  (curated ? curated.forecast.areas : AREAS.map((a) => ({ ...a, days: null }))).forEach((a) => list.push(a));
+  return list;
+}
+const findArea = (id) => allAreas().find((a) => a.id === id);
+
+// ---------- Kleine Bausteine ----------
+function ratingTag(day, big) {
+  if (!day) return `<span class="ff-tag loading${big ? ' big' : ''}">…</span>`;
+  return `<span class="ff-tag ${day.rating}${big ? ' big' : ''}"><b>${X().rating[day.rating]}</b><span>${day.score}</span></span>`;
+}
+function rockLabel(a) { return X().rock[a.rock] || a.rock; }
+function subLine(a) {
+  const parts = [areaText(a, 'place'), countryName(a.country)].filter(Boolean);
+  return `${esc(parts.join(', '))} · ${esc(rockLabel(a))}`;
+}
+
+// ---------- Liste ----------
+function matches(a) {
+  if (!query) return true;
+  const q = norm(query);
+  return [a.name, a.place, areaText(a, 'place'), a.country, countryName(a.country)].some((s) => norm(s).includes(q));
+}
+function row(a) {
+  const today = a.days ? a.days[0] : null;
+  return `<a class="ff-row" href="#${esc(a.id)}">
+    <span class="ff-name"><b>${esc(a.name)}</b><small>${subLine(a)}</small></span>
+    ${ratingTag(today)}
+  </a>`;
+}
+function renderList() {
+  const x = X();
+  const mine = allAreas().filter((a) => a.custom && matches(a));
+  const groups = [];
+  if (mine.length) groups.push({ title: x.mine, rows: mine });
+  COUNTRIES.forEach((c) => {
+    if (country !== 'all' && c.key !== country && !query) return;
+    const rows = allAreas().filter((a) => !a.custom && a.country === c.name && matches(a));
+    if (rows.length) groups.push({ title: countryName(c.name), rows });
+  });
+  $('#list').innerHTML = groups.length
+    ? groups.map((g) => `<section class="ff-group"><h2>${esc(g.title)}</h2>${g.rows.map(row).join('')}</section>`).join('')
+    : `<p class="ff-empty">${esc(x.noMatch)}</p>`;
+}
+
+function renderFilters() {
+  const x = X();
+  const chip = (key, name, n) =>
+    `<button type="button" class="ff-chip" data-country="${key}" aria-pressed="${key === country}">${esc(name)}<span>${n}</span></button>`;
+  $('#filters').innerHTML = chip('all', x.all, AREAS.length) + COUNTRIES.map((c) => chip(c.key, countryName(c.name), c.count)).join('');
+}
+function initialCountry() {
+  const known = (k) => k && COUNTRIES.some((c) => c.key === k);
+  const fromUrl = new URLSearchParams(location.search).get('country');
+  if (known(fromUrl)) return fromUrl;
+  const saved = readJSON(COUNTRY_KEY);
+  return known(saved) ? saved : 'all';
+}
+function setCountry(key) {
+  country = key;
+  const url = new URL(location.href);
+  if (key === 'all') url.searchParams.delete('country'); else url.searchParams.set('country', key);
+  history.replaceState(null, '', url);
+  writeJSON(COUNTRY_KEY, key);
+  renderFilters();
+  renderList();
+}
+
+function renderStatus() {
+  const x = X();
+  if (!curated) return;
+  const info = curated.info;
+  const age = Date.now() - info.fetchedAt;
+  const parts = [esc(x.updated(x.ago(Math.round(age / 60000))))];
+  if (info.offline) parts.push(`<span class="warn">${esc(x.offline)}</span>`);
+  if (age > STALE_MS) parts.push(`<span class="warn">${esc(x.stale)}</span>`);
+  parts.push(`<button type="button" id="refresh">${esc(x.refresh)}</button>`);
+  $('#status').innerHTML = parts.join(' · ');
+}
+
+// ---------- Suche weltweit (Open-Meteo Geocoding) ----------
+let geoTimer = 0;
+let geoSeq = 0;
+let geoHits = [];
+let geoPicked = -1;
+function renderGeo(state) {
+  const x = X();
+  const box = $('#world');
+  if (query.trim().length < 3) { box.hidden = true; return; }
+  box.hidden = false;
+  let body = '';
+  if (state === 'loading') body = `<p class="ff-hint">${esc(x.searching)}</p>`;
+  else if (state === 'fail') body = `<p class="ff-hint">${esc(x.geoFail)}</p>`;
+  else if (!geoHits.length) body = `<p class="ff-hint">${esc(x.noHits)}</p>`;
+  else {
+    body = geoHits.map((g, i) => {
+      const sub = [g.admin1, g.country].filter(Boolean).join(', ');
+      const picker = i === geoPicked
+        ? `<div class="ff-rocks"><p>${esc(x.whichRock)}</p>${ROCKS.map((r) => `<button type="button" class="ff-chip" data-rock="${r}" data-i="${i}">${esc(x.rockBtn[r])}</button>`).join('')}</div>`
+        : '';
+      return `<div class="ff-geo${i === geoPicked ? ' open' : ''}"><button type="button" class="ff-row" data-geo="${i}">
+        <span class="ff-name"><b>${esc(g.name)}</b><small>${esc(sub)}</small></span><span class="ff-plus">+</span></button>${picker}</div>`;
+    }).join('');
+  }
+  box.innerHTML = `<h2>${esc(x.world)}</h2><p class="ff-hint">${esc(x.worldHint)}</p>${body}`;
+}
+function searchWorld() {
+  clearTimeout(geoTimer);
+  geoPicked = -1;
+  if (query.trim().length < 3) { geoHits = []; renderGeo(); return; }
+  renderGeo('loading');
+  const seq = ++geoSeq;
+  geoTimer = setTimeout(async () => {
+    try {
+      const q = new URLSearchParams({ name: query.trim(), count: '6', language: lang(), format: 'json' });
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${q}`);
+      if (!res.ok) throw new Error(res.status);
+      const j = await res.json();
+      if (seq !== geoSeq) return;
+      geoHits = (j.results || []).filter((g) => g.timezone);
+      renderGeo();
+    } catch {
+      if (seq === geoSeq) renderGeo('fail');
+    }
+  }, 350);
+}
+function addPlace(g, rock) {
+  const id = `p-${g.latitude.toFixed(3)}_${g.longitude.toFixed(3)}`.replace(/\./g, '-');
+  const p = {
+    id, custom: true, name: g.name, place: g.admin1 || '', country: g.country || '',
+    lat: +g.latitude.toFixed(4), lon: +g.longitude.toFixed(4), tz: g.timezone, rock, hours: [8, 20],
+  };
+  places = places.filter((q) => q.id !== id);
+  places.unshift(p);
+  savePlaces();
+  query = '';
+  $('#q').value = '';
+  geoHits = [];
+  renderGeo();
+  location.hash = id;
+  refreshPlace(p);
+}
+
+// ---------- Detailansicht ----------
+let detailDay = 0;
+function bestDay(area) {
+  let best = null;
+  area.days.forEach((d, i) => { if (hasWindow(d) && (!best || d.score > best.d.score)) best = { d, i }; });
+  return best;
+}
+function dayDetail(area, i) {
+  const x = X();
+  const day = area.days[i];
+  const hrs = day.hours;
+  const winStart = hasWindow(day) ? Number(day.window.slice(0, 2)) : -1;
+  const inWin = (h) => h.hour >= winStart && h.hour < winStart + WINDOW_HOURS;
+  const cls = (h) => (h.wet && area.rock === 'sandstone' ? 'wet' : h.score >= 70 ? 'good' : h.score >= 45 ? 'okay' : 'bad');
+  let head;
+  let why;
+  if (day.rating === 'wet') {
+    head = x.dayWet(longDay(day.date, i));
+    why = x.whyWet;
+  } else if (!hasWindow(day)) {
+    head = x.dayNone(longDay(day.date, i));
+    why = hrs.some((h) => h.rain) ? x.whyRain : x.whyZero;
+  } else {
+    head = x.dayHead(longDay(day.date, i), x.rating[day.rating].toLowerCase(), day.window, day.score);
+    const w = hrs.filter(inWin);
+    const avg = (k) => Math.round(w.reduce((s, h) => s + h[k], 0) / w.length);
+    why = x.whyWin(avg('temp'), avg('rockTemp'), avg('humidity'), avg('wind'));
+    if (area.rock === 'sandstone' && hrs.some((h) => h.wet)) why += x.wetSkip;
+    else if (hrs.some((h) => h.wet)) why += x.damp;
+  }
+  const rowH = (label, f, extra = () => '') =>
+    `<span class="lab">${label}</span>${hrs.map((h) => `<span class="v ${extra(h)}">${f(h)}</span>`).join('')}`;
+  const gusty = hrs.some((h) => h.gusts >= 50);
+  return `<h3>${esc(head)}</h3><p class="why">${esc(why)}</p>
+    <div class="hours-wrap"><div class="hours" style="--cols:${hrs.length}" role="img" aria-label="${esc(x.hoursAria(hrs[0].hour, hrs[hrs.length - 1].hour + 1))}">
+      <span class="lab">${x.lab.score}</span>${hrs.map((h) => `<span class="hbar${inWin(h) ? ' win' : ''}" title="${h.hour}:00 · ${h.score}"><i class="${cls(h)}" style="height:${Math.max(h.score, 2)}%"></i></span>`).join('')}
+      ${rowH('', (h) => String(h.hour).padStart(2, '0'), () => 'h')}
+      ${rowH('°C', (h) => h.temp)}
+      ${rowH(x.lab.rh, (h) => h.humidity)}
+      ${rowH('km/h', (h) => h.wind)}
+      ${rowH(x.lab.rain, (h) => (h.rain ? (h.precip >= 0.1 ? h.precip.toFixed(1) : '•') : ''), (h) => (h.rain ? 'rain' : ''))}
+    </div></div>
+    ${gusty ? `<p class="ff-hint">${esc(x.gusts)}</p>` : ''}`;
+}
+function renderDetail(id) {
+  const x = X();
+  const a = findArea(id);
+  if (!a) { location.hash = ''; return; }
+  const box = $('#detail');
+  const season = a.custom ? null : inSeason(a);
+  const badge = a.custom ? ''
+    : `<span class="ff-season${season ? ' on' : ''}" title="${esc(x.usually(areaText(a, 'seasonText')))}">${season ? x.inSeason : x.offSeason}</span>`;
+  let body;
+  if (!a.days) body = `<p class="ff-hint">${esc(x.loading)}</p>`;
+  else {
+    if (detailDay >= a.days.length) detailDay = 0;
+    const best = bestDay(a);
+    const bestLine = best && best.d.score >= 45
+      ? x.best(esc(longDay(best.d.date, best.i)), best.d.window, x.rating[best.d.rating].toLowerCase(), best.d.score)
+      : a.days.every((d) => d.rating === 'wet') ? esc(x.wetWeek) : esc(x.noWindow);
+    const pill = (d, i) => `<button type="button" class="ff-day ${d.rating}${i >= 4 ? ' later' : ''}" data-i="${i}" aria-pressed="${i === detailDay}"
+      aria-label="${esc(longDay(d.date, i))}: ${x.rating[d.rating]}, ${d.score}">
+      <span>${weekday(d.date, i)}</span><strong>${x.rating[d.rating]}</strong><span class="n">${d.score}</span></button>`;
+    body = `<p class="ff-best">${bestLine}</p>
+      <div class="ff-strip" role="group" aria-label="${esc(x.next7(a.name))}">${a.days.map(pill).join('')}</div>
+      <div class="ff-daydetail" aria-live="polite">${dayDetail(a, detailDay)}</div>`;
+  }
+  const note = a.custom ? x.customNote : areaText(a, 'note');
+  const tools = a.custom
+    ? `<div class="ff-tools"><label>${esc(x.changeRock)} <select id="rocksel">${ROCKS.map((r) => `<option value="${r}"${r === a.rock ? ' selected' : ''}>${esc(x.rockBtn[r])}</option>`).join('')}</select></label>
+       <button type="button" class="ff-chip" id="remove">${esc(x.remove)}</button></div>` : '';
+  box.innerHTML = `<p><a class="ff-back" href="#">${esc(x.back)}</a></p>
+    <div class="ff-card">
+      <div class="ff-head">
+        <div><h2>${esc(a.name)}</h2><p class="ff-meta">${subLine(a)} · ${esc(x.localTime(localTime(a.tz)))}</p></div>
+        ${badge}
+      </div>
+      ${a.rock === 'unknown' ? `<p class="ff-warn">${esc(x.unknownHint)}</p>` : ''}
+      ${body}
+      ${note ? `<p class="ff-hint">${esc(note)}</p>` : ''}
+      ${tools}
+    </div>`;
+}
+
+// ---------- Ansicht wechseln ----------
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const detail = !!id && !!findArea(id);
+  document.body.classList.toggle('ff-detail-open', detail);
+  $('#detail').hidden = !detail;
+  $('#overview').hidden = detail;
+  if (detail) { renderDetail(id); window.scrollTo(0, 0); } else { renderList(); }
+}
+function rerender() {
+  renderStatus();
+  renderFilters();
+  renderGeo();
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (id && findArea(id)) renderDetail(id); else renderList();
+}
+
+// ---------- Laden ----------
+async function refreshPlace(p, force = false) {
+  const info = await loadPlace(p, force);
+  if (info) {
+    try {
+      const f = buildForecast(info.raw, [p], PAST_DAYS);
+      own.set(p.id, { area: f.areas[0], info });
+    } catch (err) { console.error(err); localStorage.removeItem(placeCacheKey(p)); }
+  }
+  rerender();
+}
+async function start(force = false) {
+  const x = X();
+  $('#status').textContent = force ? x.refreshing : x.loading;
+  const info = await loadCurated(force);
+  if (!info) {
+    $('#status').textContent = x.none;
+    $('#list').insertAdjacentHTML('afterbegin', `<p class="ff-empty">${esc(x.noneLong)}</p>`);
+  } else {
+    try {
+      curated = { forecast: buildForecast(info.raw, AREAS, PAST_DAYS), info };
+    } catch (err) {
+      console.error(err);
+      $('#status').textContent = x.none;
+      try { localStorage.removeItem(CACHE_KEY); } catch { /* egal */ }
+    }
+  }
+  rerender();
+  places.forEach((p) => refreshPlace(p, force));
+}
+
+// ---------- Ereignisse ----------
+$('#q').addEventListener('input', (e) => { query = e.target.value; renderList(); searchWorld(); });
+$('#filters').addEventListener('click', (e) => { const b = e.target.closest('.ff-chip'); if (b) setCountry(b.dataset.country); });
+$('#status').addEventListener('click', (e) => { if (e.target.id === 'refresh') start(true); });
+$('#world').addEventListener('click', (e) => {
+  const r = e.target.closest('[data-rock]');
+  if (r) { addPlace(geoHits[+r.dataset.i], r.dataset.rock); return; }
+  const g = e.target.closest('[data-geo]');
+  if (g) { const i = +g.dataset.geo; geoPicked = geoPicked === i ? -1 : i; renderGeo(); }
+});
+$('#detail').addEventListener('click', (e) => {
+  const d = e.target.closest('.ff-day');
+  if (d) { detailDay = +d.dataset.i; renderDetail(decodeURIComponent(location.hash.slice(1))); return; }
+  if (e.target.id === 'remove') {
+    const id = decodeURIComponent(location.hash.slice(1));
+    places = places.filter((p) => p.id !== id);
+    own.delete(id);
+    try { localStorage.removeItem(`ff:pc:${id}`); } catch { /* egal */ }
+    savePlaces();
+    location.hash = '';
+  }
+});
+$('#detail').addEventListener('change', (e) => {
+  if (e.target.id !== 'rocksel') return;
+  const id = decodeURIComponent(location.hash.slice(1));
+  const p = places.find((q) => q.id === id);
+  if (!p) return;
+  p.rock = e.target.value;
+  savePlaces();
+  const o = own.get(id);
+  // Neue Gesteinsart: gespeicherte Wetterdaten neu bewerten, kein neuer Abruf nötig
+  if (o) {
+    const f = buildForecast(o.info.raw, [p], PAST_DAYS);
+    own.set(id, { area: f.areas[0], info: o.info });
+  }
+  renderDetail(id);
+});
+window.addEventListener('hashchange', () => { detailDay = 0; route(); });
+document.addEventListener('langchange', rerender);
+
+country = initialCountry();
+renderFilters();
+route();
+start();

@@ -8,14 +8,19 @@
 //   ADMIN_KEY         – frei gewähltes Passwort für die Verwaltung
 // =========================================================
 import { ALL_TAGS, ANGLE_KEYS, GRADES } from "../public/boulder/taxonomy.js";
+import { ograderLatest } from "./ograder.js";
 
 const COOKIE = "jttm_s";
 const NOINDEX = /^\/boulder\/(admin|join|new)/;
 const SESSION_DAYS = 400;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // O-Grader: neue Begehungen von Adam Ondra (braucht keine Datenbank)
+    if (url.pathname === "/api/ograder/latest" || url.pathname === "/ograder/latest.json") {
+      return ograderLatest(request, ctx);
+    }
     if (!url.pathname.startsWith("/api/")) {
       const res = await env.ASSETS.fetch(request);
       // Interne Seiten (Login, Einladung, Eintragen) nicht in Suchmaschinen aufnehmen

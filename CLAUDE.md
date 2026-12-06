@@ -10,8 +10,11 @@ Die Website **jackingtothemax.com** von Jack Vermaak und Max von Dziembowski. Si
   - `index.html`, `about.html`, `logbook.html` – Startseite, Über uns, Logbuch (Daten in `public/data/logbook.json`)
   - `404.html` – Fehlerseite („You slipped off“)
   - `boulder/` – die Boulder-Datenbank für Routenbauer (Bibliothek, Zufall, Eintragen, Verwaltung)
+  - `ograder/` – O-Grader (Adam Ondras Logbuch nach Sessions). Daten in `ograder/data.js`, gebaut mit `node ograder-data/build.mjs` aus `ograder-data/snapshot.txt` + `additions.txt`. Neue Begehungen per Hand nur in `additions.txt` eintragen, dann bauen.
+  - `frictionforecast/` – Friction Forecast. `score.js`, `openmeteo.js` und die Gebietsliste in `areas.js` sind Jacks Modell, nur gezielt ändern. Wetter kommt direkt im Browser von Open-Meteo.
   - `assets/site.css`, `assets/site.js` – gemeinsames Menü, Sprachumschaltung EN/DE
 - `src/worker.js` – das Programm hinter `/api/...`: Einträge, Einladungen/Login, Video-Upload über Cloudflare Stream. Daten liegen in der D1-Datenbank `boulder-db`.
+- `src/ograder.js` – neue Ondra-Begehungen von climbing-history.org, unter `/api/ograder/latest` und `/ograder/latest.json` (die alte Adresse fragt Jacks Kopie auf jackvermaak.com noch ab).
 - `wrangler.jsonc` – sagt Cloudflare, wie das alles ausgeliefert wird.
 
 ## Wichtig: Jeder Push auf `main` ist sofort live
@@ -40,9 +43,9 @@ Hier hängt alles dran. Insbesondere:
 
 `STREAM_API_TOKEN` und `ADMIN_KEY` stehen nur im Cloudflare-Dashboard (Worker → Settings → Variables and Secrets). **Niemals in eine Datei im Repo schreiben**, auch nicht in Kommentare oder Beispiele.
 
-## Was nicht zu diesem Repo gehört
+## O-Grader und robots.txt
 
-- `/ograder` und `/robots.txt` gehören zu Jacks eigenem Worker `ograder`. Dateien mit diesen Namen hier hätten keine Wirkung. Nicht anlegen.
+- `/ograder` und `/robots.txt` gehören seit Dez. 2026 zu diesem Repo. Jacks alter Worker `ograder` hat keine Routen für jackingtothemax.com mehr und darf auch keine mehr bekommen – sonst gewinnt seine Route und unsere Seiten sind unsichtbar. Den Worker selbst nicht löschen.
 
 ## Datenbank
 
@@ -57,7 +60,7 @@ Etwa 1–2 Minuten nach dem Push, damit der Deploy durch ist:
 2. `/boulder/` zeigt die Einträge (nicht leer).
 3. `/api/entries` zeigt Text, der mit `{"entries":[` beginnt – **keine 404-Seite**.
 4. Einloggen unter `/boulder/admin` klappt.
-5. `/ograder` zeigt noch Jacks Seite.
+5. `/ograder/` zeigt den O-Grader mit Ergebnis, `/frictionforecast/` zeigt Gebiete mit Bewertung.
 
 Wenn etwas davon kaputt ist: sofort den letzten Commit rückgängig machen (revert) und Max Bescheid geben.
 

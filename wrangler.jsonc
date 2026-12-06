@@ -14,7 +14,8 @@
     // Diese Adressen laufen zuerst durch den Worker:
     // /api/* = Datenbank-Schnittstelle (MUSS drinstehen, sonst kommt dort die 404-Seite)
     // die drei Boulder-Seiten = der Worker hängt dort "noindex" an
-    "run_worker_first": ["/api/*", "/boulder/admin*", "/boulder/join*", "/boulder/new*"]
+    // /ograder/latest.json = neue Ondra-Begehungen (alte Adresse, Jacks Kopie fragt sie noch ab)
+    "run_worker_first": ["/api/*", "/boulder/admin*", "/boulder/join*", "/boulder/new*", "/ograder/latest.json"]
   },
 
   // Datenbank der Boulder-Datenbank (Einträge, Setter, Anmeldungen)
@@ -30,7 +31,8 @@
 
   // Die Routen (jackingtothemax.com/* und www.jackingtothemax.com/*)
   // werden im Cloudflare-Dashboard unter Settings -> Domains & Routes gesetzt,
-  // nicht hier. /ograder* und /robots.txt bleiben beim Worker "ograder",
-  // weil bei Cloudflare immer die genaueste Route gewinnt.
+  // nicht hier. /ograder und /robots.txt gehören seit Dez. 2026 zu diesem Repo.
+  // Jacks alter Worker "ograder" darf keine Routen für jackingtothemax.com mehr haben,
+  // sonst gewinnt seine (genauere) Route und unsere Seiten sind unsichtbar.
   "workers_dev": true
 }

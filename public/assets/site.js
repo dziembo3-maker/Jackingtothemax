@@ -10,7 +10,7 @@
     { href: "/about",    key: "nav_about" },
     { href: "/logbook",  key: "nav_logs" },
     { href: "/ograder/", key: "nav_ograder" },
-    { href: "/friction", key: "nav_friction", soon: true },
+    { href: "/frictionforecast/", key: "nav_friction" },
     // Boulder-Datenbank bleibt immer ganz unten
     { href: "/boulder",  key: "nav_boulder" }
   ];
