@@ -157,7 +157,8 @@ function renderLogin() {
       <p class="ac-err" id="ac-err"></p>
       <button class="ac-btn" type="submit">${esc(tr(reg ? "register" : "login"))}</button>
     </form>
-    <p class="ac-hint">${esc(tr("no_mail"))} <a href="/datenschutz">${esc(tr("privacy"))}</a></p>`;
+    <p class="ac-hint">${esc(tr("no_mail"))} <a href="/datenschutz">${esc(tr("privacy"))}</a></p>
+    <p class="ac-small"><a class="ac-link muted" href="/boulder/admin">${esc(tr("admin_as"))}</a></p>`;
   wireClose();
   sheet.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
   $("form").addEventListener("submit", async e => {

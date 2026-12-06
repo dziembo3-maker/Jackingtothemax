@@ -144,13 +144,7 @@ export async function accountApi(request, env, url, H) {
       const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM users WHERE role = 'admin'`).first();
       if (n.n <= 1) H.fail(400, "last admin");
     }
-    await env.DB.batch([
-      env.DB.prepare(`UPDATE entries SET author_id = NULL WHERE author_id = ?`).bind(me.id),
-      env.DB.prepare(`UPDATE users SET invited_by = NULL WHERE invited_by = ?`).bind(me.id),
-      env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(me.id),
-      env.DB.prepare(`DELETE FROM push_subs WHERE user_id = ?`).bind(me.id),
-      env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(me.id),
-    ]);
+    await deleteUser(env, me.id);
     return H.json({ ok: true }, 200, { "set-cookie": H.cookieHeader("", 0) });
   }
 
@@ -178,6 +172,17 @@ export async function accountApi(request, env, url, H) {
     return H.json({ ok: true }, 200, { "set-cookie": await H.newSession(env, u.id) });
   }
 
+  // ---------- Verwaltung: Konto löschen (Einträge bleiben ohne Namen) ----------
+  if ((m = p.match(/^\/api\/admin\/users\/([\w-]+)\/delete$/)) && method === "POST") {
+    const me = await H.requireAdmin(request, env);
+    const id = m[1];
+    if (id === me.id) H.fail(400, "use own profile"); // eigenes Konto nur im Profil löschen
+    const u = await env.DB.prepare(`SELECT role FROM users WHERE id = ?`).bind(id).first();
+    if (!u) H.fail(404, "not found");
+    await deleteUser(env, id);
+    return H.json({ ok: true });
+  }
+
   // ---------- Verwaltung: Rolle ändern, Link zum Zurücksetzen ----------
   if ((m = p.match(/^\/api\/admin\/users\/([\w-]+)\/(make-setter|make-member|resetlink)$/)) && method === "POST") {
     await H.requireAdmin(request, env);
@@ -194,6 +199,17 @@ export async function accountApi(request, env, url, H) {
   }
 
   return null; // nicht zuständig
+}
+
+// Konto entfernen: Einträge bleiben, aber ohne Namen ("ehemaliges Mitglied")
+async function deleteUser(env, id) {
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE entries SET author_id = NULL WHERE author_id = ?`).bind(id),
+    env.DB.prepare(`UPDATE users SET invited_by = NULL WHERE invited_by = ?`).bind(id),
+    env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(id),
+    env.DB.prepare(`DELETE FROM push_subs WHERE user_id = ?`).bind(id),
+    env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(id),
+  ]);
 }
 
 function safeList(v) {

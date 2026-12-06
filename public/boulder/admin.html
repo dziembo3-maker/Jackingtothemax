@@ -91,6 +91,7 @@ if (!u || u.role !== "admin") {
         ${x.link_open || !x.can_reopen ? "" : `<button class="btn ghost sm" data-a="reopen" data-id="${x.id}" type="button">${esc(t("b_reopen"))}</button>`}` : ""}
         <button class="btn ghost sm" data-a="resetlink" data-id="${x.id}" data-n="${esc(x.name)}" type="button">${esc(t("b_resetlink"))}</button>
         <button class="btn ${x.revoked ? "ghost" : "danger"} sm" data-a="${x.revoked ? "restore" : "revoke"}" data-id="${x.id}" type="button">${esc(t(x.revoked ? "b_restore" : "b_revoke"))}</button>`}
+      ${x.id === u.id ? "" : `<button class="btn danger sm" data-a="delete" data-id="${x.id}" data-n="${esc(x.name)}" data-e="${x.entries}" type="button">${esc(t("b_delete_acc"))}</button>`}
     </div>`;
   };
   function draw() {
@@ -101,6 +102,12 @@ if (!u || u.role !== "admin") {
   }
   $("#users").addEventListener("click", async ev => {
     const b = ev.target.closest("[data-a]"); if (!b) return;
+    // Löschen nur nach Bestätigung (Name eintippen)
+    if (b.dataset.a === "delete") {
+      const typed = prompt(t("b_delete_q", { n: b.dataset.n, e: b.dataset.e }));
+      if (typed === null) return;
+      if (typed.trim() !== b.dataset.n.trim()) { alert(t("b_delete_no")); return; }
+    }
     const r = await api(`/admin/users/${b.dataset.id}/${b.dataset.a}`, { method: "POST" });
     if (r.code && b.dataset.a === "resetlink") showReset(b.dataset.n, r.code);
     else if (r.code) showLink(b.dataset.n, r.code);

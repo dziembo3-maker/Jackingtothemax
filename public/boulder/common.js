@@ -32,7 +32,7 @@ export function gradeSysToggle(root) {
 export const lang = () => (window.JTTM && window.JTTM.lang) || "en";
 export const t = (k, vars) => {
   let s = window.JTTM ? window.JTTM.t(k) : k;
-  if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace("{" + a + "}", b);
+  if (vars) for (const [a, b] of Object.entries(vars)) s = s.split("{" + a + "}").join(b);
   return s;
 };
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

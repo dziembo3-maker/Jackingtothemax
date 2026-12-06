@@ -232,6 +232,6 @@
 
   // Konto (Profil-Knopf oben rechts) – eigenes Modul, wird hier für alle Seiten geladen
   const acc = document.createElement("script");
-  acc.type = "module"; acc.src = "/assets/account.js?v=1";
+  acc.type = "module"; acc.src = "/assets/account.js?v=2";
   document.head.appendChild(acc);
 })();
