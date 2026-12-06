@@ -84,7 +84,9 @@ if (!u || u.role !== "admin") {
     return `<div class="trow">
       <span class="n">${esc(x.name)} <span class="muted small">${esc(login)}</span> · <span class="small">${esc(roleTxt)}</span>${x.revoked ? ` <span class="err small">(${esc(t("b_blocked"))})</span>` : ""}</span>
       <span class="muted small">${x.entries} ${esc(t(x.entries === 1 ? "b_count1" : "b_count"))}${setter && (x.link_open || x.can_reopen) ? " · " + esc(t(x.link_open ? "b_link_open" : "b_link_used")) : ""}${x.invited_by_name ? " · " + esc(t("b_invited_by", { n: x.invited_by_name })) : ""}${x.reset_open ? " · " + esc(t("b_reset_open")) : ""}</span>
-      ${admin ? "" : `
+      ${admin ? `
+        <button class="btn ghost sm" data-a="newlink" data-id="${x.id}" data-n="${esc(x.name)}" type="button">${esc(t("b_newlink"))}</button>
+        <button class="btn ghost sm" data-a="resetlink" data-id="${x.id}" data-n="${esc(x.name)}" type="button">${esc(t("b_resetlink"))}</button>` : `
         <button class="btn ${setter ? "ghost" : ""} sm" data-a="${setter ? "make-member" : "make-setter"}" data-id="${x.id}" type="button">${esc(t(setter ? "b_unmake_setter" : "b_make_setter"))}</button>
         ${setter ? `<label class="chip" style="display:inline-flex;gap:.35rem;align-items:center"><input type="checkbox" data-inv="${x.id}" ${x.can_invite ? "checked" : ""}> ${esc(t("b_can_invite"))}</label>
         <button class="btn ghost sm" data-a="newlink" data-id="${x.id}" data-n="${esc(x.name)}" type="button">${esc(t("b_newlink"))}</button>

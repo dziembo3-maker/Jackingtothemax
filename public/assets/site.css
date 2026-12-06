@@ -395,14 +395,15 @@ footer.site-foot nav.legal-links { width: 100%; gap: 1rem; font-size: .8rem; opa
 .acct-btn:hover { border-color: var(--muted); }
 .ac-back { position: fixed; inset: 0; background: rgba(20, 22, 24, .38); z-index: 90; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .ac-sheet {
-  position: fixed; z-index: 91; left: 0; right: 0; bottom: 0; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain;
+  /* Handy: immer volle Höhe, damit nichts springt, wenn Abschnitte auf- und zugehen */
+  position: fixed; z-index: 91; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + .6rem); overflow-y: auto; overscroll-behavior: contain;
   background: var(--solid); color: var(--chalk); border-radius: 22px 22px 0 0;
   padding: 1rem 1.2rem calc(1.4rem + env(safe-area-inset-bottom));
   transform: translateY(105%); transition: transform .28s cubic-bezier(.2, .8, .3, 1);
   box-shadow: 0 -10px 40px rgba(0, 0, 0, .18); font-size: .95rem;
 }
 @media (min-width: 760px) {
-  .ac-sheet { left: auto; right: 1.2rem; top: 4.6rem; bottom: auto; width: 430px; max-height: calc(100vh - 6rem); border-radius: 20px; transform: translateY(-10px); opacity: 0; pointer-events: none; transition: transform .2s, opacity .2s; }
+  .ac-sheet { left: auto; right: 1.2rem; top: 4.6rem; bottom: auto; width: 430px; height: auto; max-height: calc(100vh - 6rem); border-radius: 20px; transform: translateY(-10px); opacity: 0; pointer-events: none; transition: transform .2s, opacity .2s; }
   .ac-open .ac-sheet { opacity: 1; pointer-events: auto; }
 }
 .ac-open .ac-back { opacity: 1; pointer-events: auto; }
