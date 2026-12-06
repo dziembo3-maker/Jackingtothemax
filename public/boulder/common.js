@@ -377,7 +377,7 @@ export function entryMeta(e) {
 }
 export function itemHTML(e) {
   const l = lang();
-  const thumb = e.thumb ? `style="background-image:url('${esc(e.thumb)}')"` : "";
+  const thumb = e.thumb ? `style="background-image:url('${esc(thumbURL(e))}')"` : "";
   const label = !e.thumb ? (e.video_kind === "instagram" ? "Instagram" : t("b_novideo")) : "";
   return `<a class="item" href="/boulder/entry?id=${encodeURIComponent(e.id)}">
     <div class="thumb" ${thumb}>${esc(label)}</div>
@@ -388,6 +388,12 @@ export function itemHTML(e) {
       <div class="chips">${(e.tags || []).map(x => `<span class="chip static">${esc(tagLabel(x, l))}</span>`).join("")}</div>
     </div>
   </a>`;
+}
+
+// Vorschaubild: YouTube-Bilder laufen über unseren Server statt direkt von Google (Datenschutz)
+export function thumbURL(e) {
+  const m = String(e.thumb || "").match(/^https:\/\/i\.ytimg\.com\/vi\/([\w-]{11})\//);
+  return m ? `/api/thumb/yt/${m[1]}` : e.thumb;
 }
 
 // ---------- Video einbetten ----------
@@ -401,7 +407,7 @@ export function videoHTML(e) {
   if (e.video_kind === "youtube" || e.video_kind === "instagram") {
     const site = e.video_kind === "youtube" ? "YouTube" : "Instagram";
     return `<div class="video" data-ext="${e.video_kind}" data-ref="${esc(e.video_ref)}"
-      ${e.thumb ? `style="background:#000 url('${esc(e.thumb)}') center/cover"` : ""}>
+      ${e.thumb ? `style="background:#000 url('${esc(thumbURL(e))}') center/cover"` : ""}>
       <div class="ext"><button class="btn" type="button">▶ ${esc(t("b_ext_load"))}</button>
       <div class="small">${esc(t("b_ext_note", { s: site }))}</div></div></div>`;
   }

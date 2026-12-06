@@ -25,13 +25,13 @@
     en: {
       nav_home: "Home", nav_about: "About us", nav_logs: "Our logs",
       nav_ograder: "O-Grader", nav_friction: "Friction Forecast", nav_boulder: "Boulder Database",
-      foot_imprint: "Legal notice",
+      foot_imprint: "Legal notice", foot_privacy: "Privacy",
       soon: "Soon", menu: "Menu", follow: "Follow us"
     },
     de: {
       nav_home: "Start", nav_about: "Über uns", nav_logs: "Unsere Logs",
       nav_ograder: "O-Grader", nav_friction: "Friction Forecast", nav_boulder: "Boulder-Datenbank",
-      foot_imprint: "Impressum",
+      foot_imprint: "Impressum", foot_privacy: "Datenschutz",
       soon: "Bald", menu: "Menü", follow: "Folgt uns"
     }
   };
@@ -97,7 +97,7 @@
       <span>© ${new Date().getFullYear()} Jacking to the Max</span>
       <nav>${MENU.filter(m => !m.soon).map(m => `<a href="${m.href}" data-i18n="${m.key}"></a>`).join("")}
         <a href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">Instagram</a></nav>
-      <nav class="legal-links"><a href="/impressum" data-i18n="foot_imprint"></a></nav>
+      <nav class="legal-links"><a href="/impressum" data-i18n="foot_imprint"></a><a href="/datenschutz" data-i18n="foot_privacy"></a></nav>
     </footer>`);
 
   // Hintergrund je Seite: Foto, passende Felstextur und Seitenverhältnis (Höhe / Breite)

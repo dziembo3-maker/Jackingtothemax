@@ -10,6 +10,21 @@
 import { ALL_TAGS, ANGLE_KEYS, GRADES } from "../public/boulder/taxonomy.js";
 import { ograderLatest } from "./ograder.js";
 
+// Holt ein YouTube-Vorschaubild und speichert es im Cloudflare-Cache (ein Tag)
+async function youtubeThumb(id, ctx) {
+  const cache = caches.default;
+  const key = new Request("https://jackingtothemax.com/api/thumb/yt/" + id);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const res = await fetch("https://i.ytimg.com/vi/" + id + "/hqdefault.jpg");
+  if (!res.ok) return new Response("not found", { status: 404 });
+  const out = new Response(res.body, {
+    headers: { "content-type": res.headers.get("content-type") || "image/jpeg", "cache-control": "public, max-age=86400" },
+  });
+  if (ctx) ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
+}
+
 const COOKIE = "jttm_s";
 const NOINDEX = /^\/boulder\/(admin|join|new)/;
 const SESSION_DAYS = 400;
@@ -20,6 +35,11 @@ export default {
     // O-Grader: neue Begehungen von Adam Ondra (braucht keine Datenbank)
     if (url.pathname === "/api/ograder/latest" || url.pathname === "/ograder/latest.json") {
       return ograderLatest(request, ctx);
+    }
+    // YouTube-Vorschaubilder über unseren Server: so geht beim Anzeigen keine IP an Google
+    {
+      const m = url.pathname.match(/^\/api\/thumb\/yt\/([\w-]{11})$/);
+      if (m) return youtubeThumb(m[1], ctx);
     }
     if (!url.pathname.startsWith("/api/")) {
       const res = await env.ASSETS.fetch(request);
