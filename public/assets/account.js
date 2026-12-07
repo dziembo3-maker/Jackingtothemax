@@ -91,6 +91,8 @@ async function api(path, opts = {}) {
     credentials: "same-origin"
   });
   const data = await r.json().catch(() => ({}));
+  // Nicht (mehr) angemeldet, z. B. abgemeldet auf anderem Gerät: Fenster zeigt wieder die Anmeldung
+  if (r.status === 401 && user && path !== "/me") { user = null; drawButton(); if (isOpen) render(); }
   if (!r.ok) { const e = new Error(data.error || String(r.status)); e.status = r.status; throw e; }
   return data;
 }
@@ -128,6 +130,8 @@ document.addEventListener("langchange", () => { drawButton(); if (isOpen) render
 
 async function open(section) {
   await meP;
+  // Stand frisch holen (Seite kann lange offen gewesen sein)
+  try { user = (await api("/me")).user; drawButton(); } catch {}
   if (section) openSection = section;
   isOpen = true; document.body.classList.add("ac-open");
   render();
