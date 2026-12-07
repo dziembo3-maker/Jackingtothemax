@@ -370,14 +370,25 @@ function distKm(a, b) {
 const discOk = (a, d) => d === "both" || a.type === "both" || a.type === d;
 let areaQuery = "", saveTimer = null, placeHits = [];
 
+// Laden (einmal) und danach immer sofort neu zeichnen, ohne Warten.
+// Vorher gab es hier ein Durcheinander: mehrere Zeichnungen liefen gleichzeitig und die
+// Antwort des Servers überschrieb neuere Klicks.
+let notifMod = null, devSub = null;
 async function renderNotif() {
   const box = $("#ac-notif"); if (!box) return;
-  if (!notif) {
+  if (!notif || !notifMod) {
     try { notif = await api("/me/notif"); } catch { box.innerHTML = `<p class="ac-err">${esc(tr("e_any"))}</p>`; return; }
     notif.prefs = notif.prefs || defaults();
+    notifMod = await loadAreas();
+    devSub = await deviceSub().catch(() => null);
   }
-  const { AREAS, COUNTRY_DE } = await loadAreas();
-  const p = notif.prefs, sub = await deviceSub().catch(() => null);
+  drawNotif();
+}
+async function refreshSub() { devSub = await deviceSub().catch(() => null); drawNotif(); }
+function drawNotif() {
+  const box = $("#ac-notif"); if (!box || !notif || !notifMod) return;
+  const { AREAS, COUNTRY_DE } = notifMod;
+  const p = notif.prefs, sub = devSub;
   const perm = pushOK ? Notification.permission : "default";
   const pool = AREAS.filter(a => discOk(a, p.disc));
   const inRadius = p.home && p.radius ? pool.filter(a => distKm(p.home, a) <= p.radius) : [];
@@ -419,14 +430,15 @@ async function renderNotif() {
     <p class="ac-total">${esc(total ? tr("total", { n: total }) : tr("total0"))}</p>
     <div class="ac-row"><button type="button" class="ac-btn sm" id="n-test" ${notif.devices || sub ? "" : "disabled"}>${esc(tr("test"))}</button><span class="ac-hint" id="n-msg"></span></div>`;
 
-  const set = (patch, redraw = true) => { Object.assign(p, patch); queueSave(); if (redraw) renderNotif(); };
+  const set = (patch, redraw = true) => { Object.assign(notif.prefs, patch); queueSave(); if (redraw) drawNotif(); };
   $("#n-on").addEventListener("change", async e => {
     if (e.target.checked) {
       try { await subscribeDevice(); notif.devices = Math.max(1, notif.devices); set({ on: true }); }
-      catch { e.target.checked = false; renderNotif(); }
-    } else { await unsubscribeDevice(); notif.devices = Math.max(0, notif.devices - 1); set({ on: false }); }
+      catch { e.target.checked = false; }
+      await refreshSub();
+    } else { set({ on: false }); await unsubscribeDevice(); notif.devices = Math.max(0, notif.devices - 1); await refreshSub(); }
   });
-  $("#n-this")?.addEventListener("click", async () => { try { await subscribeDevice(); notif.devices++; renderNotif(); } catch { renderNotif(); } });
+  $("#n-this")?.addEventListener("click", async () => { try { await subscribeDevice(); notif.devices++; } catch {} refreshSub(); });
   $("#n-until").addEventListener("change", e => set({ until: e.target.value || null }));
   $("#n-noend")?.addEventListener("click", () => set({ until: null }));
   $("#n-hour").addEventListener("change", e => set({ hour: Number(e.target.value) }, false));
@@ -439,7 +451,7 @@ async function renderNotif() {
   }));
   $("#n-favs")?.addEventListener("click", () => set({ areas: [...new Set([...p.areas, ...user.favs])] }));
   const q2 = $("#n-q");
-  q2.addEventListener("input", () => { areaQuery = q2.value; const pos = q2.selectionStart; renderNotif().then(() => { const n = $("#n-q"); n.focus(); n.setSelectionRange(pos, pos); }); });
+  q2.addEventListener("input", () => { areaQuery = q2.value; const pos = q2.selectionStart; drawNotif(); const n = $("#n-q"); n.focus(); n.setSelectionRange(pos, pos); });
   $("#n-gps")?.addEventListener("click", () => {
     navigator.geolocation.getCurrentPosition(
       pos => set({ home: { lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3), name: "" } }),
@@ -452,7 +464,7 @@ async function renderNotif() {
     try {
       const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place.value)}&count=5&language=${L()}`).then(r => r.json());
       placeHits = (r.results || []).map(x => ({ lat: x.latitude, lon: x.longitude, label: [x.name, x.admin1, x.country].filter(Boolean).join(", "), name: x.name }));
-      renderNotif();
+      drawNotif();
     } catch {}
   });
   box.querySelectorAll("[data-place]").forEach(b => b.addEventListener("click", () => {
@@ -471,7 +483,8 @@ async function flushSave() {
   if (!notif) return;
   notif.prefs.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || notif.prefs.tz;
   notif.prefs.lang = L();
-  try { notif.prefs = (await api("/me/notif", { method: "PUT", body: notif.prefs })).prefs; } catch {}
+  // Antwort nicht übernehmen: sonst gehen Klicks verloren, die während des Speicherns passiert sind
+  try { await api("/me/notif", { method: "PUT", body: { ...notif.prefs } }); } catch {}
 }
 
 // ---------- Für andere Seiten ----------
