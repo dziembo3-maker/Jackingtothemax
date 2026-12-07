@@ -24,9 +24,10 @@
       overflow: hidden;
       border: 1px solid var(--line);
       aspect-ratio: 16 / 8;
-      background: url("/hero.jpg") center 55% / cover no-repeat;
       filter: saturate(.85);
     }
+    /* Echtes Bild statt Hintergrund, damit Google Bilder es findet */
+    .photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
     @media (min-width: 900px) { .photo { max-width: 900px; margin: 0 auto 4.5rem; } }
 
     /* Steckbriefe direkt auf dem Fels: helle Schrift, keine Kästen */
@@ -187,7 +188,7 @@
     <p class="lead" data-i18n="lead"></p>
   </header>
 
-  <div class="photo" role="img" aria-label="Jack and Max sitting on the roof of their van in the Swiss Alps"></div>
+  <div class="photo"><img src="/hero.jpg" alt="Jack Vermaak and Max von Dziembowski sitting on the roof of their van in the Swiss Alps" width="1360" height="1080" fetchpriority="high"></div>
   </div>
 
   <!-- Steckbriefe: auf dem PC links neben dem Kletterbild, auf dem Handy darunter – ohne Kasten, direkt auf Fels -->
