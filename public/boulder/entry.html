@@ -39,6 +39,10 @@ catch { $("#entry").innerHTML = `<p class="muted">${esc(t("b_none"))}</p>`; }
 function draw() {
   if (!data) return;
   const e = data.entry, l = lang();
+  // Profilbild neben dem Namen, sonst das Standard-Symbol
+  const authorPic = x => x.author && x.author_avatar
+    ? `<span class="by-ava" style="background-image:url('/api/avatar/${encodeURIComponent(x.author_id)}?v=${x.author_avatar}')"></span>`
+    : `<span class="by-ava none"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z" fill="currentColor"/></svg></span>`;
   document.title = entryTitle(e) + " – Boulder Database";
   const date = new Date(e.created_at).toLocaleDateString(l === "de" ? "de-DE" : "en-GB");
   $("#entry").innerHTML = `
@@ -48,7 +52,7 @@ function draw() {
     <p class="muted">${esc(entryMeta(e))}</p>
     <div class="chips" style="margin-top:.7rem">${e.tags.map(x => `<span class="chip static">${esc(tagLabel(x, l))}</span>`).join("")}</div>
     ${e.body ? `<div class="e-body">${esc(e.body)}</div>` : ""}
-    <p class="muted small">${esc(t("b_by"))} ${esc(e.author || t("b_former"))} · ${date}</p>
+    <p class="muted small by">${esc(t("b_by"))} ${authorPic(e)} <strong>${esc(e.author || t("b_former"))}</strong> · ${date}</p>
     <div class="actions">
       ${data.canEdit ? `<a class="btn ghost sm" href="/boulder/new?id=${encodeURIComponent(e.id)}">${esc(t("b_edit"))}</a>
         <button class="btn danger sm" id="del" type="button">${esc(t("b_delete"))}</button>` : ""}

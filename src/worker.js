@@ -374,7 +374,7 @@ async function api(request, env, url) {
   if (p === "/api/entries" && method === "GET") {
     const { results } = await env.DB.prepare(
       `SELECT e.id, e.title, e.body, e.grade, e.angle, e.tags, e.inspiration, e.video_kind, e.video_ref, e.thumb,
-              e.featured, e.author_id, e.created_at, u.name AS author
+              e.featured, e.author_id, e.created_at, u.name AS author, u.avatar_at AS author_avatar
        FROM entries e LEFT JOIN users u ON u.id = e.author_id
        ORDER BY e.featured DESC, e.created_at DESC`).all();
     for (const r of results) r.tags = JSON.parse(r.tags);
@@ -393,7 +393,7 @@ async function api(request, env, url) {
   if ((m = p.match(/^\/api\/entries\/([\w-]+)$/))) {
     const id = m[1];
     const entry = await env.DB.prepare(
-      `SELECT e.*, u.name AS author FROM entries e LEFT JOIN users u ON u.id = e.author_id WHERE e.id = ?`).bind(id).first();
+      `SELECT e.*, u.name AS author, u.avatar_at AS author_avatar FROM entries e LEFT JOIN users u ON u.id = e.author_id WHERE e.id = ?`).bind(id).first();
     if (!entry) fail(404, "not found");
     if (method === "GET") {
       entry.tags = JSON.parse(entry.tags);
