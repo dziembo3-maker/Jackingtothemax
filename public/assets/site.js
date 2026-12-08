@@ -5,14 +5,14 @@
 (function () {
   "use strict";
 
+  // Reihenfolge seit Dez. 2026: Start, dann die Werkzeuge, dann über uns
   const MENU = [
     { href: "/",         key: "nav_home" },
-    { href: "/about",    key: "nav_about" },
-    { href: "/logbook",  key: "nav_logs" },
-    { href: "/ograder/", key: "nav_ograder" },
     { href: "/frictionforecast/", key: "nav_friction" },
-    // Boulder-Datenbank bleibt immer ganz unten
-    { href: "/boulder",  key: "nav_boulder" }
+    { href: "/ograder/", key: "nav_ograder" },
+    { href: "/boulder",  key: "nav_boulder" },
+    { href: "/about",    key: "nav_about" },
+    { href: "/logbook",  key: "nav_logs" }
   ];
 
   const INSTAGRAM = [
