@@ -396,10 +396,10 @@ footer.site-foot nav.legal-links { width: 100%; gap: 1rem; font-size: .8rem; opa
 .ac-back { position: fixed; inset: 0; background: rgba(20, 22, 24, .4); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
 /* Wie das Navigationsmenü, nur von rechts; volle Höhe, damit nichts springt */
 .ac-sheet {
-  position: fixed; z-index: 45; top: 0; bottom: 0; right: 0; width: min(440px, 92vw);
+  position: fixed; z-index: 45; top: 0; bottom: 0; right: 0; width: min(440px, calc(100vw - 5.2rem));
   overflow-y: auto; overscroll-behavior: contain;
   background: var(--solid); color: var(--chalk); border-left: 1px solid var(--line);
-  padding: 6.2rem 2rem calc(2rem + env(safe-area-inset-bottom));
+  padding: 0 1.6rem calc(2rem + env(safe-area-inset-bottom));
   transform: translateX(102%); transition: transform .3s cubic-bezier(.2, .7, .2, 1);
   font-size: .95rem;
 }
@@ -457,15 +457,15 @@ body.ac-open .acct-btn::before { content: "✕"; font-size: 1.05rem; line-height
 .ac-box { border: 1px solid var(--line); border-radius: 12px; padding: .7rem; margin-top: .5rem; display: grid; gap: .5rem; }
 .ac-url { word-break: break-all; font-size: .85rem; }
 .ac-sec { border-bottom: 1px solid var(--line); }
-.ac-sec summary { list-style: none; cursor: pointer; padding: .55rem 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .9rem; transition: color .15s ease; }
+.ac-sec summary { list-style: none; cursor: pointer; padding: .55rem 0; display: grid; grid-template-columns: 1.6rem 1fr; align-items: baseline; gap: 0 .8rem; transition: color .15s ease; }
 .ac-sec summary::-webkit-details-marker { display: none; }
 .ac-sec summary .num { font: 700 .75rem "Inter", system-ui, sans-serif; color: var(--muted); letter-spacing: .1em; min-width: 1.6rem; }
-.ac-sec summary .t { font-family: "Anton", Impact, sans-serif; text-transform: uppercase; font-size: 1.75rem; line-height: 1.1; }
-.ac-sec summary small { flex-basis: 100%; padding-left: 2.5rem; font-weight: 400; color: var(--muted); font-size: .8rem; }
+.ac-sec summary .t { font-family: "Anton", Impact, sans-serif; text-transform: uppercase; font-size: clamp(1.25rem, 6.2vw, 1.75rem); line-height: 1.1; }
+.ac-sec summary small { grid-column: 2; font-weight: 400; color: var(--muted); font-size: .8rem; }
 .ac-sec summary:hover, .ac-sec[open] summary { color: var(--accent); }
 .ac-sec.small { border-bottom: 0; }
 .ac-sec.small summary .t { font: 600 .9rem "Inter", system-ui, sans-serif; text-transform: none; color: var(--muted); }
-.ac-sec.small summary small { padding-left: 0; }
+.ac-sec.small summary { grid-template-columns: 1fr; }
 .ac-body { padding: .3rem 0 1.2rem; }
 .ac-foot { display: flex; gap: .5rem; flex-wrap: wrap; padding: 1.4rem 0 .4rem; }
 .ac-foot .ac-btn { flex: 1; }
@@ -493,3 +493,5 @@ body.ac-open .acct-btn::before { content: "✕"; font-size: 1.05rem; line-height
 .install-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 .install-ios { font-size: .88rem; line-height: 1.45; margin: -.6rem 0 1.2rem; color: var(--chalk); }
 .install-btn[hidden], .install-ios[hidden] { display: none; }
+/* Fester Streifen oben im Profil-Fenster: Inhalt scrollt darunter weg statt unter die Knöpfe der Leiste */
+.ac-cap { position: sticky; top: 0; z-index: 2; height: 5.4rem; margin: 0 -1.6rem .8rem; background: var(--solid); }

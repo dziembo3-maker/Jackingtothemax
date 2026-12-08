@@ -147,8 +147,8 @@ const $ = s => sheet.querySelector(s);
 const headHTML = title => `<div class="ac-top"><strong>${esc(title)}</strong></div>`;
 
 function render() {
-  if (!user) return renderLogin();
-  renderProfile();
+  if (!user) renderLogin(); else renderProfile();
+  sheet.insertAdjacentHTML("afterbegin", `<div class="ac-cap"></div>`);
 }
 
 // ---------- Anmelden / Registrieren ----------
