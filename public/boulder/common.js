@@ -62,8 +62,18 @@ export function navHTML(u, active) {
   return `<a href="/boulder/"${active === "list" ? ' aria-current="page"' : ""}>${esc(t("b_list"))}</a>
     <a href="/boulder/random"${active === "random" ? ' aria-current="page"' : ""}>${esc(t("b_random"))}</a>
     ${u && u.role === "admin" ? `<a href="/boulder/admin"${active === "admin" ? ' aria-current="page"' : ""}>${esc(t("b_admin"))}</a>` : ""}
-    ${isSetter(u) ? `<a class="new" href="/boulder/new">${esc(t("b_new"))}</a>` : ""}`;
+    ${isSetter(u) ? `<a class="new" href="/boulder/new">${esc(t("b_new"))}</a>`
+      // Ohne Routesetter-Konto: ausgegraut sichtbar, Tippen zeigt den Hinweis
+      : `<button type="button" class="new locked" data-newlocked aria-expanded="false">${esc(t("b_new"))}</button>
+         <p class="new-note" hidden>${esc(t("b_new_locked"))} <a href="mailto:jackingtothemax@gmail.com">jackingtothemax@gmail.com</a>
+           ${esc(t("b_new_locked_or"))} <a href="https://www.instagram.com/jackingtothemax/" target="_blank" rel="noopener">@jackingtothemax</a>.</p>`}`;
 }
+// Nur einmal anmelden, auch wenn diese Datei über verschiedene Adressen (?v=) mehrfach geladen wird
+if (!window.__newLockedWired) window.__newLockedWired = true, document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-newlocked]"); if (!b) return;
+  const note = b.parentElement.querySelector(".new-note");
+  note.hidden = !note.hidden; b.setAttribute("aria-expanded", String(!note.hidden));
+}, true); // capture: die Boulder-Fläche fängt Klicks sonst ab
 // Eintragen dürfen nur Routesetter und Admins (normale Konten nicht)
 export const isSetter = u => Boolean(u && (u.role === "setter" || u.role === "admin"));
 export const avatarURL = u => (u && u.avatar_at ? `/api/avatar/${u.id}?v=${u.avatar_at}` : "");

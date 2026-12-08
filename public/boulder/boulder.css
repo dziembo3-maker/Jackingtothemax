@@ -43,6 +43,13 @@ html { background: var(--bg); color-scheme: light dark; }
 .b-nav a[aria-current="page"] { background: var(--chalk); color: var(--bg); border-color: var(--chalk); }
 .b-nav a.new { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (prefers-color-scheme: dark) { .b-nav a.new { color: #0f1a14; } }
+/* "Neuer Eintrag" ohne Routesetter-Konto: ausgegraut, Tippen zeigt Hinweis */
+.b-nav button.new.locked {
+  font: 700 .88rem "Inter", system-ui, sans-serif; padding: .45rem .85rem; border-radius: 999px; cursor: pointer;
+  border: 1px dashed var(--muted); background: transparent; color: var(--muted); opacity: .75;
+}
+.b-nav .new-note { flex-basis: 100%; margin: .3rem 0 0; font-size: .88rem; line-height: 1.45; color: var(--chalk); background: var(--line); border-radius: 12px; padding: .7rem .85rem; }
+.b-nav .new-note a { color: var(--accent); font-weight: 600; font-size: inherit; padding: 0; border: 0; border-radius: 0; background: none; text-decoration: underline; text-underline-offset: 2px; }
 
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }

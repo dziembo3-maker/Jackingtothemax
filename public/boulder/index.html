@@ -98,7 +98,7 @@ addEventListener("resize", placeSheet);
 const grab = $("#grab");
 let startY = null, startMt = 0, moved = false;
 grab.addEventListener("pointerdown", e => {
-  if (e.target.closest("a")) return;
+  if (e.target.closest("a, button, .new-note")) return; // Knöpfe und Hinweis in der Leiste nicht als Ziehen werten
   startY = e.clientY; startMt = parseFloat(getComputedStyle(sheet).marginTop); moved = false;
   sheet.classList.add("drag"); grab.setPointerCapture(e.pointerId);
 });

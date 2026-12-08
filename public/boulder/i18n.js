@@ -3,6 +3,8 @@ window.PAGE_T = {
   en: {
     b_title: "Boulder Database",
     b_list: "Library", b_random: "Randomizer", b_new: "+ New entry", b_admin: "Admin",
+    b_new_locked: "Only verified route setter accounts can add new boulders. Are you a route setter and want to contribute? Write to us at",
+    b_new_locked_or: "or just send us a DM on Instagram:",
     b_search: "Search: name, style, text …",
     b_grade: "Grade", b_from: "from", b_to: "to", b_any: "any",
     b_angle: "Wall angle", b_styles: "Styles", b_style_search: "Find style …",
@@ -59,6 +61,8 @@ window.PAGE_T = {
   de: {
     b_title: "Boulder-Datenbank",
     b_list: "Sammlung", b_random: "Zufall", b_new: "+ Neuer Eintrag", b_admin: "Verwaltung",
+    b_new_locked: "Neue Boulder können nur bestätigte Routenbauer-Konten eintragen. Du bist Routenbauer und möchtest mitmachen? Schreib uns an",
+    b_new_locked_or: "oder schick uns einfach eine DM auf Instagram:",
     b_search: "Suche: Name, Style, Text …",
     b_grade: "Grad", b_from: "von", b_to: "bis", b_any: "egal",
     b_angle: "Wandneigung", b_styles: "Styles", b_style_search: "Style suchen …",
