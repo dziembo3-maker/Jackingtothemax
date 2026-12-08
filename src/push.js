@@ -237,20 +237,17 @@ function messageFor(prefs, plan, fc, test = false) {
   if (prefs.mode === "good" && !good.length && !test) return null;
 
   const show = (prefs.mode === "good" && good.length ? good : rows).slice(0, 5);
-  // Eine Zeile je Gebiet: Bewertung · Wert · Grund · Temperatur (helle Stunden) · bestes Fenster
+  // Eine Zeile je Gebiet: Bewertung · Wert · Grund · Höchsttemperatur (helle Stunden) · bestes Fenster
   const RATING = de ? { good: "Gut", okay: "Okay", bad: "Schlecht", wet: "Nass" } : { good: "Good", okay: "Okay", bad: "Bad", wet: "Wet" };
   const REASON = de ? { rain: "Regen", wet: "Fels nass", dew: "schmierig", hot: "zu warm", cold: "zu kalt", humid: "feucht", wind: "windig", snow: "Schnee" }
     : { rain: "rain", wet: "wet rock", dew: "greasy", hot: "too warm", cold: "too cold", humid: "humid", wind: "windy", snow: "snow" };
   const lineFor = (r) => {
     const d = r.d, hrs = (d.hours || []).filter((h) => !h.dark);
     const temps = (hrs.length ? hrs : d.hours || []).map((h) => h.temp);
-    // Nass: kein Wert (wäre immer 0), sonst Bewertung + Wert + Hauptgrund
-    const parts = d.rating === "wet" ? [RATING.wet] : [RATING[d.rating] || d.rating, String(d.score)];
+    const parts = [RATING[d.rating] || d.rating, String(d.score)];
     if (d.reason && d.reason !== "wet") parts.push(REASON[d.reason] || d.reason);
-    if (temps.length) {
-      const lo = Math.min(...temps), hi = Math.max(...temps);
-      parts.push(lo === hi ? `${lo} °C` : `${lo}–${hi} °C`);
-    }
+    // Eine Temperatur: Tageshöchstwert in den hellen Stunden
+    if (temps.length) parts.push(`${Math.max(...temps)} °C`);
     if (d.rating === "good" || d.rating === "okay") parts.push(d.window.replace(/:00/g, "").replace(/\b0(\d)/g, "$1") + (de ? " Uhr" : ""));
     return `${name(r.a)}${plan.weekend ? ` (${wd(d.date)})` : ""}: ${parts.join(" · ")}`;
   };
