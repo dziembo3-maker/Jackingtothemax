@@ -20,7 +20,7 @@ const T = {
     favs: "Favourite areas", favs_none: "Star areas in the Friction Forecast and they show up here.",
     set_creds: "Set a username and password so you can log in on any device without a new invite link.",
     set_creds_btn: "Set login", creds: "Login details", cur_pw: "Current password", new_pw: "New password (leave empty to keep)",
-    save: "Save", saved: "Saved", rename: "Name", avatar: "Change picture", avatar_add: "Add picture", avatar_rm: "Remove picture",
+    save: "Save", saved: "Saved", rename: "Name", name_pic: "Name & picture", avatar: "Change picture", avatar_add: "Add picture", avatar_rm: "Remove picture",
     invite: "Invite a setter", invite_ph: "Name of the person", create_link: "Create link", link_for: "Link for {n} (works once):",
     copy: "Copy", copied: "Copied", mine: "My boulder entries", mine_none: "No entries yet.",
     admin_page: "Admin", admin_as: "Log in as admin", admin_key: "Admin password", wrong: "Wrong",
@@ -56,7 +56,7 @@ const T = {
     favs: "Lieblingsgebiete", favs_none: "Markiere Gebiete im Friction Forecast mit dem Stern, dann erscheinen sie hier.",
     set_creds: "Leg Benutzername und Passwort fest, dann kannst du dich auf jedem Gerät anmelden, ohne neuen Einladungslink.",
     set_creds_btn: "Login festlegen", creds: "Zugangsdaten", cur_pw: "Aktuelles Passwort", new_pw: "Neues Passwort (leer lassen = bleibt)",
-    save: "Speichern", saved: "Gespeichert", rename: "Name", avatar: "Bild ändern", avatar_add: "Bild hinzufügen", avatar_rm: "Bild entfernen",
+    save: "Speichern", saved: "Gespeichert", rename: "Name", name_pic: "Name & Bild", avatar: "Bild ändern", avatar_add: "Bild hinzufügen", avatar_rm: "Bild entfernen",
     invite: "Setter einladen", invite_ph: "Name der Person", create_link: "Link erstellen", link_for: "Link für {n} (funktioniert einmal):",
     copy: "Kopieren", copied: "Kopiert", mine: "Meine Boulder-Einträge", mine_none: "Noch keine Einträge.",
     admin_page: "Verwaltung", admin_as: "Als Admin anmelden", admin_key: "Admin-Passwort", wrong: "Falsch",
@@ -125,7 +125,13 @@ let isOpen = false, tab = "login", openSection = null;
 function close() { isOpen = false; document.body.classList.remove("ac-open"); }
 back.addEventListener("click", close);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen) close(); });
-document.addEventListener("click", e => { if (e.target.closest("[data-account]")) open(); });
+// Profil-Knopf schaltet um (offen: wird zum ✕); Navigationsmenü dabei schließen
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-account]")) return;
+  if (isOpen) return close();
+  document.querySelector(".menu-btn[aria-expanded='true']")?.click();
+  open();
+});
 document.addEventListener("langchange", () => { drawButton(); if (isOpen) render(); });
 
 async function open(section) {
@@ -137,7 +143,8 @@ async function open(section) {
   render();
 }
 const $ = s => sheet.querySelector(s);
-const headHTML = title => `<div class="ac-top"><strong>${esc(title)}</strong><button type="button" class="ac-x" aria-label="${esc(tr("close"))}">✕</button></div>`;
+// Überschrift wie im Navigationsmenü (das Schließen-✕ ist der Profil-Knopf oben)
+const headHTML = title => `<div class="ac-top"><strong>${esc(title)}</strong></div>`;
 
 function render() {
   if (!user) return renderLogin();
@@ -176,20 +183,23 @@ function renderLogin() {
     } catch (err) { $("#ac-err").textContent = errText(err); btn.disabled = false; }
   });
 }
-function wireClose() { $(".ac-x").addEventListener("click", close); }
+function wireClose() {}
 
 // ---------- Profil ----------
 let areasMod = null;
 const loadAreas = () => (areasMod ||= import("/frictionforecast/areas.js?v=12"));
 
-function section(id, title, inner, sub = "") {
-  return `<details class="ac-sec" data-sec="${id}" ${openSection === id ? "open" : ""}><summary><span>${esc(title)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</summary><div class="ac-body">${inner}</div></details>`;
+let secNo = 0;
+function section(id, title, inner, sub = "", small = false) {
+  const num = small ? "" : `<span class="num">${String(++secNo).padStart(2, "0")}</span>`;
+  return `<details class="ac-sec${small ? " small" : ""}" data-sec="${id}" ${openSection === id ? "open" : ""}><summary>${num}<span class="t">${esc(title)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</summary><div class="ac-body">${inner}</div></details>`;
 }
 function renderProfile() {
   const u = user, a = avatarURL(u);
   const role = tr(u.role === "admin" ? "admin" : u.role === "setter" ? "setter" : "member");
   const setter = u.role === "setter" || u.role === "admin";
-  sheet.innerHTML = `${headHTML(tr("account"))}
+  secNo = 0;
+  sheet.innerHTML = `
     <div class="ac-prof">
       <label class="ac-ava" ${a ? `style="background-image:url('${a}')"` : ""} title="${esc(tr(a ? "avatar" : "avatar_add"))}">${a ? "" : ICON(34)}<input type="file" accept="image/*" id="ac-file" hidden></label>
       <div><div class="ac-name">${esc(u.name)}</div>
@@ -199,7 +209,7 @@ function renderProfile() {
     ${!u.has_pass ? `<div class="ac-note">${esc(tr("set_creds"))} <button type="button" class="ac-link" id="ac-gocreds">${esc(tr("set_creds_btn"))} →</button></div>` : ""}
     ${section("notif", tr("notif"), `<div id="ac-notif">…</div>`, tr("notif_sub"))}
     ${section("creds", tr("creds"), credsHTML(u))}
-    ${section("name", tr("rename") + " & " + tr("avatar").toLowerCase(), `
+    ${section("name", tr("name_pic"), `
       <div class="ac-row"><input id="ac-newname" maxlength="40" value="${esc(u.name)}"><button type="button" class="ac-btn sm" id="ac-savename">${esc(tr("save"))}</button></div>
       <div class="ac-row"><label class="ac-link" for="ac-file">${esc(tr(a ? "avatar" : "avatar_add"))}</label>${a ? `<button type="button" class="ac-link" id="ac-rmava">${esc(tr("avatar_rm"))}</button>` : ""}</div>
       <p class="ac-err" id="ac-namemsg"></p>`)}
@@ -213,7 +223,7 @@ function renderProfile() {
       ${u.has_pass ? `<label>${esc(tr("cur_pw"))}<input type="password" id="ac-delpw" autocomplete="current-password"></label>` : ""}
       <label class="ac-check"><input type="checkbox" id="ac-delok"> ${esc(tr("delete_confirm"))}</label>
       <p class="ac-err" id="ac-delmsg"></p>
-      <button type="button" class="ac-btn danger" id="ac-del" disabled>${esc(tr("delete_ok"))}</button>`)}
+      <button type="button" class="ac-btn danger" id="ac-del" disabled>${esc(tr("delete_ok"))}</button>`, "", true)}
     ${u.role !== "admin" ? `<p class="ac-small"><button type="button" class="ac-link muted" id="ac-adminlink">${esc(tr("admin_as"))}</button></p>
       <div class="ac-row hidden" id="ac-adminbox"><input type="password" id="ac-key" placeholder="${esc(tr("admin_key"))}" autocomplete="off"><button type="button" class="ac-btn sm" id="ac-adminlogin">${esc(tr("login"))}</button></div>` : ""}`;
   wireClose();

@@ -26,13 +26,15 @@
       nav_home: "Home", nav_about: "About us", nav_logs: "Our logs",
       nav_ograder: "O-Grader", nav_friction: "Friction Forecast", nav_boulder: "Boulder Database",
       foot_imprint: "Legal notice", foot_privacy: "Privacy",
-      soon: "Soon", menu: "Menu", follow: "Follow us"
+      soon: "Soon", menu: "Menu", follow: "Follow us",
+      install: "Install as app", install_ios: "In Safari: tap Share, then “Add to Home Screen”."
     },
     de: {
       nav_home: "Start", nav_about: "Über uns", nav_logs: "Unsere Logs",
       nav_ograder: "O-Grader", nav_friction: "Friction Forecast", nav_boulder: "Boulder-Datenbank",
       foot_imprint: "Impressum", foot_privacy: "Datenschutz",
-      soon: "Bald", menu: "Menü", follow: "Folgt uns"
+      soon: "Bald", menu: "Menü", follow: "Folgt uns",
+      install: "Als App installieren", install_ios: "In Safari: unten auf Teilen tippen, dann „Zum Home-Bildschirm“."
     }
   };
 
@@ -88,6 +90,10 @@
     <aside class="drawer" id="site-drawer" aria-hidden="true">
       <nav>${links}</nav>
       <div class="drawer-foot">
+        <button class="install-btn" type="button" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span data-i18n="install"></span></button>
+        <p class="install-ios" data-i18n="install_ios" hidden></p>
         <span class="eyebrow" data-i18n="follow"></span>
         ${insta}
       </div>
@@ -133,7 +139,29 @@
     btn.setAttribute("aria-expanded", open);
     drawer.setAttribute("aria-hidden", !open);
   }
-  btn.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
+  btn.addEventListener("click", () => {
+    const open = !document.body.classList.contains("menu-open");
+    if (open) document.body.classList.remove("ac-open"); // Profil-Fenster zu
+    setMenu(open);
+  });
+
+  // ---------- Als App installieren ----------
+  // Android/Chrome: echter Installieren-Dialog. iPhone: geht nur über Teilen → Home-Bildschirm, darum dort ein Hinweis.
+  const installBtn = drawer.querySelector(".install-btn"), installIOS = drawer.querySelector(".install-ios");
+  const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let installEvt = null;
+  const drawInstall = () => { installBtn.hidden = isStandalone || !(installEvt || isIOS); };
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; drawInstall(); });
+  window.addEventListener("appinstalled", () => { installEvt = null; installBtn.hidden = true; installIOS.hidden = true; });
+  installBtn.addEventListener("click", async () => {
+    if (installEvt) {
+      installEvt.prompt();
+      try { await installEvt.userChoice; } catch (e) {}
+      installEvt = null; drawInstall();
+    } else installIOS.hidden = !installIOS.hidden;
+  });
+  drawInstall();
   backdrop.addEventListener("click", () => setMenu(false));
   document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
   drawer.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => setMenu(false)));
@@ -232,6 +260,6 @@
 
   // Konto (Profil-Knopf oben rechts) – eigenes Modul, wird hier für alle Seiten geladen
   const acc = document.createElement("script");
-  acc.type = "module"; acc.src = "/assets/account.js?v=4";
+  acc.type = "module"; acc.src = "/assets/account.js?v=5";
   document.head.appendChild(acc);
 })();

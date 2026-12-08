@@ -393,24 +393,25 @@ footer.site-foot nav.legal-links { width: 100%; gap: 1rem; font-size: .8rem; opa
 }
 .acct-btn.in { color: #fff; background-color: var(--accent); border-color: transparent; }
 .acct-btn:hover { border-color: var(--muted); }
-.ac-back { position: fixed; inset: 0; background: rgba(20, 22, 24, .38); z-index: 90; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.ac-back { position: fixed; inset: 0; background: rgba(20, 22, 24, .4); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+/* Wie das Navigationsmenü, nur von rechts; volle Höhe, damit nichts springt */
 .ac-sheet {
-  /* Handy: immer volle Höhe, damit nichts springt, wenn Abschnitte auf- und zugehen */
-  position: fixed; z-index: 91; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + .6rem); overflow-y: auto; overscroll-behavior: contain;
-  background: var(--solid); color: var(--chalk); border-radius: 22px 22px 0 0;
-  padding: 1rem 1.2rem calc(1.4rem + env(safe-area-inset-bottom));
-  transform: translateY(105%); transition: transform .28s cubic-bezier(.2, .8, .3, 1);
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, .18); font-size: .95rem;
-}
-@media (min-width: 760px) {
-  .ac-sheet { left: auto; right: 1.2rem; top: 4.6rem; bottom: auto; width: 430px; height: auto; max-height: calc(100vh - 6rem); border-radius: 20px; transform: translateY(-10px); opacity: 0; pointer-events: none; transition: transform .2s, opacity .2s; }
-  .ac-open .ac-sheet { opacity: 1; pointer-events: auto; }
+  position: fixed; z-index: 45; top: 0; bottom: 0; right: 0; width: min(440px, 92vw);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--solid); color: var(--chalk); border-left: 1px solid var(--line);
+  padding: 6.2rem 2rem calc(2rem + env(safe-area-inset-bottom));
+  transform: translateX(102%); transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+  font-size: .95rem;
 }
 .ac-open .ac-back { opacity: 1; pointer-events: auto; }
 .ac-open .ac-sheet { transform: none; }
-.ac-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: .8rem; }
-.ac-top strong { font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 1.3rem; letter-spacing: .02em; }
-.ac-x { border: 0; background: none; font-size: 1.1rem; cursor: pointer; color: var(--muted); padding: .3rem .5rem; }
+body.ac-open { overflow: hidden; }
+/* Offen: Profil-Knopf wird zum ✕ wie beim Menü */
+body.ac-open .acct-btn { background-image: none !important; background-color: transparent; color: var(--chalk); border-color: var(--chalk); }
+body.ac-open .acct-btn > * { display: none; }
+body.ac-open .acct-btn::before { content: "✕"; font-size: 1.05rem; line-height: 1; }
+.ac-top { margin-bottom: 1rem; }
+.ac-top strong { font-family: "Anton", Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 2.3rem; line-height: 1.05; }
 .ac-tabs { display: flex; gap: .3rem; background: var(--line); padding: .25rem; border-radius: 999px; margin-bottom: 1rem; }
 .ac-tabs button { flex: 1; border: 0; background: none; padding: .5rem; border-radius: 999px; font: 600 .9rem "Inter", system-ui, sans-serif; color: var(--muted); cursor: pointer; }
 .ac-tabs button[aria-pressed="true"] { background: var(--solid); color: var(--chalk); }
@@ -455,14 +456,18 @@ footer.site-foot nav.legal-links { width: 100%; gap: 1rem; font-size: .8rem; opa
 .ac-note { background: rgba(183, 128, 26, .13); border-radius: 12px; padding: .7rem .85rem; font-size: .85rem; margin: .7rem 0; }
 .ac-box { border: 1px solid var(--line); border-radius: 12px; padding: .7rem; margin-top: .5rem; display: grid; gap: .5rem; }
 .ac-url { word-break: break-all; font-size: .85rem; }
-.ac-sec { border-top: 1px solid var(--line); }
-.ac-sec summary { list-style: none; cursor: pointer; padding: .85rem 0; display: flex; flex-direction: column; font-weight: 700; }
+.ac-sec { border-bottom: 1px solid var(--line); }
+.ac-sec summary { list-style: none; cursor: pointer; padding: .55rem 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .9rem; transition: color .15s ease; }
 .ac-sec summary::-webkit-details-marker { display: none; }
-.ac-sec summary span::after { content: "▸"; float: right; color: var(--muted); transition: transform .2s; }
-.ac-sec[open] summary span::after { transform: rotate(90deg); }
-.ac-sec summary small { font-weight: 400; color: var(--muted); font-size: .8rem; }
-.ac-body { padding: 0 0 1rem; }
-.ac-foot { display: flex; gap: .5rem; flex-wrap: wrap; border-top: 1px solid var(--line); padding: 1rem 0 .4rem; }
+.ac-sec summary .num { font: 700 .75rem "Inter", system-ui, sans-serif; color: var(--muted); letter-spacing: .1em; min-width: 1.6rem; }
+.ac-sec summary .t { font-family: "Anton", Impact, sans-serif; text-transform: uppercase; font-size: 1.75rem; line-height: 1.1; }
+.ac-sec summary small { flex-basis: 100%; padding-left: 2.5rem; font-weight: 400; color: var(--muted); font-size: .8rem; }
+.ac-sec summary:hover, .ac-sec[open] summary { color: var(--accent); }
+.ac-sec.small { border-bottom: 0; }
+.ac-sec.small summary .t { font: 600 .9rem "Inter", system-ui, sans-serif; text-transform: none; color: var(--muted); }
+.ac-sec.small summary small { padding-left: 0; }
+.ac-body { padding: .3rem 0 1.2rem; }
+.ac-foot { display: flex; gap: .5rem; flex-wrap: wrap; padding: 1.4rem 0 .4rem; }
 .ac-foot .ac-btn { flex: 1; }
 .ac-check { display: flex !important; align-items: center; gap: .5rem; margin: .6rem 0; }
 .ac-switch { display: flex !important; align-items: center; gap: .7rem; font-size: 1rem !important; cursor: pointer; margin-bottom: .3rem; }
@@ -478,3 +483,13 @@ footer.site-foot nav.legal-links { width: 100%; gap: 1rem; font-size: .8rem; opa
 .ac-area span { color: var(--muted); font-weight: 400; font-size: .8rem; }
 .ac-total { font-weight: 700; margin: .8rem 0 .3rem; }
 .ac-entry { display: block; padding: .4rem 0; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 600; }
+
+/* ---------- App installieren (im Menü) ---------- */
+.install-btn {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: .5rem;
+  border: 1px solid var(--chalk); background: var(--chalk); color: var(--solid); border-radius: 999px;
+  padding: .6rem 1rem; font: 700 .9rem "Inter", system-ui, sans-serif; cursor: pointer; margin-bottom: 1.2rem;
+}
+.install-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.install-ios { font-size: .88rem; line-height: 1.45; margin: -.6rem 0 1.2rem; color: var(--chalk); }
+.install-btn[hidden], .install-ios[hidden] { display: none; }
