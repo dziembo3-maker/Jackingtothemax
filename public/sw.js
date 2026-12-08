@@ -8,7 +8,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification(d.title || "Friction Forecast", {
     body: d.body || "",
     icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
+    badge: "/icons/badge-96.png", // einfarbig mit Transparenz, sonst zeigt Android ein schwarzes Quadrat
     tag: d.tag || "ff",
     renotify: true,
     data: { url: d.url || "/frictionforecast/" }

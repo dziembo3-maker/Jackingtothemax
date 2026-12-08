@@ -236,14 +236,31 @@ function messageFor(prefs, plan, fc, test = false) {
   const good = rows.filter((r) => r.d.rating === "good");
   if (prefs.mode === "good" && !good.length && !test) return null;
 
-  const show = (prefs.mode === "good" && good.length ? good : rows).slice(0, 3);
-  const word = { good: de ? "gut" : "good", okay: de ? "okay" : "okay", bad: de ? "schlecht" : "poor", wet: de ? "nass" : "wet" };
-  const line = show.map((r) => `${name(r.a)} ${r.d.rating === "wet" ? word.wet : r.d.score}${plan.weekend ? ` (${wd(r.d.date)})` : ""}`).join(" · ");
-  const when = plan.weekend ? (de ? "Wochenende" : "Weekend")
-    : plan.days[0] === localParts(prefs.tz).date ? (de ? "Heute" : "Today") : (de ? "Morgen" : "Tomorrow");
-  let title;
-  if (good.length) title = de ? `${when}: ${good.length === 1 ? "1 Gebiet gut" : `${good.length} Gebiete gut`}` : `${when}: ${good.length} area${good.length === 1 ? "" : "s"} good`;
-  else title = de ? `${when}: bestes Gebiet ${word[rows[0].d.rating]}` : `${when}: best area ${word[rows[0].d.rating]}`;
+  const show = (prefs.mode === "good" && good.length ? good : rows).slice(0, 5);
+  // Eine Zeile je Gebiet: Bewertung · Wert · Grund · Temperatur (helle Stunden) · bestes Fenster
+  const RATING = de ? { good: "Gut", okay: "Okay", bad: "Schlecht", wet: "Nass" } : { good: "Good", okay: "Okay", bad: "Bad", wet: "Wet" };
+  const REASON = de ? { rain: "Regen", wet: "Fels nass", dew: "schmierig", hot: "zu warm", cold: "zu kalt", humid: "feucht", wind: "windig", snow: "Schnee" }
+    : { rain: "rain", wet: "wet rock", dew: "greasy", hot: "too warm", cold: "too cold", humid: "humid", wind: "windy", snow: "snow" };
+  const lineFor = (r) => {
+    const d = r.d, hrs = (d.hours || []).filter((h) => !h.dark);
+    const temps = (hrs.length ? hrs : d.hours || []).map((h) => h.temp);
+    // Nass: kein Wert (wäre immer 0), sonst Bewertung + Wert + Hauptgrund
+    const parts = d.rating === "wet" ? [RATING.wet] : [RATING[d.rating] || d.rating, String(d.score)];
+    if (d.reason && d.reason !== "wet") parts.push(REASON[d.reason] || d.reason);
+    if (temps.length) {
+      const lo = Math.min(...temps), hi = Math.max(...temps);
+      parts.push(lo === hi ? `${lo} °C` : `${lo}–${hi} °C`);
+    }
+    if (d.rating === "good" || d.rating === "okay") parts.push(d.window.replace(/:00/g, "").replace(/\b0(\d)/g, "$1") + (de ? " Uhr" : ""));
+    return `${name(r.a)}${plan.weekend ? ` (${wd(d.date)})` : ""}: ${parts.join(" · ")}`;
+  };
+  const line = show.map(lineFor).join("\n");
+  const day = plan.weekend ? (de ? "Wochenende" : "Weekend")
+    : `${plan.days[0] === localParts(prefs.tz).date ? (de ? "Heute" : "Today") : (de ? "Morgen" : "Tomorrow")} (${wd(plan.days[0])})`;
+  const n = rows.length;
+  const title = good.length
+    ? (de ? `${day}: ${good.length} von ${n} ${n === 1 ? "Gebiet" : "Gebieten"} gut` : `${day}: ${good.length} of ${n} area${n === 1 ? "" : "s"} good`)
+    : (de ? `${day}: kein Gebiet gut` : `${day}: no area good`);
 
   // Hinweis auf einen deutlich besseren Tag in den 3 Tagen danach
   let hint = "";
