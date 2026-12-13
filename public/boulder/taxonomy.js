@@ -19,7 +19,7 @@ export const STYLE_GROUPS = [
     ["lache", "Lache / Sprung zum Henkel", "Lunge to jug"],
     ["aufsteher", "Aufsteher", "Stand-up dyno"],
     ["stuetzer", "Stützer", "Human flag"],
-    ["turbinator", "Turbinator", "Turbinator"]
+    ["turbinator", "Tobinator", "Tobinator"] // interne Kennung bleibt "turbinator", damit bestehende Einträge passen
   ]},
   { key: "griff", de: "Griffarten", en: "Hold types", tags: [
     ["crimp", "Crimp / Leiste", "Crimp"],
@@ -258,7 +258,7 @@ export const ALIASES = {
   "charakter.raetsel": "puzzle knobeln tricky beta",
   "charakter.outdoor": "fels draussen natur rock",
   "dyno.stuetzer": "stuetzen human flag humanflag flag",
-  "dyno.turbinator": "turbinator turbo turbine",
+  "dyno.turbinator": "tobinator turbinator turbo turbine",
   "fuss.feetfirst": "fuesse zuerst fuss zuerst feet first",
   "bewegung.weit": "weit weiter zug reach reachy lang gross spannweite"
 };
