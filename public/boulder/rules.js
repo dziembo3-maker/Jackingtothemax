@@ -70,6 +70,7 @@ export const RULES = {
   "bewegung.uebergabe":  { min: { platte: 2, senkrecht: 2, _: 3 } },
   "bewegung.nohands":    { min: 3, walls: ["platte"], w: l => l >= 8 ? 1.5 : 1 },
   "bewegung.nohandstop": { min: 3, walls: ["platte", "senkrecht"] },
+  "bewegung.facecrowd":  { min: 4, walls: ["platte", "senkrecht", "leicht"], w: 0.5 },
   "bewegung.weit":       { min: 3 },
   // Charakter (etwas seltener, damit es nicht nur Adjektive hagelt)
   "charakter.statisch":       { min: 2, w: 0.5 },
@@ -80,6 +81,7 @@ export const RULES = {
   "charakter.powerendurance": { min: 6, walls: ["leicht", "stark", "dach"], heavy: true },
   "charakter.balance":        { min: 2, walls: ["platte", "senkrecht"], w: 0.6 },
   "charakter.abenteuer":      { min: 2, max: 5, w: l => l <= 4 ? 3 : 1 },
+  "charakter.partner":        { min: 2, w: 0.3 }, // selten ziehen: braucht eine zweite Person
   "charakter.3d":             { min: 2, w: (l, a) => steep(a) && l <= 6 ? 3 : 0.8 },
   "charakter.straight":       { min: 2, max: 6, w: l => l <= 3 ? 2 : 0.6 },
   "charakter.komplex":        { min: 5, w: 0.7 },

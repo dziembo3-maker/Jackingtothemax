@@ -64,7 +64,8 @@ export const STYLE_GROUPS = [
     ["uebergabe", "Übergabe (Hand)", "Hand transfer"],
     ["nohands", "No Hands", "No hands"],
     ["nohandstop", "No-Hands-Top", "No-hands top"],
-    ["weit", "Weite Züge", "Big moves / reachy"]
+    ["weit", "Weite Züge", "Big moves / reachy"],
+    ["facecrowd", "Face the Crowd (Rücken zur Wand)", "Face the crowd"]
   ]},
   { key: "charakter", de: "Charakter", en: "Character", tags: [
     ["statisch", "Statisch", "Static"],
@@ -80,7 +81,8 @@ export const STYLE_GROUPS = [
     ["komplex", "Komplex", "Complex"],
     ["kopf", "Kopfsache / hoch", "Heady / highball"],
     ["raetsel", "Rätsel", "Puzzle"],
-    ["outdoor", "Outdoor", "Outdoor feel"]
+    ["outdoor", "Outdoor", "Outdoor feel"],
+    ["partner", "Partnerboulder (zu zweit)", "Partner boulder"]
   ]}
 ];
 
@@ -254,6 +256,8 @@ export const ALIASES = {
   "greif.daumenpress": "daumen thumb",
   "bewegung.uebergabe": "handuebergabe uebergeben weitergeben pass transfer",
   "bewegung.nohands": "ohne haende freihaendig hands free",
+  "bewegung.facecrowd": "face the crowd ruecken zur wand umdrehen back to wall",
+  "charakter.partner": "partner zu zweit team tandem duo",
   "bewegung.nohandstop": "ohne haende top ausstieg freihaendig",
   "charakter.raetsel": "puzzle knobeln tricky beta",
   "charakter.outdoor": "fels draussen natur rock",
