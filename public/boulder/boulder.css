@@ -259,3 +259,6 @@ html:has(.stage) { overscroll-behavior-y: none; }
 .by strong { color: var(--chalk); font-weight: 600; }
 .by-ava { width: 28px; height: 28px; border-radius: 50%; background: var(--accent) center / cover no-repeat; display: inline-grid; place-items: center; color: #fff; flex: none; }
 .by-ava.none { background-color: var(--accent); }
+/* Autor unten in der Liste */
+.item-by { display: flex; align-items: center; gap: .4rem; margin-top: .5rem; font-size: .8rem; color: var(--muted); font-weight: 600; }
+.item-by .by-ava { width: 20px; height: 20px; }

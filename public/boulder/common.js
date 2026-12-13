@@ -404,8 +404,16 @@ export function itemHTML(e) {
       <div class="t">${esc(entryTitle(e))}</div>
       <div class="meta">${esc(entryMeta(e))}</div>
       <div class="chips">${(e.tags || []).map(x => `<span class="chip static">${esc(tagLabel(x, l))}</span>`).join("")}</div>
+      <div class="item-by">${authorPicHTML(e)} ${esc(e.author || t("b_former"))}</div>
     </div>
   </a>`;
+}
+
+// Kleines Profilbild des Autors (sonst Standard-Symbol)
+export function authorPicHTML(e) {
+  return e.author && e.author_avatar
+    ? `<span class="by-ava" style="background-image:url('/api/avatar/${encodeURIComponent(e.author_id)}?v=${e.author_avatar}')"></span>`
+    : `<span class="by-ava none"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z" fill="currentColor"/></svg></span>`;
 }
 
 // Vorschaubild: YouTube-Bilder laufen über unseren Server statt direkt von Google (Datenschutz)
