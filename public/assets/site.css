@@ -490,6 +490,9 @@ body.ac-open .acct-btn::before { content: "✕"; font-size: 1.05rem; line-height
   border: 1px solid var(--chalk); background: var(--chalk); color: var(--solid); border-radius: 999px;
   padding: .6rem 1rem; font: 700 .9rem "Inter", system-ui, sans-serif; cursor: pointer; margin-bottom: 1.2rem;
 }
+.install-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.2rem; }
+.install-row .install-btn { margin-bottom: 0; text-decoration: none; }
+.install-btn.ghost { background: transparent; color: var(--chalk); }
 .install-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 .install-ios { font-size: .88rem; line-height: 1.45; margin: -.6rem 0 1.2rem; color: var(--chalk); }
 .install-btn[hidden], .install-ios[hidden] { display: none; }

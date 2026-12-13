@@ -27,14 +27,16 @@
       nav_ograder: "O-Grader", nav_friction: "Friction Forecast", nav_boulder: "Boulder Database",
       foot_imprint: "Legal notice", foot_privacy: "Privacy",
       soon: "Soon", menu: "Menu", follow: "Follow us",
-      install: "Install as app", install_ios: "In Safari: tap Share, then “Add to Home Screen”."
+      install: "Install as app", install_main: "Install website as app", install_db: "Install Boulder DB as app",
+      install_hint: "No install prompt? Then the app is already installed, or use the browser menu (⋮) → “Install app”.", install_ios: "In Safari: tap Share, then “Add to Home Screen”."
     },
     de: {
       nav_home: "Start", nav_about: "Über uns", nav_logs: "Unsere Logs",
       nav_ograder: "O-Grader", nav_friction: "Friction Forecast", nav_boulder: "Boulder-Datenbank",
       foot_imprint: "Impressum", foot_privacy: "Datenschutz",
       soon: "Bald", menu: "Menü", follow: "Folgt uns",
-      install: "Als App installieren", install_ios: "In Safari: unten auf Teilen tippen, dann „Zum Home-Bildschirm“."
+      install: "Als App installieren", install_main: "Website als App", install_db: "Boulder-DB als App",
+      install_hint: "Kein Installieren-Fenster? Dann ist die App schon installiert, oder über das Browsermenü (⋮) → „App installieren“.", install_ios: "In Safari: unten auf Teilen tippen, dann „Zum Home-Bildschirm“."
     }
   };
 
@@ -86,14 +88,17 @@
   const insta = INSTAGRAM.map(x =>
     `<a href="https://www.instagram.com/${x.handle}/" target="_blank" rel="noopener">${x.label}</a>`).join("");
 
+  const DL = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>`;
   const drawer = el(`
     <aside class="drawer" id="site-drawer" aria-hidden="true">
       <nav>${links}</nav>
       <div class="drawer-foot">
-        <button class="install-btn" type="button" hidden>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
-          <span data-i18n="install"></span></button>
+        <div class="install-row">
+          <button class="install-btn" type="button" data-app="here" hidden>${DL}<span></span></button>
+          <a class="install-btn ghost" data-app="other" hidden>${DL}<span></span></a>
+        </div>
         <p class="install-ios" data-i18n="install_ios" hidden></p>
+        <p class="install-ios" data-i18n="install_hint" data-hint hidden></p>
         <span class="eyebrow" data-i18n="follow"></span>
         ${insta}
       </div>
@@ -147,12 +152,22 @@
 
   // ---------- Als App installieren ----------
   // Android/Chrome: echter Installieren-Dialog. iPhone: geht nur über Teilen → Home-Bildschirm, darum dort ein Hinweis.
-  const installBtn = drawer.querySelector(".install-btn"), installIOS = drawer.querySelector(".install-ios");
+  // Zwei Apps: die Website und die Boulder-DB. Installieren geht immer nur für die App der aktuellen Seite,
+  // darum führt der zweite Knopf zur anderen Seite (?install) und öffnet dort das Menü.
+  const inDB = location.pathname.startsWith("/boulder");
+  const installBtn = drawer.querySelector('[data-app="here"]'), otherBtn = drawer.querySelector('[data-app="other"]');
+  const installIOS = drawer.querySelector(".install-ios:not([data-hint])"), installHint = drawer.querySelector("[data-hint]");
+  installBtn.querySelector("span").setAttribute("data-i18n", inDB ? "install_db" : "install_main");
+  otherBtn.querySelector("span").setAttribute("data-i18n", inDB ? "install_main" : "install_db");
+  otherBtn.href = inDB ? "/?install" : "/boulder/?install";
   const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let installEvt = null;
-  const drawInstall = () => { installBtn.hidden = isStandalone || !(installEvt || isIOS); };
-  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; drawInstall(); });
+  const drawInstall = () => {
+    installBtn.hidden = isStandalone || !(installEvt || isIOS);
+    otherBtn.hidden = isStandalone; // innerhalb einer installierten App nicht anbieten
+  };
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; installHint.hidden = true; drawInstall(); });
   window.addEventListener("appinstalled", () => { installEvt = null; installBtn.hidden = true; installIOS.hidden = true; });
   installBtn.addEventListener("click", async () => {
     if (installEvt) {
@@ -162,6 +177,15 @@
     } else installIOS.hidden = !installIOS.hidden;
   });
   drawInstall();
+  // Kommt man über den Knopf der anderen App hierher: Menü öffnen, damit man direkt installieren kann
+  if (new URLSearchParams(location.search).has("install") && !isStandalone) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    setTimeout(() => {
+      setMenu(true);
+      if (isIOS) installIOS.hidden = false;
+      else if (!installEvt) installHint.hidden = false;
+    }, 600);
+  }
   backdrop.addEventListener("click", () => setMenu(false));
   document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
   drawer.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => setMenu(false)));
