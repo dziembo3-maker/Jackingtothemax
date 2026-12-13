@@ -8,13 +8,13 @@ export { STYLE_GROUPS, ANGLES, GRADES, GRADE_SYSTEMS, gradeSystem, gradeLabel, g
 export const anglesOf = e => (e.angle ? String(e.angle).split(",").filter(Boolean) : []);
 
 // ---------- Gradsystem (Fb oder MS), wird pro Gerät gemerkt ----------
-let gradeSys = "fb";
+let gradeSys = "ms"; // Standard beim ersten Besuch: MS (Hallengrade); danach gilt die gespeicherte Wahl
 const SYS = ["fb", "ms", "v"];
 try { const s = localStorage.getItem("gradeSys"); if (SYS.includes(s)) gradeSys = s; } catch {}
 const sysListeners = new Set();
 export const getGradeSys = () => gradeSys;
 export function setGradeSys(s) {
-  gradeSys = SYS.includes(s) ? s : "fb";
+  gradeSys = SYS.includes(s) ? s : "ms";
   try { localStorage.setItem("gradeSys", gradeSys); } catch {}
   sysListeners.forEach(fn => fn(gradeSys));
 }
