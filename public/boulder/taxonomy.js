@@ -29,7 +29,8 @@ export const STYLE_GROUPS = [
     ["makro", "Makros", "Macros"],
     ["volumen", "Volumen (-lastig)", "Volumes"],
     ["pocket", "Pocket / Loch", "Pocket"],
-    ["struktur", "Struktur / Wand pur", "Features / wall only"]
+    ["struktur", "Struktur / Wand pur", "Features / wall only"],
+    ["crack", "Crack / Riss", "Crack"]
   ]},
   { key: "greif", de: "Greifarten", en: "Grip positions", tags: [
     ["jam", "Jam (Rissklettern)", "Jam"],
@@ -82,7 +83,8 @@ export const STYLE_GROUPS = [
     ["kopf", "Kopfsache / hoch", "Heady / highball"],
     ["raetsel", "Rätsel", "Puzzle"],
     ["outdoor", "Outdoor", "Outdoor feel"],
-    ["partner", "Partnerboulder (zu zweit)", "Partner boulder"]
+    ["partner", "Partnerboulder (zu zweit)", "Partner boulder"],
+    ["funny", "Funny", "Funny"]
   ]}
 ];
 
@@ -91,7 +93,9 @@ export const ANGLES = [
   ["senkrecht", "Senkrecht", "Vertical"],
   ["leicht", "Leicht überhängend", "Slight overhang"],
   ["stark", "Stark überhängend", "Steep overhang"],
-  ["dach", "Dach", "Roof"]
+  ["dach", "Dach", "Roof"],
+  ["kante", "Kante", "Arete"],
+  ["verschneidung", "Verschneidung", "Dihedral / corner"]
 ];
 
 // Drei Gradsysteme: Fontainebleau (Fb), die Hallengrade vom Monkeyspot (MS 1–9) und V-Grade.
@@ -216,6 +220,7 @@ export const ALIASES = {
   "griff.makro": "macro makros gross",
   "griff.volumen": "volume volumes vol volumenlastig",
   "griff.pocket": "loch loecher mono finger",
+  "griff.crack": "riss risse crack spalt",
   "griff.struktur": "wand features griffe",
   "greif.jam": "riss crack klemmen klemmer",
   "greif.gaston": "schulterzug aussen",
@@ -261,6 +266,7 @@ export const ALIASES = {
   "bewegung.nohandstop": "ohne haende top ausstieg freihaendig",
   "charakter.raetsel": "puzzle knobeln tricky beta",
   "charakter.outdoor": "fels draussen natur rock",
+  "charakter.funny": "funny lustig witzig spass fun",
   "dyno.stuetzer": "stuetzen human flag humanflag flag",
   "dyno.turbinator": "tobinator turbinator turbo turbine",
   "fuss.feetfirst": "fuesse zuerst fuss zuerst feet first",

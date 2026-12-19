@@ -38,6 +38,7 @@ export const RULES = {
   "griff.makro":   { min: 3, max: { platte: 6, _: 9 } },
   "griff.volumen": { min: 2, max: { platte: 7, _: 9 }, w: (l, a) => steep(a) && l <= 6 ? 3 : 1 },
   "griff.pocket":  { min: 4 },
+  "griff.crack":   { min: 4, walls: ["senkrecht", "leicht", "stark", "dach"], w: 0.5 },
   "griff.struktur":{ min: 5, walls: ["platte", "senkrecht"] },
   // Greifarten
   "greif.jam":         { min: 5, w: 0.5 },
@@ -87,7 +88,8 @@ export const RULES = {
   "charakter.komplex":        { min: 5, w: 0.7 },
   "charakter.kopf":           { min: 3, w: 0.4 },
   "charakter.raetsel":        { min: 4, w: 0.7 },
-  "charakter.outdoor":        { min: 4, w: 0.5 }
+  "charakter.outdoor":        { min: 4, w: 0.5 },
+  "charakter.funny":          { min: 1, w: 0.5 }
 };
 
 // In Stufe 2 im Überhang nur das hier (Leiter mit Pfiff)
@@ -135,7 +137,10 @@ function countFor(level) {
  * fixed: schon festgelegte Styles (bleiben immer drin, auch wenn sie "nicht passen")
  * Ergebnis: { styles: [...], challenge: "gruppe.tag" | null }
  */
+// Kante und Verschneidung gelten für die Regeln wie eine senkrechte Wand
+const WALL_AS = { kante: "senkrecht", verschneidung: "senkrecht" };
 export function rollStyles(level, wall, fixed = []) {
+  wall = WALL_AS[wall] || wall;
   const chosen = fixed.filter(x => x.includes("."));
   const n = Math.max(countFor(level), chosen.length);
   const heavyMax = level >= 9 ? 9 : 1; // ab 9 darf verrückt gemischt werden
