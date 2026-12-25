@@ -66,7 +66,8 @@ export const STYLE_GROUPS = [
     ["nohands", "No Hands", "No hands"],
     ["nohandstop", "No-Hands-Top", "No-hands top"],
     ["weit", "Weite Züge", "Big moves / reachy"],
-    ["facecrowd", "Face the Crowd (Rücken zur Wand)", "Face the crowd"]
+    ["facecrowd", "Face the Crowd (Rücken zur Wand)", "Face the crowd"],
+    ["barndoor", "Barndoor / Offene Tür", "Barndoor"]
   ]},
   { key: "charakter", de: "Charakter", en: "Character", tags: [
     ["statisch", "Statisch", "Static"],
@@ -261,6 +262,7 @@ export const ALIASES = {
   "greif.daumenpress": "daumen thumb",
   "bewegung.uebergabe": "handuebergabe uebergeben weitergeben pass transfer",
   "bewegung.nohands": "ohne haende freihaendig hands free",
+  "bewegung.barndoor": "barndoor barn door offene tuer tuer aufschwingen aufklappen",
   "bewegung.facecrowd": "face the crowd ruecken zur wand umdrehen back to wall",
   "charakter.partner": "partner zu zweit team tandem duo",
   "bewegung.nohandstop": "ohne haende top ausstieg freihaendig",

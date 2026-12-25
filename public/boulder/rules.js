@@ -71,6 +71,7 @@ export const RULES = {
   "bewegung.uebergabe":  { min: { platte: 2, senkrecht: 2, _: 3 } },
   "bewegung.nohands":    { min: 3, walls: ["platte"], w: l => l >= 8 ? 1.5 : 1 },
   "bewegung.nohandstop": { min: 3, walls: ["platte", "senkrecht"] },
+  "bewegung.barndoor":   { min: 4, walls: ["senkrecht", "leicht", "stark"], w: 0.6 },
   "bewegung.facecrowd":  { min: 4, walls: ["platte", "senkrecht", "leicht"], w: 0.5 },
   "bewegung.weit":       { min: 3 },
   // Charakter (etwas seltener, damit es nicht nur Adjektive hagelt)
