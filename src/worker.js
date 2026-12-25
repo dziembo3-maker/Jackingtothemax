@@ -175,7 +175,9 @@ async function streamApi(env, path, init = {}) {
   const data = await r.json().catch(() => ({}));
   if (!r.ok || data.success === false) {
     console.error("stream api", r.status, JSON.stringify(data.errors || data));
-    fail(502, "stream error");
+    // Grund von Cloudflare Stream mitgeben (z. B. Speicher voll), damit man den Fehler auf der Seite sieht
+    const why = data.errors && data.errors[0] ? `${data.errors[0].code}: ${data.errors[0].message}` : String(r.status);
+    fail(502, "stream error (" + why.slice(0, 160) + ")");
   }
   return data.result;
 }

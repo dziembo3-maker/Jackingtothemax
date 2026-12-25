@@ -125,7 +125,14 @@ function handleFile(f) {
   if (f.size > MAX) { $("#upstatus").textContent = t("b_too_big"); $("#upstatus").className = "small err"; return; }
   uid = null;
   uploading = upload(f).then(id => { uid = id; $("#upstatus").textContent = t("b_uploaded"); return id; })
-    .catch(() => { $("#upstatus").textContent = t("b_upload_err"); $("#upstatus").className = "small err"; $("#prog").classList.add("hidden"); throw new Error("upload"); })
+    .catch(err => {
+      // Grund mit anzeigen, damit man ihn uns schicken kann
+      const why = err.status === 401 || err.status === 403 ? t("b_up_login")
+        : err.message === "network" ? t("b_up_network")
+        : String(err.message || err.status || "");
+      $("#upstatus").textContent = t("b_upload_err") + (why ? " (" + why + ")" : "");
+      $("#upstatus").className = "small err"; $("#prog").classList.add("hidden"); throw new Error("upload");
+    })
     .finally(() => { uploading = null; });
   uploading.catch(() => {});
 }
@@ -138,7 +145,7 @@ async function upload(file) {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", uploadURL);
     xhr.upload.onprogress = e => { if (e.lengthComputable) $("#prog i").style.width = (e.loaded / e.total * 100) + "%"; };
-    xhr.onload = () => xhr.status < 300 ? resolve() : reject(new Error(xhr.status));
+    xhr.onload = () => xhr.status < 300 ? resolve() : reject(new Error("video service " + xhr.status + " " + String(xhr.responseText || "").slice(0, 120)));
     xhr.onerror = () => reject(new Error("network"));
     const fd = new FormData(); fd.append("file", file);
     xhr.send(fd);
